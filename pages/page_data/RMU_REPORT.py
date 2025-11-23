@@ -15,6 +15,10 @@ class DefInputHandler(InputHandler):
             gamedata.shared.score_mechanism.score_controller.score_manager.total += 14000 # REF: RULESCREEN
             self.next_prompt_id = "SERVICE_BIWAK_UNLOAD_RESULT_FINAL"
             gamedata.shared.update_next_unlocking_changes()
+        if result.result == 1:
+            gamedata.shared.recreate_new_score_table()
+            self.next_prompt_id = "SERVICE_BIWAK_UNLOAD_RESULT_FINAL"
+            gamedata.shared.update_next_unlocking_changes()
             
     
     def handleStringInput(self, result: UserInputResult):
@@ -38,7 +42,8 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
-            console_prompt.PromptNumeratedOption("[THE CURRENT OPERATOR IS DEAD]")
+            console_prompt.PromptNumeratedOption("[THE CURRENT OPERATOR IS KILLED BY ENEMY FORCES]"),
+            console_prompt.PromptNumeratedOption("[THE CURRENT OPERATOR DIED IN AN ACCIDENT]")
     ],
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT

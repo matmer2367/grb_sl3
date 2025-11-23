@@ -125,10 +125,12 @@ class TheHunted(ACosmeticTable):
                 "COSMETIC": {
                     "HEAD": [character.Head.FIELDCAP]
                 },
-                "GENERAL": rules.RuleGeneral(
-                    can_grab_enemies=True,
-                    close_combat=True
-                ),
+                "RULE":{
+                    "GENERAL": rules.RuleGeneral(
+                        can_grab_enemies=True,
+                        close_combat=True
+                    )
+                }
             },
             2000: {
                 "COSMETIC": {

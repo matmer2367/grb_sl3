@@ -1,4 +1,4 @@
-from . ACosmeticTable import ACosmeticTable
+from . ACosmeticTable import ACosmeticTable, MIN_SCORE
 from gamedata.utils import character, rules
 
 
@@ -6,7 +6,7 @@ class SpecOps(ACosmeticTable):
     def __init__(self):
         super().__init__()
         self.score_credits = {
-            0: {
+            MIN_SCORE: {
                 "RULE": {
                     "ARMORY": {
                         "ALLOWED_WEAPONS": [
