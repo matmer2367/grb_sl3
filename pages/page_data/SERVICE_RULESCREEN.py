@@ -26,22 +26,6 @@ msg = [
         "- Player will report his death only, when he dies from shots or explosions\n"
         "- No Timeskips\n"
         "- No Fasttravels\n"
-        "---SCORE PER KILLTYPE---\n"
-        "- KILLING BY CAR RUN OVER: 400000 SCORE\n"
-        "- KILLING BY EXPLOSIONS: 100000 SCORE\n"
-        "- HEADSHOT HIGH CALIBER (SSG): 19000 SCORE\n"
-        "- HEADSHOT LOW CALIBER (HFW): 4000 SCORE\n"
-        "- KNIFE KILLS (KARAMBIT): 1200 SCORE"
-        "- KNIFE KILLS (NORMAL KNIFE): 400 SCORE\n"
-        "- DISARM AND KNOCKOUT: 300 SCORE\n"
-        "- TRANSPORT OF DEAD TO NEXT BIWAK: -330 SCORE\n"
-        "- TRANSPORT OF K.O TO NEXT BIWAK: -550 SCORE\n"
-        "- HAVING MERCY AT MOMENT OF KILL: -1500 SCORE\n"
-        "- GETTING INJURED LIGHT: -3000 SCORE\n"
-        "- GETTING SHOT (PER SHOT): -4000 SCORE\n"
-        "- GETTING INJURED MIDDLE: -4000 SCORE\n"
-        "- GETTING KILLED: -14000 SCORE" 
-        "- GETTING INJURED HEAVY: -18000 SCORE\n"
 ]
 
 message = msg[0]
