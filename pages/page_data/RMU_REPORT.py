@@ -11,13 +11,10 @@ class DefInputHandler(InputHandler):
 
     def handleOptionInput(self, result: UserInputResult):
         if result.result == 0:
-            self.next_prompt_id = "NARRATIVE_DEAD"
             gamedata.shared.recreate_new_score_table()
-            gamedata.shared.score_mechanism.killscore_controller.kc_manager.reset()
-            gamedata.shared.score_mechanism.score_controller.reset()
-            gamedata.shared.kill_amount_pivot_is_set = False
+            gamedata.shared.score_mechanism.score_controller.score_manager.total += 14000 # REF: RULESCREEN
+            self.next_prompt_id = "SERVICE_BIWAK_UNLOAD_RESULT_FINAL"
             gamedata.shared.update_next_unlocking_changes()
-            gamedata.shared.save_to_file("./save_data.json")
             
     
     def handleStringInput(self, result: UserInputResult):

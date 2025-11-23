@@ -17,7 +17,8 @@ class DefInputHandler(InputHandler):
         global new_number
         new_number = result.result
         self.next_prompt_id = next_prompt
-        gamedata.shared.set_new_score(new_number)
+        gamedata.shared.score_mechanism.score_controller.score_manager.total = new_number
+        gamedata.shared.recreate_new_score_table()
         gamedata.shared.update_next_unlocking_changes()
     
     def handleStringInput(self, result: UserInputResult):
@@ -40,4 +41,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(-999999, 999999)]}

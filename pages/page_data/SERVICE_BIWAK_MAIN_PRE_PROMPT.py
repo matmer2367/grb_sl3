@@ -9,11 +9,7 @@ from . import NUMBER_IN_NEW, NUMBER_IN_OLD, SERVICE_BIWAK_REGISTER_KILLS_PIVOT
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "y":
-            if not gamedata.shared.is_kill_amount_pivot_set():
-                self.next_prompt_id = "SERVICE_BIWAK_REGISTER_KILLS_PIVOT"
-                SERVICE_BIWAK_REGISTER_KILLS_PIVOT.next_id = "SERVICE_BIWAK_MAIN"
-            else:
-                self.next_prompt_id = "SERVICE_BIWAK_REGISTER_KILLS_CURRENT"
+                self.next_prompt_id = "SERVICE_BIWAK_MAIN"
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"
         

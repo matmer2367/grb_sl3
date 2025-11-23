@@ -12,8 +12,7 @@ class DefInputHandler(InputHandler):
         if result.result == "c":
             self.next_prompt_id = "CHANGES_WEAPONS"
             CHANGES_WEAPONS.prev_id = "NARRATIVE_DEAD"
-            CHANGES_GENERAL_RULES.next_id = "SERVICE_BIWAK_REGISTER_KILLS_PIVOT"
-            SERVICE_BIWAK_REGISTER_KILLS_PIVOT.next_id = "RMU_MENUE"
+            CHANGES_GENERAL_RULES.next_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
         pass

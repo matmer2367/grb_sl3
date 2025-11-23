@@ -1,9 +1,11 @@
 from gamedata.utils import character, rules
 
+MIN_SCORE = -9999999999
+
 class ACosmeticTable:
     def __init__(self):
         self.start_cosmetic_unlock = self.start_cosmetic_unlock = {
-            0: {
+            MIN_SCORE: {
                 "COSMETIC": {
                     "OPERATOR": [
                             character.Operator.JOSHUA,

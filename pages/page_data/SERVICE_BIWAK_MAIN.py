@@ -11,10 +11,8 @@ class DefInputHandler(InputHandler):
 
     def handleOptionInput(self, result: UserInputResult):
         if result.result == 0:
-            self.next_prompt_id = "NUMBER_IN_OLD"
-            NUMBER_IN_OLD.keyword = "CREDITS"
-            NUMBER_IN_NEW.keyword = "CREDITS"
-            NUMBER_IN_OLD.next_prompt = "SERVICE_BIWAK_UNLOAD_MESSAGE"
+            self.next_prompt_id = "NUMBER_IN_NEW"
+            NUMBER_IN_NEW.keyword = "SCORE"
             NUMBER_IN_NEW.next_prompt = "SERVICE_BIWAK_UNLOAD_RESULT_FINAL"
     
     def handleStringInput(self, result: UserInputResult):
@@ -39,7 +37,7 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
-            console_prompt.PromptNumeratedOption("[UNLOAD FINDINGS]")
+            console_prompt.PromptNumeratedOption("[INSERT NEW SCORE]")
     ],
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT
