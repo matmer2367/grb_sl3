@@ -1,0 +1,6 @@
+FROM GRBSL 1:
+- saving current UnlockingsAndAssignedData on local file and loading it if necessary 
+- saving scores and highscore system to local file and loading it
+
+FUTURE FEATURES:
+- creating a page to view all rankings and their unlocks

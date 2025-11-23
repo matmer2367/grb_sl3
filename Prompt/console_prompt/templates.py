@@ -1,0 +1,20 @@
+from .options import *
+
+class PromptKeyOptionsTemplate:
+    SELECT_OPTION = PromptKeyOption(0, "0-9", "Select an Option", key_is_typeable=False)
+    SELECT_DIGIT = PromptKeyOption(1, "0-99", "Select", key_is_typeable=False)
+    TYPE_TEXT = PromptKeyOption(2, "...", "Insert your Answer", key_is_typeable=False)
+    QUIT = PromptKeyOption(3, "Q", "QUIT")
+    RETURN = PromptKeyOption(4, "R", "RETURN")
+    ENTER = PromptKeyOption(5, "E", "ENTER")
+    UPDATE = PromptKeyOption(6, "U", "UPDATE")
+    SAVE = PromptKeyOption(7, "S", "SAVE")
+    LOAD = PromptKeyOption(8, "L", "LOAD")
+    RETRY = PromptKeyOption(9, "T", "RETRY")
+    YES = PromptKeyOption(10, "Y", "YES")
+    NO = PromptKeyOption(11, "N", "NO")
+    DONE = PromptKeyOption(12, "D", "DONE")
+    OKAY = PromptKeyOption(13, "O", "OKAY")
+    CONTINUE = PromptKeyOption(14, "C", "CONTINUE")
+    NEXT = PromptKeyOption(15, "N", "NEXT")
+    PREVIOUS = PromptKeyOption(16, "P", "PREVIOUS")
