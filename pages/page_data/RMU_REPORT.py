@@ -12,7 +12,8 @@ class DefInputHandler(InputHandler):
     def handleOptionInput(self, result: UserInputResult):
         if result.result == 0:
             gamedata.shared.recreate_new_score_table()
-            gamedata.shared.score_mechanism.score_controller.score_manager.total += 14000 # REF: RULESCREEN
+            gamedata.shared.set_old_score(0)
+            gamedata.shared.set_new_score(14000) # REF: RULESCREEN
             self.next_prompt_id = "SERVICE_BIWAK_UNLOAD_RESULT_FINAL"
             gamedata.shared.update_next_unlocking_changes()
         if result.result == 1:

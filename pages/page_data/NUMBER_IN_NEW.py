@@ -17,7 +17,8 @@ class DefInputHandler(InputHandler):
         global new_number
         new_number = result.result
         self.next_prompt_id = next_prompt
-        gamedata.shared.score_mechanism.score_controller.score_manager.total = new_number
+        gamedata.shared.set_old_score(0)
+        gamedata.shared.set_new_score(new_number)
         gamedata.shared.recreate_new_score_table()
         gamedata.shared.update_next_unlocking_changes()
     
@@ -38,20 +39,24 @@ msg = [
         "---SCORE PER KILLTYPE---\n"
         "- KILLING BY CAR RUN OVER: 400000 SCORE\n"
         "- KILLING BY EXPLOSIONS: 100000 SCORE\n"
-        "- HEADSHOT HIGH CALIBER (SSG): 19000 SCORE\n"
-        "- HEADSHOT LOW CALIBER (HFW): 4000 SCORE\n"
-        "- KNIFE KILLS (KARAMBIT): 1200 SCORE"
+        "- HIGH CALIBER KILL (SSG/PSG): 19000 SCORE\n"
+        "- LOW CALIBER KILL (HFW): 4000 SCORE\n"
+        "- DESTROYING VEHICLE: 1000 SCORE\n"
+        "- KNIFE KILLS (KARAMBIT): 1200 SCORE\n"
         "- KNIFE KILLS (NORMAL KNIFE): 400 SCORE\n"
         "- DISARM AND KNOCKOUT: 300 SCORE\n"
         "- TRANSPORT OF DEAD TO NEXT BIWAK: -330 SCORE\n"
         "- TRANSPORT OF K.O TO NEXT BIWAK: -550 SCORE\n"
         "- HAVING MERCY AT MOMENT OF KILL: -1500 SCORE\n"
+        "- SELLING AN ILLEGAL WEAPON: (SSG, STG, EXPLOSIVE): -2000\n"
         "- GETTING INJURED LIGHT: -3000 SCORE\n"
         "- GETTING SHOT (PER SHOT): -4000 SCORE\n"
         "- GETTING INJURED MIDDLE: -4000 SCORE\n"
         "- GETTING KILLED: -14000 SCORE\n"
         "- GETTING INJURED HEAVY: -18000 SCORE\n"
         "----------------------------------------\n"
+        "CAUTION: EVERYTHING THAT IS PROVOKED BY OR INDUCED\n"
+        "ARTIFICIALY BY THE USER IS NOT VALID AS POINTS\n"
 ]
 
 #mandatory
