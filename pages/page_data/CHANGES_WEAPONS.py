@@ -59,7 +59,7 @@ def get_weapon_rules() -> str:
     return res
 
 def get_weapon_changes() -> str:
-    if gamedata.shared.unlocking_changes is None or gamedata.shared.unlocking_changes.allowed_weapons.__len__() == 0:
+    if gamedata.shared.unlocking_changes is None or (gamedata.shared.unlocking_changes.allowed_weapons.__len__() == 0 and gamedata.shared.unlocking_changes.weapon_rules.__len__() == 0):
         return "THERE ARE NO PENDING CHANGES"
     res = ""
     for wt in gamedata.shared.unlocking_changes.allowed_weapons:
