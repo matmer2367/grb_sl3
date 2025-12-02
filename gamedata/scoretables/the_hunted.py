@@ -4,6 +4,108 @@ from gamedata.utils import character, rules
 class TheHunted(ACosmeticTable):
     def __init__(self):
         super().__init__()
+        self.start_cosmetic_unlock = self.start_cosmetic_unlock = {
+            MIN_SCORE: {
+                "COSMETIC": {
+                    "OPERATOR": [
+                            character.Operator.JOSHUA,
+                            character.Operator.ARMAAN,
+                            character.Operator.DANIEL,
+                            character.Operator.DWIGHT_TAYLOR,
+                            character.Operator.FIXIT,
+                            character.Operator.GENERAL_GENERISCH,
+                            character.Operator.KAMY,
+                            character.Operator.KUNAL,
+                            character.Operator.LEON,
+                            character.Operator.PAUL_DIXON,
+                            character.Operator.SAMMY,
+                            character.Operator.VASILY
+                        ],
+                    "HAIRSTYLE": [
+                            character.Hair.CUT_5_MM,
+                            character.Hair.AFRO_B,
+                            character.Hair.DUTT,
+                            character.Hair.SHORT_B,
+                            character.Hair.SHORT_C,
+                            character.Hair.MILITAIR_CUT,
+                            character.Hair.CURLY_MILITAIR_CUT,
+                            character.Hair.POMPADOUR,
+                            character.Hair.SCUFFY,
+                            character.Hair.UNDERCUT,
+                            character.Hair.PLAIT
+                        ],
+                    "HAIRCOLOR": [
+                            character.HairColor.GREY
+                        ],
+                    "EYECOLOR": [
+                            character.EyeColor.BLACK,
+                            character.EyeColor.DARKBROWN,
+                            character.EyeColor.BLUE,
+                            character.EyeColor.DARKBLUE,
+                            character.EyeColor.DARKGREEN,
+                            character.EyeColor.GREY
+                        ],
+                    "BEARDTYPE": [
+                            character.Beard.NONE,
+                            character.Beard.MUSTACHE_A,
+                            character.Beard.MUSTACHE_B,
+                            character.Beard.MUSTACHE_C,
+                            character.Beard.MUSTACHE_D
+                        ],
+                    
+                    "CLOTHING_COLOR": [
+                            character.ClothingColor.RED
+                        ],
+                    "HEAD": [
+                            character.Head.NONE
+                        ],
+                    "VEST": [
+                            character.Vest.NONE
+                        ],
+                    "HANDS": [
+                            character.Hands.NONE
+                        ],
+                    "PANTS": [
+                            character.Pants.JEANS
+                        ],
+                    "BOOTS": [
+                            character.Boots.RANGER
+                        ],
+                    
+                    "HEADSET": [
+                            character.Headset.NONE
+                        ],
+                    "GLASSES": [
+                            character.Glasses.NONE
+                        ],
+                    "BACKPACK": [
+                            character.Backpack.NONE
+                        ],
+                    "TOP": [
+                            character.Top.LEATHERJACKET
+                        ],
+                    "MASK": [
+                            character.Mask.BULLETPROOF_SKULLMASK
+                        ],
+                    "PATCH": [
+                            character.Patch.NONE
+                        ],
+                    "NIGHTGOGGLES": [
+                            character.Nightgoggles.NONE
+                        ],
+                    "KNIFE": [
+                        character.Knife.SKAR_TESTUDO
+                    ],
+                    "FACE DRAWING": [
+                        character.FaceDrawing.NONE
+                    ],
+                    "FACE DETAILS": [
+                        character.FaceDetails.NONE
+                    ]
+                }
+            }
+        }
+        
         self.score_credits = {
             MIN_SCORE: {
                 "RULE": {
@@ -59,7 +161,7 @@ class TheHunted(ACosmeticTable):
                     "TACTICAL_SETTING": [
                         rules.TacticRule.Bandages(rules.TacticRule.Bandages.LVL1),
                         rules.TacticRule.Endurance(rules.TacticRule.Endurance.LVL1),
-                        rules.TacticRule.Injuries(rules.TacticRule.Injuries.LVL2),
+                        rules.TacticRule.Injuries(rules.TacticRule.Injuries.LVL1),
                         rules.TacticRule.NighttimeAmbience(rules.TacticRule.NighttimeAmbience.LVL1),
                         rules.TacticRule.PrimaryWeaponSlots(rules.TacticRule.PrimaryWeaponSlots.LVL1),
                         rules.TacticRule.Regeneration(rules.TacticRule.Regeneration.LVL1),
@@ -113,7 +215,30 @@ class TheHunted(ACosmeticTable):
                             rules.InterfaceRule.NEVER
                         )
                     ],
-                    "GENERAL": rules.RuleGeneral(map_open=True)
+                    "GENERAL": rules.RuleGeneral(map_open=True, can_grab_enemies=True, close_combat=True)
+                }
+            },
+            -1000: {
+                "RULE": {
+                    "GENERAL": rules.RuleGeneral(can_grab_enemies=False, close_combat=False)
+                },
+                "COSMETIC": {
+                    "TOP": [character.Top.OPERATIONAL_CYRE_64],
+                    "KNIFE": [character.Knife.SIMPLE],
+                    "MASK": [character.Mask.NONE],
+                }
+            },
+            0: {
+                "RULE": {
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.Injuries(rules.TacticRule.Injuries.LVL2)
+                    ]
+                },
+                "COSMETIC": {
+                    "PATCH": [character.Patch.POLICE],
+                    "VEST": [character.Vest.HILLS_VEST],
+                    "CLOTHING_COLOR": [character.ClothingColor.OLIVE_GREEN],
+                    "HAIRCOLOR": [character.HairColor.BLACK]
                 }
             },
             500: {
@@ -170,6 +295,18 @@ class TheHunted(ACosmeticTable):
                 "COSMETIC": {
                     "KNIFE": [character.Knife.SKAR_TESTUDO]
                 },
+                "RULE": {
+                    "ARMORY": {
+                        "WEAPON": [
+                            rules.ArmoryRule.WeaponRule(
+                                rules.ArmoryRule.WeaponTypes.PSG,
+                                [rules.ArmoryRule.OpticTypes.ACSS],
+                                False,
+                                False
+                            ),
+                        ]
+                    }
+                }
             },
             7000: {
                 "COSMETIC": {
@@ -226,17 +363,7 @@ class TheHunted(ACosmeticTable):
                     "HEAD": [character.Head.MILITARY_BARETT]
                 },
                 "RULE": {
-                    "GENERAL": rules.RuleGeneral(nightvision=True),
-                    "ARMORY": {
-                        "WEAPON": [
-                            rules.ArmoryRule.WeaponRule(
-                                rules.ArmoryRule.WeaponTypes.PSG,
-                                [rules.ArmoryRule.OpticTypes.ACSS],
-                                False,
-                                False
-                            ),
-                        ]
-                    }
+                    "GENERAL": rules.RuleGeneral(nightvision=True)
                 }
             },
             12000: {
@@ -368,8 +495,22 @@ class TheHunted(ACosmeticTable):
                             rules.InterfaceRule.DYNAMIC,
                             rules.InterfaceRule.NEVER,
                             rules.InterfaceRule.NEVER
-                        )
+                        ),
+                      rules.InterfaceRule.Marking(
+                          rules.InterfaceRule.DYNAMIC,
+                          rules.InterfaceRule.NEVER,
+                          rules.InterfaceRule.NEVER,
+                          rules.InterfaceRule.DYNAMIC,
+                          rules.InterfaceRule.DYNAMIC,
+                          rules.InterfaceRule.NEVER,
+                          rules.InterfaceRule.DYNAMIC
+                      )
                    ]
+                }
+            },
+            45000: {
+                "COSMETIC": {
+                    "MASK": [character.Mask.HELMET_3E_ECLIPSE_BALACLAVA]
                 }
             }
         }
