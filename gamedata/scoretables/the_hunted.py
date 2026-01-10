@@ -304,7 +304,10 @@ class TheHunted(ACosmeticTable):
                                 False,
                                 False
                             ),
-                        ]
+                        ],
+                        "ALLOWED_WEAPONS": [
+                                rules.ArmoryRule.WeaponTypes.PSG
+                            ],
                     }
                 }
             },
@@ -318,11 +321,9 @@ class TheHunted(ACosmeticTable):
             },
             8000: {
                 "RULE": {
-                    "ARMORY": {
-                        "ALLOWED_WEAPONS": [
-                                rules.ArmoryRule.WeaponTypes.PSG
-                            ],
-                    }
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.Endurance(rules.TacticRule.Endurance.LVL3)
+                    ],
                 }
             },
             9000: {
