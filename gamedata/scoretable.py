@@ -1,5 +1,6 @@
 import random
 from gamedata.utils import character, rules
+from gamedata.scoretables.ACosmeticTable import MIN_SCORE
 from . import scoretables
 
 class ScoreTableDataTemplate:
@@ -34,9 +35,9 @@ class ScoreTableDataTemplate:
                     table[k1]["RULE"] = self.create_rules_table(v2)
         
         if cosmetics_start is None:
-            table[0]["COSMETIC"] = self.create_cosmetics_table(self.start_cosmetic_unlock[0]["COSMETIC"])
+            table[MIN_SCORE]["COSMETIC"] = self.create_cosmetics_table(self.start_cosmetic_unlock[MIN_SCORE]["COSMETIC"])
         else:
-            table[0]["COSMETIC"] = cosmetics_start.copy()
+            table[MIN_SCORE]["COSMETIC"] = cosmetics_start.copy()
         
         return table
     
@@ -65,4 +66,4 @@ class ScoreTableDataResult:
         self.score_kills = shared_temp.receive_whole_table_kill_credits()
     
     def get_cosmetics_start(self) -> dict:
-        return self.score_credits[0]["COSMETIC"].copy()
+        return self.score_credits[MIN_SCORE]["COSMETIC"].copy()
