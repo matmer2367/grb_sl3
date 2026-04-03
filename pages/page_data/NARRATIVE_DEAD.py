@@ -81,9 +81,6 @@ msg = [
         "9. Check in your inventory if you have still anything to throw away and thus make it happen\n"
         f"10. Go to Biwak shop and purchase a {bcolors.BLUE}HDF{bcolors.ENDC} model {bcolors.GREEN}M1911{bcolors.ENDC}\n"
         "11. Sleep until the nearest time below 12:00 am\n"
-        "Thank you\n"
-        "Now please spend at least one night on your biwak\n"
-        "until the sun rises (Wake up in the morning)\n\n"
         "After that you are ready to continue your journey!\n"
         "GOOD LUCK!"
 ]

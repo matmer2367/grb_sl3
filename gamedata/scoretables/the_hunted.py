@@ -515,7 +515,7 @@ class TheHunted(ACosmeticTable):
                 }
             }
         }
-        self.score_kills = { # Headshots will be punished
+        self.score_kills = { # score increases by headshots
             300: {
                 "COSMETIC": {
                     "CLOTHING_COLOR": [

@@ -4,7 +4,7 @@ from Prompt.userInput.Result import UserInputResult
 from gamedata import gamedata
 from pages.page_data import CHANGES_COSMETIC
 from ..bcolors import bcolors
-from . import CHANGES_WEAPONS, CHANGES_GENERAL_RULES
+from . import CHANGES_WEAPONS, CHANGES_GENERAL_RULES, SERVICE_BIWAK_REGISTER_KILLS_PIVOT
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -24,6 +24,9 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "SERVICE_RULESCREEN"
         if result.result == 3:
             self.next_prompt_id = "SERVICE_STORY"
+        if result.result == 4:
+            self.next_prompt_id = "SERVICE_BIWAK_REGISTER_KILLS_PIVOT"
+            SERVICE_BIWAK_REGISTER_KILLS_PIVOT.next_id = "RMU_SERVICES"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -49,7 +52,8 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[BIWAK SERVICE]"),
             console_prompt.PromptNumeratedOption("[UNLOCKINGS]"),
             console_prompt.PromptNumeratedOption("[RECIEVE RULES]"),
-            console_prompt.PromptNumeratedOption("[READ STORY]")
+            console_prompt.PromptNumeratedOption("[READ STORY]"),
+            console_prompt.PromptNumeratedOption("[SET NEW KILLS PIVOT]")
     ],
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT

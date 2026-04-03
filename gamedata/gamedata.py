@@ -7,6 +7,7 @@ class GameData(IOLoaderClass):
         self.score_mechanism = ScoringMechanism()
         self.unlock_data_stack = UnlockingsDataStack()
         
+        self.multiplicator = 1
         self.temp_old_score = 0
         self.temp_new_score = 0
         

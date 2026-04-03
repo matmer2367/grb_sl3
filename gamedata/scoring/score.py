@@ -39,13 +39,16 @@ class ScoreManager(IOLoaderClass):
 class ScoreController(IOLoaderClass):
     def __init__(self, score_manager: ScoreManager = ScoreManager()):
         self.score_manager = score_manager
+        self.delta_multiplicator = 1
     
     def set_vars_dict(self, data: dict):
         self.score_manager.set_vars_dict(data["score_manager"])
+        self.delta_multiplicator = data["delta_multiplicator"]
 
     def __dict__(self):
         return {
-            "score_manager": self.score_manager.__dict__()
+            "score_manager": self.score_manager.__dict__(),
+            "delta_multiplicator": self.delta_multiplicator
         }
     
     def get_total(self) -> int:
@@ -60,7 +63,7 @@ class ScoreController(IOLoaderClass):
         '''for tracking credits difference before and after selling ressources. Adds delta to total'''
         self.score_manager.set_old(old)
         self.score_manager.set_new(new)
-        d = self.score_manager.recieve_delta()
+        d = int(self.score_manager.recieve_delta() * self.delta_multiplicator)
         self.score_manager.add_to_total(d)
     
     def reset(self):

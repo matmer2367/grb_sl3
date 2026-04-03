@@ -29,7 +29,7 @@ msg = [
     lambda:
         f"Score: {gamedata.shared.get_score_total()}\n"
         "...........\n"
-        f"warcrimes: {gamedata.shared.get_killcount_total()}\n"
+        f"headshots: {gamedata.shared.get_killcount_total()}\n"
         f"highscore: {gamedata.shared.get_highscore()}\n"
         "..........."
 ]

@@ -32,6 +32,7 @@ def get_cosmetics_changes() -> str:
     return res
 
 TIME_BONUS_DISPLAY_MULTIPLIER = 0
+MULTIPLICATOR = 1
 
 #mandatory
 msg = [
@@ -42,7 +43,8 @@ msg = [
         "Thank you for your service.\n"
         "Gained Headquarter Armory strength:\n"
         "--ADD TOTAL----------------------------------------------------\n"
-        f"= {bcolors.GREEN}[{gamedata.shared.score_mechanism.score_controller.recieve_delta()}]{bcolors.ENDC}\n"
+        f"= {bcolors.GREEN}[{gamedata.shared.score_mechanism.score_controller.recieve_delta()} * {gamedata.shared.score_mechanism.score_controller.delta_multiplicator}]{bcolors.ENDC}\n"
+        f"= {bcolors.GREEN}[{int(gamedata.shared.score_mechanism.score_controller.recieve_delta()*gamedata.shared.score_mechanism.score_controller.delta_multiplicator)}]{bcolors.ENDC}\n"
         "------------------------------------------------------\n"
         f"TOTAL ARMORY CREDITS: {bcolors.CYAN}{gamedata.shared.get_score_total()}{bcolors.ENDC}\n"
         f"KILL SCORE TOTAL: {bcolors.CYAN}{gamedata.shared.get_killcount_score()}{bcolors.ENDC}\n"

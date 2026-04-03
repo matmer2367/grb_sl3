@@ -21,11 +21,23 @@ class DefInputHandler(InputHandler):
 msg = [
     lambda:
         "----------RULES---------\n"
-        "- When character dies, game is over and you have to start again\n"
         "- Only permitted Classes are Panther\n"
         "- Player will report his death only, when he dies from shots or explosions\n"
+        "- Only Permitted type of vehicle at Biwak is Motorcycle of any type\n"
         "- No Timeskips\n"
         "- No Fasttravels\n"
+        "--------IF KILLED AT FIRST PLAYTROUGH-----------\n"
+        "0. No Reporting or change of clothes necessary. Just do this:\n"
+        "1. Open the map\n"
+        "2. go to a biwak in SINKING COUNTRY or FEN BOG\n"
+        "3. Open your biwak tent\n"
+        "4. Go into armory screen and unequip every Weapon and clothing you have and equip the weakest you currently have\n"
+        "5. Go into the biwak shop and sell everything you have\n"
+        "6. Check in your inventory if you have still anything to throw away and thus make it happen\n"
+        f"7. Go to Biwak shop and purchase a {bcolors.BLUE}HDF{bcolors.ENDC} model {bcolors.GREEN}M1911{bcolors.ENDC}\n"
+        "8. Manually reset kills pivot in service screen\n"
+        "9. Sleep until the nearest time below 12:00 am\n"
+        "After that you are ready to continue your journey!\n"
 ]
 
 message = msg[0]
