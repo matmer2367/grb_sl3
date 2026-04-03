@@ -31,7 +31,8 @@ msg = [
         "...........\n"
         f"headshots: {gamedata.shared.get_killcount_total()}\n"
         f"highscore: {gamedata.shared.get_highscore()}\n"
-        "..........."
+        "...........\n"
+        f"buffer: {gamedata.shared.get_buffer_score()}"
 ]
 
 message = msg[0]

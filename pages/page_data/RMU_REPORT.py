@@ -3,6 +3,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from gamedata import gamedata
 from ..bcolors import bcolors
+from . import REPORT_OUTPOST_CLEAR
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -18,6 +19,18 @@ class DefInputHandler(InputHandler):
             gamedata.shared.kill_amount_pivot_is_set = False
             gamedata.shared.update_next_unlocking_changes()
             gamedata.shared.save_to_file("./save_data.json")
+        if result.result == 1 or result.result == 2:
+            self.next_prompt_id = "REPORT_SOLDIER"
+        if result.result == 3:
+            self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
+            REPORT_OUTPOST_CLEAR.points_per_neutralized = 140
+        if result.result == 4:
+            self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
+            REPORT_OUTPOST_CLEAR.points_per_neutralized = 320
+        if result.result == 4:
+            self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
+            REPORT_OUTPOST_CLEAR.points_per_neutralized = 570
+
             
     
     def handleStringInput(self, result: UserInputResult):
@@ -41,7 +54,12 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
-            console_prompt.PromptNumeratedOption("[THE CURRENT OPERATOR IS DEAD]")
+            console_prompt.PromptNumeratedOption("[THE CURRENT OPERATOR IS DEAD]"),
+            console_prompt.PromptNumeratedOption("[PATROULING SOLDIERS]"),
+            console_prompt.PromptNumeratedOption("[STATIONED SOLDIERS]"),
+            console_prompt.PromptNumeratedOption("[CLEARED CHECKPOINT]"),
+            console_prompt.PromptNumeratedOption("[CLEARED BASE]"),
+            console_prompt.PromptNumeratedOption("[CLEARED WOLVES BASE]")
     ],
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT

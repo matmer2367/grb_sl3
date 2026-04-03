@@ -53,6 +53,15 @@ class GameData(IOLoaderClass):
         self.score_mechanism.update_score(self.temp_old_score, self.temp_new_score)
         self.score_highscore = max(self.get_score_total(), self.score_highscore)
     
+    def add_buffer_score(self, amount: int):
+        self.score_mechanism.score_controller.add_to_buffer_score(amount)
+    
+    def reset_buffer_score(self):
+        self.score_mechanism.score_controller.reset_buffer_score()
+
+    def get_buffer_score(self) -> int:
+        return self.score_mechanism.score_controller.buffer_score
+
     def get_highscore(self) -> int:
         return self.score_highscore
     
