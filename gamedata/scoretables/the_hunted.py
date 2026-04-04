@@ -251,6 +251,11 @@ class TheHunted(ACosmeticTable):
                     "HEAD": [character.Head.FIELDCAP]
                 },
                 "RULE":{
+                    "ARMORY": {
+                        "ALLOWED_WEAPONS": [
+                                rules.ArmoryRule.WeaponTypes.MP
+                            ]
+                    },
                     "GENERAL": rules.RuleGeneral(
                         can_grab_enemies=True,
                         close_combat=True
@@ -306,7 +311,8 @@ class TheHunted(ACosmeticTable):
                             ),
                         ],
                         "ALLOWED_WEAPONS": [
-                                rules.ArmoryRule.WeaponTypes.PSG
+                                rules.ArmoryRule.WeaponTypes.PSG,
+                                rules.ArmoryRule.WeaponTypes.STG
                             ],
                     }
                 }
@@ -370,12 +376,21 @@ class TheHunted(ACosmeticTable):
             12000: {
                 "RULE": {
                     "ARMORY": {
+                        "ALLOWED_WEAPONS": [
+                                rules.ArmoryRule.WeaponTypes.SSG
+                            ],
                         "WEAPON": [
                             rules.ArmoryRule.WeaponRule(
                                 rules.ArmoryRule.WeaponTypes.HFW,
                                 [],
                                 True,
                                 True
+                            ),
+                            rules.ArmoryRule.WeaponRule(
+                                rules.ArmoryRule.WeaponTypes.SSG,
+                                [rules.ArmoryRule.OpticTypes.T5XI],
+                                False,
+                                False
                             )
                         ]
                     },
@@ -398,9 +413,6 @@ class TheHunted(ACosmeticTable):
             },
             14000: {
                 "RULE": {
-                    "ARMORY":{
-                        "ALLOWED_WEAPONS": [rules.ArmoryRule.WeaponTypes.STG]
-                    },
                     "TACTICAL_SETTING": [rules.TacticRule.PrimaryWeaponSlots(rules.TacticRule.PrimaryWeaponSlots.LVL2)]
                 }
             },
@@ -426,6 +438,17 @@ class TheHunted(ACosmeticTable):
                                     rules.ArmoryRule.OpticTypes.COMPM4,
                                     rules.ArmoryRule.OpticTypes.DOTSIGHT_RU_G33,
                                     rules.ArmoryRule.OpticTypes.EXPS3XG33
+                                ],
+                                False,
+                                True
+                            ),
+                            rules.ArmoryRule.WeaponRule(
+                                rules.ArmoryRule.WeaponTypes.MP,
+                                [
+                                    rules.ArmoryRule.OpticTypes.PANORAMIC_SIGHT,
+                                    rules.ArmoryRule.OpticTypes.LEUPOLD_HOLOSIGHT,
+                                    rules.ArmoryRule.OpticTypes.COMPM4,
+                                    rules.ArmoryRule.OpticTypes.MICROT1
                                 ],
                                 False,
                                 True
@@ -458,6 +481,9 @@ class TheHunted(ACosmeticTable):
                 }
             },
             18000: {
+                "COSMETIC": {
+                    "MASK": [character.Mask.HELMET_3E_ECLIPSE_BALACLAVA]
+                },
                 "RULE": {
                     "INTERFACE_SETTING": [
                         rules.InterfaceRule.Warnings(
@@ -511,7 +537,55 @@ class TheHunted(ACosmeticTable):
             },
             45000: {
                 "COSMETIC": {
-                    "MASK": [character.Mask.HELMET_3E_ECLIPSE_BALACLAVA]
+                    "GLASSES": [character.Glasses.NONE],
+                    "MASK": [character.Mask.NONE],
+                    "HEAD": [character.Head.NONE]
+                }
+            },
+            150000: {
+                "RULES": {
+                    "ARMORY": {
+                        "WEAPON": [
+                            rules.ArmoryRule.WeaponRule(
+                                rules.ArmoryRule.WeaponTypes.MP,
+                                [],
+                                True,
+                                True
+                            )
+                        ]
+                    }
+                }
+            },
+            190000: {
+                "COSMETIC": {
+                    "MASK": [character.Mask.NINJA_HALFMASK]
+                }
+            },
+            200000: {
+                "COSMETIC": {
+                    "HAIRCOLOR": [character.HairColor.GREY],
+
+                }
+            },
+            500000: {
+                "RULES": {
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL2)
+                    ]
+                }
+            },
+            2000000: {
+                "RULES": {
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL3)
+                    ]
+                }
+            },
+            50000000: {
+                "RULES": {
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL4)
+                    ]
                 }
             }
         }

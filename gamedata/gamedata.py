@@ -13,7 +13,8 @@ class GameData(IOLoaderClass):
         
         self.score_highscore = 0
         self.kill_amount_pivot_is_set = False
-        
+        self.marked_as_dead = False
+
         self.unlocking_changes = None
         self.unlocking_data = None
         self.update_next_unlocking_changes()
@@ -24,6 +25,7 @@ class GameData(IOLoaderClass):
         
         self.temp_old_score = data["temp_old_score"]
         self.temp_new_score = data["temp_new_score"]
+        self.marked_as_dead = data["marked_as_dead"]
 
         self.score_highscore = data["score_highscore"]
         self.kill_amount_pivot_is_set = data["kill_amount_pivot_is_set"]
@@ -37,6 +39,7 @@ class GameData(IOLoaderClass):
             "score_mechanism": self.score_mechanism.__dict__(),
             "temp_old_score": self.temp_old_score,
             "temp_new_score": self.temp_new_score,
+            "marked_as_dead": self.marked_as_dead,
             "score_highscore": self.score_highscore,
             "kill_amount_pivot_is_set": self.kill_amount_pivot_is_set,
             "unlocking_data": self.unlocking_data.__dict__()
@@ -53,6 +56,9 @@ class GameData(IOLoaderClass):
         self.score_mechanism.update_score(self.temp_old_score, self.temp_new_score)
         self.score_highscore = max(self.get_score_total(), self.score_highscore)
     
+    def set_mark_as_dead(self, status: bool):
+        self.marked_as_dead = status
+
     def add_buffer_score(self, amount: int):
         self.score_mechanism.score_controller.add_to_buffer_score(amount)
     

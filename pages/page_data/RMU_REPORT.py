@@ -16,22 +16,28 @@ class DefInputHandler(InputHandler):
             gamedata.shared.recreate_new_score_table()
             gamedata.shared.score_mechanism.killscore_controller.kc_manager.reset()
             gamedata.shared.score_mechanism.score_controller.reset()
+            gamedata.shared.reset_buffer_score()
             gamedata.shared.kill_amount_pivot_is_set = False
+            gamedata.shared.marked_as_dead = False
             gamedata.shared.update_next_unlocking_changes()
             gamedata.shared.save_to_file("./save_data.json")
-        if result.result == 1 or result.result == 2:
+        if result.result == 1:
+            gamedata.shared.set_mark_as_dead(True)
+            self.next_prompt_id = "RMU_MENUE"
+        if result.result == 2 or result.result == 3:
             self.next_prompt_id = "REPORT_SOLDIER"
-        if result.result == 3:
+        if result.result == 4:
+            self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
+            REPORT_OUTPOST_CLEAR.points_per_neutralized = 20    
+        if result.result == 5:
             self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
             REPORT_OUTPOST_CLEAR.points_per_neutralized = 140
-        if result.result == 4:
+        if result.result == 6:
             self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
             REPORT_OUTPOST_CLEAR.points_per_neutralized = 320
-        if result.result == 4:
+        if result.result == 7:
             self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
             REPORT_OUTPOST_CLEAR.points_per_neutralized = 570
-
-            
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -55,8 +61,10 @@ pr = console_prompt.Cons_Prompt(
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
             console_prompt.PromptNumeratedOption("[THE CURRENT OPERATOR IS DEAD]"),
+            console_prompt.PromptNumeratedOption("[MARK OPERATOR AS DEAD]"),
             console_prompt.PromptNumeratedOption("[PATROULING SOLDIERS]"),
             console_prompt.PromptNumeratedOption("[STATIONED SOLDIERS]"),
+            console_prompt.PromptNumeratedOption("[CLEARED SAM-BASE]"),
             console_prompt.PromptNumeratedOption("[CLEARED CHECKPOINT]"),
             console_prompt.PromptNumeratedOption("[CLEARED BASE]"),
             console_prompt.PromptNumeratedOption("[CLEARED WOLVES BASE]")

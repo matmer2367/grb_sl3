@@ -21,7 +21,7 @@ ph = prompting.PromptHandler()
 # FIRST PROMPT WINDOW IS DEFINED HERE
 current_prompt_id = pages.initial_page_id
 
-ph.debug_mode = True
+#ph.debug_mode = True
 
 while True:
     # Quit if prompot id is Quit

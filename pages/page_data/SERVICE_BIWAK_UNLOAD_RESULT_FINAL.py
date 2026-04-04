@@ -6,6 +6,8 @@ import timer
 from ..bcolors import bcolors
 from . import CHANGES_WEAPONS, CHANGES_GENERAL_RULES
 
+memorized_buffer_score = 0
+
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
@@ -43,9 +45,9 @@ msg = [
         "Thank you for your service.\n"
         "Gained Headquarter Armory strength:\n"
         "--ADD TOTAL----------------------------------------------------\n"
-        f"  {bcolors.GREEN}[{gamedata.shared.score_mechanism.score_controller.recieve_delta()} * {gamedata.shared.score_mechanism.score_controller.delta_multiplicator}]{bcolors.ENDC}\n"
-        f"+ {bcolors.GREEN}[{gamedata.shared.score_mechanism.score_controller.buffer_score}]{bcolors.ENDC}\n"
-        f"= {bcolors.GREEN}[{int((gamedata.shared.score_mechanism.score_controller.recieve_delta() + gamedata.shared.score_mechanism.score_controller.buffer_score)*gamedata.shared.score_mechanism.score_controller.delta_multiplicator)}]{bcolors.ENDC}\n"
+        f"  {bcolors.GREEN}[{gamedata.shared.score_mechanism.score_controller.recieve_delta()} * {gamedata.shared.score_mechanism.score_controller.delta_multiplicator}]{bcolors.ENDC} SELLED ITEMS\n"
+        f"+ {bcolors.GREEN}[{memorized_buffer_score} * {gamedata.shared.score_mechanism.score_controller.delta_multiplicator}]{bcolors.ENDC} BUFFER SCORE\n"
+        f"= {bcolors.GREEN}[{int((gamedata.shared.score_mechanism.score_controller.recieve_delta() + memorized_buffer_score)*gamedata.shared.score_mechanism.score_controller.delta_multiplicator)}]{bcolors.ENDC}\n"
         "------------------------------------------------------\n"
         f"TOTAL ARMORY CREDITS: {bcolors.CYAN}{gamedata.shared.get_score_total()}{bcolors.ENDC}\n"
         f"KILL SCORE TOTAL: {bcolors.CYAN}{gamedata.shared.get_killcount_score()}{bcolors.ENDC}\n"

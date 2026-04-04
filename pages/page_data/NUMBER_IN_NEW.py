@@ -1,9 +1,9 @@
-from pages.page_data.SERVICE_BIWAK_UNLOAD_RESULT_FINAL import TIME_BONUS_DISPLAY_MULTIPLIER
 import timer
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from gamedata import gamedata
 from ..bcolors import bcolors
+from . import SERVICE_BIWAK_UNLOAD_RESULT_FINAL
 
 next_prompt = ""
 new_number = 0
@@ -14,11 +14,13 @@ class DefInputHandler(InputHandler):
         pass
 
     def handleOptionInput(self, result: UserInputResult):
-        global new_number
+        global new_number, buffer_score_memorized
         new_number = result.result
         self.next_prompt_id = next_prompt
+        SERVICE_BIWAK_UNLOAD_RESULT_FINAL.memorized_buffer_score = gamedata.shared.get_buffer_score()
         gamedata.shared.set_new_score(new_number)
         gamedata.shared.update_next_unlocking_changes()
+        gamedata.shared.reset_buffer_score()
     
     def handleStringInput(self, result: UserInputResult):
         pass

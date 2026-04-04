@@ -10,7 +10,8 @@ class SpecOps(ACosmeticTable):
                 "RULE": {
                     "ARMORY": {
                         "ALLOWED_WEAPONS": [
-                                rules.ArmoryRule.WeaponTypes.HFW
+                                rules.ArmoryRule.WeaponTypes.HFW,
+                                rules.ArmoryRule.WeaponTypes.MP
                             ],
                         "WEAPON": [
                             rules.ArmoryRule.WeaponRule(
