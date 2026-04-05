@@ -29,7 +29,7 @@ msg = [
         "- Bot Teammates always copy skin of player\n"
         "- Buying of permitted weapontype is also permitted, if player has same amount of score as pricetag (playerscore >= pricetag)\n"
         "- If you start next playtrough and see marked as dead is true, then immediately report operator as dead\n"
-        "- No Timeskips\n"
+        "- If in cold area, and you have Operational Cyre G4, you can equip Bodark Coat\n"
         "- No Fasttravels\n"
 ]
 
