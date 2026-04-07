@@ -23,14 +23,17 @@ msg = [
         "----------RULES---------\n"
         "- Only permitted Classes are Panther\n"
         "- Player will report his death only, when he dies from shots or explosions\n"
-        "- Only Permitted type of vehicle at Biwak is Motorcycle of any type\n"
-        "- No killing of already reported stationed or patrouling soldiers is permitted\n"
-        "- No reporting of already killed stationed or patrouling soldiers is permitted\n"
+        "- Only permitted type of vehicle at 0 Scorepoints at Biwak is Motorcycle of any type\n"
+        "- No spawning of helicopters or tank vehicles at biwaks is allowed\n"
+        "- Spawning of ground Vehicles are allowed at 5000 scorepoints\n"
+        "- Killing of already reported stationed or patrouling soldiers is permitted\n"
+        "- No reporting of already killed stationed or patrouling soldiers is valid\n"
         "- Bot Teammates always copy skin of player\n"
         "- Buying of permitted weapontype is also permitted, if player has same amount of score as pricetag (playerscore >= pricetag)\n"
         "- If you start next playtrough and see marked as dead is true, then immediately report operator as dead\n"
-        "- No Timeskips\n"
+        "- No Timeskips during daylight allowed\n"
         "- No Fasttravels\n"
+        "- If killed due to bugs (example: grab enemy button did not appear, stuck in movement), death does not count\n"
 ]
 
 message = msg[0]

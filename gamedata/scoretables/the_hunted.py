@@ -263,6 +263,11 @@ class TheHunted(ACosmeticTable):
                 }
             },
             2000: {
+                "RULE": {
+                   "TACTICAL_SETTING": [
+                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL2)
+                       ] 
+                },
                 "COSMETIC": {
                     "HEAD": [character.Head.GENERIC_BOONIE_HAT]
                 }
@@ -289,6 +294,13 @@ class TheHunted(ACosmeticTable):
                             rules.InterfaceRule.NEVER,
                             rules.InterfaceRule.DYNAMIC
                     )]
+                }
+            },
+            4500: {
+                "RULE": {
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.Endurance(rules.TacticRule.Endurance.LVL3)
+                    ],
                 }
             },
             5000: {
@@ -318,38 +330,6 @@ class TheHunted(ACosmeticTable):
                 }
             },
             7000: {
-                "COSMETIC": {
-                    "MASK": [character.Mask.SNIPER_BALACLAVA]
-                },
-                "RULE": {
-                   "TACTICAL_SETTING": [rules.TacticRule.Regeneration(rules.TacticRule.Regeneration.LVL2)] 
-                }
-            },
-            8000: {
-                "RULE": {
-                    "TACTICAL_SETTING": [
-                        rules.TacticRule.Endurance(rules.TacticRule.Endurance.LVL3)
-                    ],
-                }
-            },
-            9000: {
-                "COSMETIC": {
-                    "GLASSES": [character.Glasses.BALISTIC_FULLARMOR]
-                },
-                "RULE": {
-                    "ARMORY": {
-                        "WEAPON": [
-                            rules.ArmoryRule.WeaponRule(
-                                rules.ArmoryRule.WeaponTypes.PSG,
-                                [rules.ArmoryRule.OpticTypes.SLX5],
-                                False,
-                                False
-                            ),
-                        ]
-                    }
-                }
-            },
-            10000: {
                 "RULE": {
                     "ARMORY": {
                         "WEAPON": [
@@ -363,17 +343,30 @@ class TheHunted(ACosmeticTable):
                     }
                 }
             },
-            11000: {
-                "COSMETIC": {
-                    "TOP": [character.Top.ARMORED_RAINJACKET],
-                    "CLOTHING_COLOR": [character.ClothingColor.BLACK],
-                    "HEAD": [character.Head.MILITARY_BARETT]
-                },
+            14000: {
                 "RULE": {
-                    "GENERAL": rules.RuleGeneral(nightvision=True)
+                   "TACTICAL_SETTING": [
+                        rules.TacticRule.Regeneration(rules.TacticRule.Regeneration.LVL3),
+                        rules.TacticRule.TeammatesAbilities(rules.TacticRule.TeammatesAbilities.LVL2)
+                       ] 
+                },
+                "COSMETIC": {
+                    "MASK": [character.Mask.SNIPER_BALACLAVA]
                 }
             },
-            12000: {
+            15000: {
+                "RULE": {
+                   "INTERFACE_SETTING": [
+                      rules.InterfaceRule.Map(
+                            rules.InterfaceRule.DYNAMIC,
+                            rules.InterfaceRule.NEVER,
+                            rules.InterfaceRule.DYNAMIC,
+                            rules.InterfaceRule.DYNAMIC
+                        )
+                   ]
+                }
+            },
+            17000: {
                 "RULE": {
                     "ARMORY": {
                         "ALLOWED_WEAPONS": [
@@ -397,39 +390,40 @@ class TheHunted(ACosmeticTable):
                     "TACTICAL_SETTING": [rules.TacticRule.Bandages(rules.TacticRule.Bandages.LVL3)]
                 }
             },
-            13000: {
+            19000: {
+                "COSMETIC": {
+                    "GLASSES": [character.Glasses.BALISTIC_FULLARMOR],
+                    "VEST": [character.Vest.VEST_SAFARILAND_V1_OVERT_CARRIER]
+                },
                 "RULE": {
                     "ARMORY": {
                         "WEAPON": [
                             rules.ArmoryRule.WeaponRule(
                                 rules.ArmoryRule.WeaponTypes.PSG,
-                                [rules.ArmoryRule.OpticTypes.VC16],
+                                [rules.ArmoryRule.OpticTypes.SLX5, rules.ArmoryRule.OpticTypes.VC16],
                                 True,
                                 False
-                            )
+                            ),
                         ]
-                    }
-                }
-            },
-            14000: {
-                "RULE": {
-                    "TACTICAL_SETTING": [rules.TacticRule.PrimaryWeaponSlots(rules.TacticRule.PrimaryWeaponSlots.LVL2)]
-                }
-            },
-            15000: {
-                "COSMETIC": {
-                    "VEST": [character.Vest.VEST_SAFARILAND_V1_OVERT_CARRIER]
-                },
-                "RULE": {
+                    },
                     "TACTICAL_SETTING": [
                         rules.TacticRule.Injuries(rules.TacticRule.Injuries.LVL3),
                         rules.TacticRule.Bandages(rules.TacticRule.Bandages.LVL2)
-                    ],
+                    ]
+                }
+            },           
+            21000: {
+                "COSMETIC": {
+                    "TOP": [character.Top.ARMORED_RAINJACKET],
+                    "CLOTHING_COLOR": [character.ClothingColor.BLACK],
+                    "HEAD": [character.Head.MILITARY_BARETT]
+                },
+                "RULE": {
+                    "GENERAL": rules.RuleGeneral(nightvision=True)
                 }
             },
-            16000: {
+            24000: {
                 "RULE": {
-                    "GENERAL": rules.RuleGeneral(optical_camouflage=True),
                     "ARMORY": {
                         "WEAPON": [
                             rules.ArmoryRule.WeaponRule(
@@ -457,7 +451,50 @@ class TheHunted(ACosmeticTable):
                     }
                 }
             },
-            17000: {
+            25000: {
+                "RULES": {
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL3)
+                    ]
+                }
+            },
+            30000: {
+                "RULES": {
+                    "ARMORY": {
+                        "WEAPON": [
+                            rules.ArmoryRule.WeaponRule(
+                                rules.ArmoryRule.WeaponTypes.MP,
+                                [],
+                                True,
+                                True
+                            )
+                        ]
+                    }
+                }
+            },
+            35000: {
+                "COSMETIC": {
+                    "TOP": [character.Top.JACKET_GORKA_4]
+                }
+            },
+            38000: {
+                "COSMETIC": {
+                    "MASK": [character.Mask.HELMET_3E_ECLIPSE_BALACLAVA]
+                },
+                "RULE": {
+                    "INTERFACE_SETTING": [
+                        rules.InterfaceRule.Warnings(
+                            rules.InterfaceRule.DYNAMIC,
+                            rules.InterfaceRule.NONE
+                        )]
+                }
+            },
+            39000: {
+                "RULE": {
+                    "TACTICAL_SETTING": [rules.TacticRule.PrimaryWeaponSlots(rules.TacticRule.PrimaryWeaponSlots.LVL2)]
+                }
+            },
+            56000: {
                 "COSMETIC": {
                     "VEST": [character.Vest.FUTURE_SOLDIER_VEST]
                 },
@@ -480,80 +517,23 @@ class TheHunted(ACosmeticTable):
                     ]
                 }
             },
-            18000: {
-                "COSMETIC": {
-                    "MASK": [character.Mask.HELMET_3E_ECLIPSE_BALACLAVA]
-                },
+            57000: {
+                "RULES": {
+                    "TACTICAL_SETTING": [
+                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL4)
+                    ]
+                }
+            },
+            76000: {
                 "RULE": {
-                    "INTERFACE_SETTING": [
-                        rules.InterfaceRule.Warnings(
-                            rules.InterfaceRule.DYNAMIC,
-                            rules.InterfaceRule.NONE
-                        )]
+                    "GENERAL": rules.RuleGeneral(optical_camouflage=True)
                 }
-            },
-            19000: {
-                "COSMETIC": {
-                    "TOP": [character.Top.JACKET_GORKA_4]
-                }
-            },
-            20000: {
-                "RULE": {
-                   "TACTICAL_SETTING": [rules.TacticRule.Regeneration(rules.TacticRule.Regeneration.LVL3)] 
-                }
-            },
-            21000: {
-                "RULE": {
-                   "INTERFACE_SETTING": [
-                      rules.InterfaceRule.Map(
-                            rules.InterfaceRule.DYNAMIC,
-                            rules.InterfaceRule.NEVER,
-                            rules.InterfaceRule.DYNAMIC,
-                            rules.InterfaceRule.DYNAMIC
-                        )
-                   ]
-                }
-            },
-            30000: {
-                "RULE": {
-                   "INTERFACE_SETTING": [
-                      rules.InterfaceRule.Map(
-                            rules.InterfaceRule.DYNAMIC,
-                            rules.InterfaceRule.DYNAMIC,
-                            rules.InterfaceRule.NEVER,
-                            rules.InterfaceRule.NEVER
-                        ),
-                      rules.InterfaceRule.Marking(
-                          rules.InterfaceRule.DYNAMIC,
-                          rules.InterfaceRule.NEVER,
-                          rules.InterfaceRule.NEVER,
-                          rules.InterfaceRule.DYNAMIC,
-                          rules.InterfaceRule.DYNAMIC,
-                          rules.InterfaceRule.NEVER,
-                          rules.InterfaceRule.DYNAMIC
-                      )
-                   ]
-                }
-            },
-            45000: {
+            },      
+            145000: {
                 "COSMETIC": {
                     "GLASSES": [character.Glasses.NONE],
                     "MASK": [character.Mask.NONE],
                     "HEAD": [character.Head.NONE]
-                }
-            },
-            150000: {
-                "RULES": {
-                    "ARMORY": {
-                        "WEAPON": [
-                            rules.ArmoryRule.WeaponRule(
-                                rules.ArmoryRule.WeaponTypes.MP,
-                                [],
-                                True,
-                                True
-                            )
-                        ]
-                    }
                 }
             },
             190000: {
@@ -565,27 +545,6 @@ class TheHunted(ACosmeticTable):
                 "COSMETIC": {
                     "HAIRCOLOR": [character.HairColor.GREY],
 
-                }
-            },
-            500000: {
-                "RULES": {
-                    "TACTICAL_SETTING": [
-                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL2)
-                    ]
-                }
-            },
-            2000000: {
-                "RULES": {
-                    "TACTICAL_SETTING": [
-                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL3)
-                    ]
-                }
-            },
-            50000000: {
-                "RULES": {
-                    "TACTICAL_SETTING": [
-                        rules.TacticRule.TeammatesNumber(rules.TacticRule.TeammatesNumber.LVL4)
-                    ]
                 }
             }
         }

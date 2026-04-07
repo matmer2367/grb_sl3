@@ -494,6 +494,10 @@ class UnlockingsAndAssignedDataComparer:
         if comp_res is not None:
             res.append(comp_res)
         
+        comp_res = self._compare_general_rule_setting(bef_is.can_mark_syncshot, after_is.can_mark_syncshot, rules.RuleGeneral.SETTING_CAN_MARK_SYNCSHOT)
+        if comp_res is not None:
+            res.append(comp_res)
+
         # WORLD PARAMS
         comp_res = self._compare_general_rule_setting(bef_is.worlparams.enemy_drones_are_present, after_is.worlparams.enemy_drones_are_present, rules.RuleGeneral.SETTING_ENEMY_DRONES_ARE_PRESENT)
         if comp_res is not None:

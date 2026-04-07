@@ -605,11 +605,12 @@ class RuleGeneral(IOLoaderClass):
     SETTING_CAN_GRAB_ENEMIES = 4
     SETTING_CAN_USE_CLOSE_COMBAT = 5
     SETTING_CAN_USE_CLASS_TECHNIQUE = 6
-    
-    SETTING_ENEMY_DRONES_ARE_PRESENT = 7
-    SETTING_AZRAEL_PATROULS_ARE_ACTIVE = 8
-    SETTING_HELICOPTER_PATROULS_ARE_ACTIVE = 9
-    SETTING_OPERATION_AMBER_SKY_IS_ACTIVE = 10
+    SETTING_CAN_MARK_SYNCSHOT = 7
+
+    SETTING_ENEMY_DRONES_ARE_PRESENT = 8
+    SETTING_AZRAEL_PATROULS_ARE_ACTIVE = 9
+    SETTING_HELICOPTER_PATROULS_ARE_ACTIVE = 10
+    SETTING_OPERATION_AMBER_SKY_IS_ACTIVE = 11
     
     string_setting_paths = {
         SETTING_CAN_USE_DRONE: "SETTINGS => KEYBOARD AND MOUSE => CHANGE CONTROL => DRONE => USE DRONE",
@@ -619,6 +620,7 @@ class RuleGeneral(IOLoaderClass):
         SETTING_CAN_GRAB_ENEMIES: "SETTINGS => KEYBOARD AND MOUSE => CHANGE CONTROL => COMBAT AND TROOP => GRAB ENEMIES",
         SETTING_CAN_USE_CLOSE_COMBAT: "SETTINGS => KEYBOARD AND MOUSE => CHANGE CONTROL => COMBAT AND TROOP => CLOSE COMBAT",
         SETTING_CAN_USE_CLASS_TECHNIQUE: "SETTINGS => KEYBOARD AND MOUSE => CHANGE CONTROL => COMBAT AND TROOP => CLASS TECHNIQUE",
+        SETTING_CAN_MARK_SYNCSHOT: "SETTINGS => KEYBOARD AND MOUSE => CHANGE CONTROL => COMBAT AND TROOP => PING / MARK FOR SYNCSHOT",
         
         SETTING_ENEMY_DRONES_ARE_PRESENT: "WORLD PARAMETERS => ENEMY DRONES",
         SETTING_AZRAEL_PATROULS_ARE_ACTIVE: "WORLD PARAMETERS => AZRAEL DRONES",
@@ -643,6 +645,7 @@ class RuleGeneral(IOLoaderClass):
                 can_grab_enemies: bool = False,
                 close_combat: bool = False,
                 class_technique: bool = False,
+                can_syncshot: bool = False,
                 enemy_drones_are_present: bool = False,
                 azrael_patrouls_are_active: bool = False,
                 helicopter_patrouls_are_active: bool = False,
@@ -655,6 +658,7 @@ class RuleGeneral(IOLoaderClass):
         self.can_grab_enemies = can_grab_enemies
         self.can_use_close_combat = close_combat
         self.can_use_class_technique = class_technique
+        self.can_mark_syncshot = can_syncshot
         self.worlparams = RuleWorlparameters(
             enemy_drones_are_present,
             azrael_patrouls_are_active,
@@ -674,6 +678,7 @@ class RuleGeneral(IOLoaderClass):
         self.can_open_map = False
         self.can_use_optical_camouflage = False
         self.can_grab_enemies = False
+        self.can_mark_syncshot = False
         self.can_use_close_combat = False
         self.can_use_class_technique = False
         self.worlparams.clear()
@@ -687,6 +692,7 @@ class RuleGeneral(IOLoaderClass):
             self.can_grab_enemies,
             self.can_use_close_combat,
             self.can_use_class_technique,
+            self.can_mark_syncshot,
             self.worlparams.enemy_drones_are_present,
             self.worlparams.azrael_patrouls_are_active,
             self.worlparams.helicopter_patrouls_are_active,
@@ -702,6 +708,7 @@ class RuleGeneral(IOLoaderClass):
             can_grab_enemies={self.can_grab_enemies},
             can_use_close_combat={self.can_use_close_combat},
             can_use_class_technique={self.can_use_class_technique}
+            can_syncshot={self.can_mark_syncshot},
             enemy_drones_are_present={self.worlparams.enemy_drones_are_present}
             azrael_patrouls_are_active={self.worlparams.azrael_patrouls_are_active}
             helicopter_patrouls_are_active={self.worlparams.helicopter_patrouls_are_active}

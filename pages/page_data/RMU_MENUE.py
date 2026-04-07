@@ -36,6 +36,8 @@ msg = [
         "...........\n"
         f"Buffer: {gamedata.shared.get_buffer_score()}\n"
         f"Marked as dead: {gamedata.shared.marked_as_dead}\n"
+        "...........\n"
+        f"TASK LVL: {bcolors.CYAN}[{gamedata.shared.task_manager.current_lvl}]{bcolors.ENDC}"
 ]
 
 message = msg[0]

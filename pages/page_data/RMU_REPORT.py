@@ -19,6 +19,9 @@ class DefInputHandler(InputHandler):
             gamedata.shared.reset_buffer_score()
             gamedata.shared.kill_amount_pivot_is_set = False
             gamedata.shared.marked_as_dead = False
+            gamedata.shared.task_manager.reset_level()
+            gamedata.shared.task_manager.reset_task_list()
+            gamedata.shared.task_manager.generate_tasks()
             gamedata.shared.update_next_unlocking_changes()
             gamedata.shared.save_to_file("./save_data.json")
         if result.result == 1:
