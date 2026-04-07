@@ -1,3 +1,4 @@
-import timer
+from gamedata import task_manager, tasktypes, enemy_types
 
-timer.shared.start_timer()
+task = task_manager.TaskManager()
+print(task.generate_tasks())

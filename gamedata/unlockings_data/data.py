@@ -377,7 +377,7 @@ class UnlockingsAndAssignedData(IOLoaderClass):
         self.weapon_rules: WeaponRulesData = WeaponRulesData()
         self.tactical_settings: TacticalSettingData = TacticalSettingData()
         self.interface_settings: InterfaceSettingData = InterfaceSettingData()
-        self.general_rules: rules.RuleGeneral = rules.RuleGeneral(False, False, False, False, False, False, False, False, False, False, False)
+        self.general_rules: rules.RuleGeneral = rules.RuleGeneral(False, False, False, False, False, False, False, False, False, False, False, False)
     
     def set_vars_dict(self, data):
         self.cosmetics.set_vars_dict(data["cosmetics"])

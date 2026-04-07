@@ -18,3 +18,5 @@ class PromptKeyOptionsTemplate:
     CONTINUE = PromptKeyOption(14, "C", "CONTINUE")
     NEXT = PromptKeyOption(15, "N", "NEXT")
     PREVIOUS = PromptKeyOption(16, "P", "PREVIOUS")
+    HELP = PromptKeyOption(17, "H", "HELP")
+    ROTATE = PromptKeyOption(18, "T", "ROTATE")

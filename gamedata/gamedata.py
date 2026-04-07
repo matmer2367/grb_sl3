@@ -1,3 +1,4 @@
+from .task_manager import TaskManager
 from utils import IOLoaderClass
 from .unlockings_data.data import UnlockingsAndAssignedData
 from .scoring_mechanism import ScoringMechanism, UnlockingsDataStack
@@ -6,7 +7,8 @@ class GameData(IOLoaderClass):
     def __init__(self):
         self.score_mechanism = ScoringMechanism()
         self.unlock_data_stack = UnlockingsDataStack()
-        
+        self.task_manager = TaskManager()
+
         self.multiplicator = 1
         self.temp_old_score = 0
         self.temp_new_score = 0
@@ -22,7 +24,8 @@ class GameData(IOLoaderClass):
     def set_vars_dict(self, data: dict):
         self.score_mechanism.set_vars_dict(data["score_mechanism"])
         self.unlock_data_stack = UnlockingsDataStack()
-        
+        self.task_manager.set_vars_dict(data["task_manager"])
+
         self.temp_old_score = data["temp_old_score"]
         self.temp_new_score = data["temp_new_score"]
         self.marked_as_dead = data["marked_as_dead"]
@@ -42,7 +45,8 @@ class GameData(IOLoaderClass):
             "marked_as_dead": self.marked_as_dead,
             "score_highscore": self.score_highscore,
             "kill_amount_pivot_is_set": self.kill_amount_pivot_is_set,
-            "unlocking_data": self.unlocking_data.__dict__()
+            "unlocking_data": self.unlocking_data.__dict__(),
+            "task_manager": self.task_manager.__dict__()
         }
     
     def _update_score(self):

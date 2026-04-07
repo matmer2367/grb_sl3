@@ -16,6 +16,8 @@ class DefInputHandler(InputHandler):
         if result.result == 1:
             self.next_prompt_id = "RMU_SERVICES"
         if result.result == 2:
+            self.next_prompt_id = "RMU_TASK"    
+        if result.result == 3:
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -34,6 +36,8 @@ msg = [
         "...........\n"
         f"Buffer: {gamedata.shared.get_buffer_score()}\n"
         f"Marked as dead: {gamedata.shared.marked_as_dead}\n"
+        "...........\n"
+        f"TASK LVL: {bcolors.CYAN}[{gamedata.shared.task_manager.current_lvl}]{bcolors.ENDC}"
 ]
 
 message = msg[0]
@@ -45,6 +49,7 @@ pr = console_prompt.Cons_Prompt(
     prompt_options=[
             console_prompt.PromptNumeratedOption("[REPORT]"),
             console_prompt.PromptNumeratedOption("[SERVICES]"),
+            console_prompt.PromptNumeratedOption("[TASK]"),
             console_prompt.PromptNumeratedOption("[EXIT GAME]")
     ],
     prompt_key_options=[

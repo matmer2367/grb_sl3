@@ -39,11 +39,12 @@ def get_general_rules_string():
         [rules.RuleGeneral.SETTING_CAN_GRAB_ENEMIES, string_table_keybind[unlock_data.general_rules.can_grab_enemies], unlock_data.general_rules.can_grab_enemies],
         [rules.RuleGeneral.SETTING_CAN_USE_CLOSE_COMBAT, string_table_keybind[unlock_data.general_rules.can_use_close_combat], unlock_data.general_rules.can_use_close_combat],
         [rules.RuleGeneral.SETTING_CAN_USE_CLASS_TECHNIQUE, string_table_keybind[unlock_data.general_rules.can_use_class_technique], unlock_data.general_rules.can_use_class_technique],
+        [rules.RuleGeneral.SETTING_CAN_MARK_SYNCSHOT, string_table_keybind[unlock_data.general_rules.can_mark_syncshot], unlock_data.general_rules.can_mark_syncshot],
         
         [rules.RuleGeneral.SETTING_ENEMY_DRONES_ARE_PRESENT, string_table_switchstate[unlock_data.general_rules.worlparams.enemy_drones_are_present], unlock_data.general_rules.worlparams.enemy_drones_are_present],
         [rules.RuleGeneral.SETTING_AZRAEL_PATROULS_ARE_ACTIVE, string_table_switchstate[unlock_data.general_rules.worlparams.azrael_patrouls_are_active], unlock_data.general_rules.worlparams.azrael_patrouls_are_active],
         [rules.RuleGeneral.SETTING_HELICOPTER_PATROULS_ARE_ACTIVE, string_table_switchstate[unlock_data.general_rules.worlparams.helicopter_patrouls_are_active], unlock_data.general_rules.worlparams.helicopter_patrouls_are_active],
-        [rules.RuleGeneral.SETTING_OPERATION_AMBER_SKY_IS_ACTIVE, string_table_switchstate[unlock_data.general_rules.worlparams.operation_amber_sky_is_active], unlock_data.general_rules.worlparams.operation_amber_sky_is_active]
+        [rules.RuleGeneral.SETTING_OPERATION_AMBER_SKY_IS_ACTIVE, string_table_switchstate[unlock_data.general_rules.worlparams.operation_amber_sky_is_active], unlock_data.general_rules.worlparams.operation_amber_sky_is_active],
     ]
     
     for setting in settings:
