@@ -9,7 +9,7 @@ class KillCountManager(ScoreManager):
         self.set_new(n)
 
 class KillCountController(IOLoaderClass):
-    SCORE_FACTOR = 100 # SCORE_FACTOR*1 Kill = SCORE PER KILL 
+    SCORE_FACTOR = 1 # SCORE_FACTOR*1 Kill = SCORE PER KILL 
     
     def __init__(self, kill_count_manager: KillCountManager = KillCountManager()):
         self.kc_manager = kill_count_manager

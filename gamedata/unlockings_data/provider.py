@@ -185,7 +185,7 @@ class UnlockingsDataProvider:
         kc_score = self.killcount_controller.calculate_score_total()
         
         sc_table = score_table.score_credits.copy()
-        kc_table = score_table.score_kills.copy()
+        kc_table = score_table.computational_scoreboard.copy()
 
         for k, v in sc_table.items():
             if sc_score >= k:
@@ -196,7 +196,7 @@ class UnlockingsDataProvider:
                         self.add_to_cosmetic(v2)
         
         for k, v in kc_table.items():
-            if kc_score >= k:
+            if sc_score > 0 and kc_score/sc_score >= k:
                 for type, v2 in v.items():
                     if type == "RULE":
                         self.add_to_rules(v2)

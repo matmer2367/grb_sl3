@@ -35,6 +35,8 @@ msg = [
         "- No Timeskips during daylight allowed\n"
         "- No Fasttravels\n"
         "- If killed due to bugs (example: grab enemy button did not appear, stuck in movement), death does not count\n"
+        "- The only type of quests that are allowed are fraction quests (Green)\n"
+        "- selling of already buyed weapons as biwak score points is not permitted (Tip: mark as favourite)"
 ]
 
 message = msg[0]

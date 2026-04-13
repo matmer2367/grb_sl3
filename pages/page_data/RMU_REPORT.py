@@ -41,6 +41,9 @@ class DefInputHandler(InputHandler):
         if result.result == 7:
             self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
             REPORT_OUTPOST_CLEAR.points_per_neutralized = 570
+        if result.result == 8:
+            self.next_prompt_id = "REPORT_OUTPOST_CLEAR"
+            REPORT_OUTPOST_CLEAR.points_per_neutralized = 870
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -70,7 +73,8 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[CLEARED SAM-BASE]"),
             console_prompt.PromptNumeratedOption("[CLEARED CHECKPOINT]"),
             console_prompt.PromptNumeratedOption("[CLEARED BASE]"),
-            console_prompt.PromptNumeratedOption("[CLEARED WOLVES BASE]")
+            console_prompt.PromptNumeratedOption("[CLEARED WOLVES BASE]"),
+            console_prompt.PromptNumeratedOption("[CLEARED BASE UNDER GAS]")
     ],
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT

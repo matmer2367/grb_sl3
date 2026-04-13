@@ -9,7 +9,7 @@ class ScoreTableDataTemplate:
         self.start_cosmetic_unlock = scoretable.start_cosmetic_unlock
         
         self.score_credits = scoretable.score_credits
-        self.score_kills = scoretable.score_kills
+        self.computational_scoreboard = scoretable.computational_scoreboard
     
     def create_cosmetics_table(self, data: dict):
         result = {}
@@ -41,12 +41,12 @@ class ScoreTableDataTemplate:
         
         return table
     
-    def receive_whole_table_kill_credits(self) -> dict:
+    def receive_whole_table_computational_credits(self) -> dict:
         '''
-        Creates a generated copy of the killcredits table
+        Creates a generated copy of the computational board table
         '''
         table = {}
-        for k1, v1 in self.score_kills.items():
+        for k1, v1 in self.computational_scoreboard.items():
             table[k1] = {}
             for k2, v2 in v1.items():
                 if k2 == "COSMETIC":
@@ -63,7 +63,7 @@ shared_temp = ScoreTableDataTemplate()
 class ScoreTableDataResult:
     def __init__(self, cosmetics_start: dict):
         self.score_credits = shared_temp.receive_whole_table_score_credits(cosmetics_start)
-        self.score_kills = shared_temp.receive_whole_table_kill_credits()
+        self.computational_scoreboard = shared_temp.receive_whole_table_computational_credits()
     
     def get_cosmetics_start(self) -> dict:
         return self.score_credits[MIN_SCORE]["COSMETIC"].copy()

@@ -273,17 +273,11 @@ class TheHunted(ACosmeticTable):
                 }
             },
             3000: {
-                "COSMETIC": {
-                    "MASK": [character.Mask.FUTURE_SOLDIER]
-                },
                 "RULE": {
                     "TACTICAL_SETTING": [rules.TacticRule.Bandages(rules.TacticRule.Bandages.LVL2)]
                 }
             },
             4000: {
-                "COSMETIC": {
-                    "MASK": [character.Mask.NINJA_HALFMASK]
-                },
                 "RULE": {
                     "GENERAL": rules.RuleGeneral(class_technique=True),
                     "INTERFACE_SETTING": [rules.InterfaceRule.Combat( #Activates Class technique HUD
@@ -548,8 +542,9 @@ class TheHunted(ACosmeticTable):
                 }
             }
         }
-        self.score_kills = { # score increases by headshots
-            300: {
+        # HEADSHOTS / SCORE (HEADSHOTS / SCORE RATIO)
+        self.computational_scoreboard = {
+            (2/10000): {
                 "COSMETIC": {
                     "CLOTHING_COLOR": [
                             character.ClothingColor.RED
@@ -559,6 +554,9 @@ class TheHunted(ACosmeticTable):
                         ],
                     "FACE DETAILS": [
                         character.FaceDetails.SCAR_B
+                    ],
+                    "MASK": [
+                        character.Mask.FUTURE_SOLDIER
                     ]
                 },
                 "RULE": {
@@ -566,15 +564,19 @@ class TheHunted(ACosmeticTable):
                         helicopter_patrouls_are_active=True,
                         azrael_patrouls_are_active=True
                     )
-                },
-                
+                }
             },
-            400: {
+            (5/10000): {
                 "RULE": {
                     "GENERAL": rules.RuleGeneral(
                         enemy_drones_are_present=True,
                         operation_amber_sky_is_active=True
                     )
                 }
+            },
+            (8/10000): {
+                "COSMETIC": {
+                    "MASK": [character.Mask.NINJA_HALFMASK]
+                },
             }
         }
