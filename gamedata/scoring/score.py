@@ -1,5 +1,10 @@
 from utils import IOLoaderClass
-
+# Upcoming scoretypes:
+# - Assassin score (Headshots)
+# - Fighter score (Kills general)
+# - Civil score (Freeing housing bases, freeing rebels, playing the hero, getting police badge as unlocking)
+# - Innovation score (For unlocking drone, silencer, laser)
+# - Construction score (unlocking explosives)
 
 class ScoreManager(IOLoaderClass):
     def __init__(self):
