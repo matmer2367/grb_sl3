@@ -1,0 +1,8 @@
+C_NAME = 0
+C_SCORE_VALUE = 1
+
+R_LENGTH = C_SCORE_VALUE+1
+
+data = [
+    
+]
