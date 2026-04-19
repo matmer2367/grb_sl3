@@ -1,13 +1,12 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
-import gamedata
+from gamedata import scoretypes
 from ..bcolors import bcolors
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
-            gamedata.shared.save_to_file("./save_data.json")
 
     def handleOptionInput(self, result: UserInputResult):
         if result.result == 0:
@@ -25,19 +24,17 @@ class DefInputHandler(InputHandler):
     def on_next_prompt_id_changed(self):
         pass
 
+def recieve_current_score_table():
+    str = ""
+    for i in range(scoretypes.data.__len__()//scoretypes.R_LENGTH):
+        name = scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_NAME]
+        if scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_PER_ROUND_VALID]:
+            continue
+        str += f"{name}: 000000\n"
+    return str
+
 #mandatory
-msg = [
-    lambda:
-        f"Score: {gamedata.shared.get_score_total()}\n"
-        "...........\n"
-        f"headshots: {gamedata.shared.get_killcount_total()}\n"
-        f"highscore: {gamedata.shared.get_highscore()}\n"
-        "...........\n"
-        f"Buffer: {gamedata.shared.get_buffer_score()}\n"
-        f"Marked as dead: {gamedata.shared.marked_as_dead}\n"
-        "...........\n"
-        f"TASK LVL: {bcolors.CYAN}[{gamedata.shared.task_manager.current_lvl}]{bcolors.ENDC}"
-]
+msg = [recieve_current_score_table]
 
 message = msg[0]
 

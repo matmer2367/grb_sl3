@@ -81,7 +81,6 @@ data = [
     type.SETTING, cond.BASE, settings.SETTING_GARAGE_AT_BIWOUAC, setting_states.SETSTATE_OFF,
 
     type.COSMETIC, cond.BASE, cosmetic_slots.GENDER, cosmetics.GENDER_MALE,
-    type.COSMETIC, cond.BASE, cosmetic_slots.CLOTHING_COLOR, cosmetics.CLOTHING_COLOR_OLIVE_GREEN,
     type.COSMETIC_RANDOM_PERMA, cond.BASE, cosmetic_slots.FACE, cosmetic_random_sets.SET_MALE_FACE,
     type.COSMETIC_RANDOM_PERMA, cond.BASE, cosmetic_slots.EYECOLOR, cosmetic_random_sets.SET_EYECOLOR,
     type.COSMETIC_RANDOM_PERMA, cond.BASE, cosmetic_slots.HAIR, cosmetic_random_sets.SET_HAIR_MALE,
@@ -92,18 +91,30 @@ data = [
     type.COSMETIC, cond.BASE, cosmetic_slots.LEFT_ARM_TATTOO, cosmetics.LEFT_ARM_TATTOO_NONE,
     type.COSMETIC, cond.BASE, cosmetic_slots.RIGHT_ARM_TATTOO, cosmetics.RIGHT_ARM_TATTOO_NONE,
     type.COSMETIC, cond.BASE, cosmetic_slots.HEAD_PROTECTION, cosmetics.HEAD_PROTECTION_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.HEAD_PROTECTION_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.VESTS, cosmetics.VESTS_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.VESTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.HANDS, cosmetics.HANDS_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.HANDS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.PANTS, cosmetics.PANTS_SURVIVOR_PANTS,
+    type.COSMETIC, cond.BASE, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.SHOES, cosmetics.SHOES_LIGHTWEIGHT_BOOTS,
+    type.COSMETIC, cond.BASE, cosmetic_slots.SHOES_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.HEADSET, cosmetics.HEADSET_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.HEADSET_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.GLASSES, cosmetics.GLASSES_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.BACKPACK, cosmetics.BACKPACK_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.BACKPACK_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.TOP, cosmetics.TOP_WORN_T_SHIRT,
+    type.COSMETIC, cond.BASE, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.FACEMASK, cosmetics.FACEMASK_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC, cond.BASE, cosmetic_slots.PATCHES, cosmetics.PATCHES_NONE,
     type.COSMETIC, cond.BASE, cosmetic_slots.NVG, cosmetics.NVG_NONE,
+    type.COSMETIC, cond.BASE, cosmetic_slots.NVG_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
     type.COSMETIC_RANDOM_PERMA, cond.BASE, cosmetic_slots.CQC, cosmetic_random_sets.SET_CQC,
+    type.COSMETIC, cond.BASE, cosmetic_slots.CQC_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
 
     type.WEAPON_BUY_PERMISSION, cond.BASE, weapons.ASR_4_AC, False,
     type.WEAPON_BUY_PERMISSION, cond.BASE, weapons.ASR_416, False,
@@ -565,7 +576,16 @@ data = [
     type.VEHICLE_TO_SPAWN, cond.BASE, vehicles.TWO_WHEELS_TREIL_TX_SNOW, False,
     type.VEHICLE_TO_SPAWN, cond.BASE, vehicles.TWO_WHEELS_VECTORBLADE_STANDARD, False,
 
-    type.CLASS_TO_USE, cond.BASE, None, classes.PANTHER
+    type.CLASS_TO_USE, cond.BASE, None, classes.PANTHER,
 
+    type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
+    type.COSMETIC, cond.BR_1, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_RED,
+    type.COSMETIC, cond.BR_2, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.COSMETIC, cond.BR_3, cosmetic_slots.CQC, cosmetics.CQC_BESH_WEDGE,
+    type.COSMETIC, cond.BR_5, cosmetic_slots.VESTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.COSMETIC, cond.BR_4, cosmetic_slots.HEAD_PROTECTION_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.COSMETIC, cond.BR_5, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_RED,
 
+    
+    
 ]

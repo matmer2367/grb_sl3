@@ -6,9 +6,10 @@ C_LAMBDA_CALC = 2
 
 R_LENGTH = C_LAMBDA_CALC+1
 
+# CODE_EFFECT_ON SCORE IS ONLY SURPLUS SCORE OF THE ROUND AND
+# LAMBDA RESULT WILL BE ADDED TO TOTAL ON THE SCORE OF ITS TYPE
+
 data = [
-    "LB", "AS", lambda LB,AS: AS*(1+LB),
-    "LB", "CV", lambda LB,CV: CV*(1+LB*0.2),
-    "LB", "BR", lambda LB,BR: BR*(1+LB*2),
-    "LB", "MED", lambda LB,MED: MED*(1+LB*3)
+    "LB", "AS", lambda LB,AS: AS*(1-(LB/2*AS)) if LB <= 2*AS and AS > 0 else 0,
+    "LB", "BR", lambda LB,BR: BR+LB*50/BR if BR > 0 else 0
 ]

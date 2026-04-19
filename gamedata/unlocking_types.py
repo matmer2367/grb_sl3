@@ -11,19 +11,20 @@ CLASS_TO_USE = 9
 RULE_IN_TEXT = 10
 
 C_NAME = 0
+C_RANDOMIZATION_REQ = 1
 
-R_LENGTH = C_NAME+1
+R_LENGTH = C_RANDOMIZATION_REQ+1
 
 data = [
-    "setting",
-    "cosmetic",
-    "cosmetic random perma",
-    "cosmetic random per unlock",
-    "weapon buy permission",
-    "weapon usage permission",
-    "weapon attachement permission",
-    "gadged buy permission",
-    "vehicle to spawn",
-    "class to use",
-    "rule in text"
+    "setting", False,
+    "cosmetic", False,
+    "cosmetic random perma", True,
+    "cosmetic random per unlock", True,
+    "weapon buy permission", False,
+    "weapon usage permission", False,
+    "weapon attachement permission", False,
+    "gadged buy permission", False,
+    "vehicle to spawn", False,
+    "class to use", False,
+    "rule in text", False
 ]
