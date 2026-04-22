@@ -114,13 +114,14 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     req_team = ucd[cond_id*ucrlen+unlocking_conditions.C_REQUIRED_TEAM]
     order_num = ucd[cond_id*ucrlen+unlocking_conditions.C_ORDER_NUM]
 
-    team_fullfilled = req_team == localdata.current_team_id
+    team_fullfilled = req_team == localdata.current_team_id if req_team is not None else True
     lambda_fullfilled = lambda_func(*get_score_values_typesRawStr(req_scoretypes_str)) if req_scoretypes_str is not None else True
     if unlock_index == None:
         return team_fullfilled and lambda_fullfilled
     else:
         return team_fullfilled and lambda_fullfilled and localdata.unlockings[unlock_index+localdata.UNLOCKING_C_ORDER_NUM] < order_num
 
+# clear unblocks array before executing, for enabling downgrading
 def unblock_unlockings():
     usbd = localdata.unlocking_scoretable
     udbrlen = localdata.UNLOCKING_SCORETABLE_R_LENGTH

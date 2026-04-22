@@ -1,3 +1,5 @@
+from gamedata import region
+
 SCORE_C_TYPE_CODE = 0
 SCORE_C_NUM_VALUE = 1
 SCORE_R_LENGTH = SCORE_C_NUM_VALUE+1
@@ -20,10 +22,19 @@ unlockings_id_list = {} #KEY: ID, VALUE: INDEX AT LIST
 unlockings_id_list_get_id = lambda unlock_type, cond_id, slot_id: f"{unlock_type},{cond_id},{slot_id}"
 
 OVERWRITTEN_UNLOCKINGS_C_TYPE = 0
-OVERWRITTEN_UNLOCKINGS_SLOT_ID = 1
-OVERWRITTEN_UNLOCKINGS_VALUE_I = 2
-OVERWRITTEN_UNLOCKINGS_ORDER_NUM = 3
-OVERWRITTEN_UNLOCKINGS_R_LENGTH = OVERWRITTEN_UNLOCKINGS_ORDER_NUM+1
+OVERWRITTEN_UNLOCKINGS_C_SLOT_ID = 1
+OVERWRITTEN_UNLOCKINGS_C_VALUE_ID = 2
+OVERWRITTEN_UNLOCKINGS_C_ORDER_NUM = 3
+OVERWRITTEN_UNLOCKINGS_R_LENGTH = OVERWRITTEN_UNLOCKINGS_C_ORDER_NUM+1
 overwritten_unlockings = [] # List of all unlockings that have been changed or upgraded
 
+TEAM_OFFERINGS_NAME = 0
+TEAM_OFFERINGS_R_LENGTH = TEAM_OFFERINGS_NAME+1
+team_offerings = []
 current_team_id = 0
+
+RULES_TEXT_CONTENT = 0
+RULES_TEXT_R_LENGTH = RULES_TEXT_CONTENT+1
+current_rules_text = []
+
+spawn_region = region.FEN_BOG

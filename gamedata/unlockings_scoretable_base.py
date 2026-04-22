@@ -1,4 +1,4 @@
-from . import unlocking_types as type, unlocking_conditions as cond, settings, setting_states, cosmetic_slots, cosmetics, cosmetic_random_sets, weapons, weapon_attachements, gadgeds, vehicles, classes
+from . import unlocking_types as type, unlocking_conditions as cond, settings, setting_states, cosmetic_slots, cosmetics, cosmetic_random_sets, weapons, weapon_attachements, items, vehicles, classes
 
 C_UNLOCKING_TYPE = 0
 C_UNLOCKING_CONDITION_ID = 1
@@ -532,24 +532,24 @@ data = [
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASE, weapon_attachements.MAGAZINE_STG_SMALL_MAGAZINE, False,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASE, weapon_attachements.MAGAZINE_STG_STANDARD_MAGAZINE, False,
 
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.BREACH_TORCH, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.SYRINGE_MK1, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.DIV_LURE, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.FLASHBANG, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.EMP_GRENADE_MK1, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.SYNC_SHOT_DRONE, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.ROCKET_LAUNCHER, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.FRAG_GRENADE_MK1, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.MINE_MK1, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.C4_CHARGE_MK1, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.SYRINGE_MK2, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.C4_CHARGE_MK2, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.FRAG_GRENADE_MK2, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.MINE_MK2, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.INTEL_GRENADE, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.BANDAGE, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.EMP_GRENADE_MK2, False,
-    type.GADGET_BUY_PERMISSION, cond.BASE, gadgeds.EMP_GRENADE_MK3, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.BREACH_TORCH, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.SYRINGE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.DIV_LURE, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.FLASHBANG, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.EMP_GRENADE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.SYNC_SHOT_DRONE, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.ROCKET_LAUNCHER, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.FRAG_GRENADE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.MINE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.C4_CHARGE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.SYRINGE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.C4_CHARGE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.FRAG_GRENADE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.MINE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.INTEL_GRENADE, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.BANDAGE, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.EMP_GRENADE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.BASE, items.EMP_GRENADE_MK3, False,
 
     type.VEHICLE_TO_SPAWN, cond.BASE, vehicles.FLYING_BLACKLIST_MK_II_STANDARD, False,
     type.VEHICLE_TO_SPAWN, cond.BASE, vehicles.FLYING_OPHEIS_MK_II_RUSSIAN, False,
@@ -578,6 +578,7 @@ data = [
 
     type.CLASS_TO_USE, cond.BASE, None, classes.PANTHER,
 
+    # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
     type.COSMETIC, cond.BR_1, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_RED,
     type.COSMETIC, cond.BR_2, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
@@ -586,6 +587,34 @@ data = [
     type.COSMETIC, cond.BR_4, cosmetic_slots.HEAD_PROTECTION_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
     type.COSMETIC, cond.BR_5, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_RED,
 
+    #gadged buy persmissionts BR block
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.BREACH_TORCH, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.SYRINGE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.DIV_LURE, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.FLASHBANG, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.EMP_GRENADE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.SYNC_SHOT_DRONE, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.ROCKET_LAUNCHER, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.FRAG_GRENADE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.MINE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.C4_CHARGE_MK1, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.SYRINGE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.C4_CHARGE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.FRAG_GRENADE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.MINE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.INTEL_GRENADE, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.BANDAGE, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.EMP_GRENADE_MK2, False,
+    type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.EMP_GRENADE_MK3, False,
     
+    # WORLD parameters
+    type.SETTING, cond.WORLD_PARAMS_LVL_1_REBELLS, settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.WORLD_PARAMS_LVL_2_REBELLS, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.WORLD_PARAMS_LVL_3_REBELLS, settings.SETTING_WORLDPARAMS_OPERATION_AMBER_SKY_IS_ACTIVE, setting_states.SETSTATE_ACTIVE,
+
+    type.SETTING, cond.WORLD_PARAMS_LVL_1_SKELL, settings.SETTING_WORLDPARAMS_HELICOPTER_PATROULS_ARE_ACTIVE, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.WORLD_PARAMS_LVL_2_SKELL, settings.SETTING_WORLDPARAMS_AZRAEL_PATROULS_ARE_ACTIVE, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.WORLD_PARAMS_LVL_3_SKELL, settings.SETTING_WORLDPARAMS_OPERATION_AMBER_SKY_IS_ACTIVE, setting_states.SETSTATE_ACTIVE,
+
     
 ]

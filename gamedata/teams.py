@@ -20,5 +20,6 @@ data = [
     "rebellion | assault", "CV,BR,AS", lambda CV,BR,AS: CV >= 250 and CV/BR >= 1/10 and CV/AS>=3/4, cosmetics.PATCHES_ASSAULT,
     "scout | engineers", "TCH,MED,AS", lambda TCH,MED,AS: TCH>=1350 and MED>=700 and MED/AS>=5/3, cosmetics.PATCHES_ENGINEER,
     "team echelon", "CL,MED,BR,CNTR,CV,TCH", lambda CL,MED,BR,CNTR,CV,TCH: CL>=150 and MED>=340 and CNTR>=60 and CV>=500 and TCH>=80 and CL/BR>=5/4, cosmetics.PATCHES_ECHELON_2,
-    "echelon | countermeasure", "CL,MED,BR", lambda CL,MED,BR: MED>=1700 and CL/BR>=5/2, cosmetics.PATCHES_ECHELON_4
+    "echelon | countermeasure", "CL,MED,BR", lambda CL,MED,BR: MED>=1700 and CL/BR>=5/2, cosmetics.PATCHES_ECHELON_4,
+    "government agency", "CV,AS", lambda CV,AS: AS/CV>=5/1, cosmetics.HEAD_PROTECTION_MILITARY_BERET
 ]

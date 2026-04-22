@@ -13,14 +13,8 @@ class DefInputHandler(InputHandler):
             functions.load_score()
             functions.load_unlocking_table()
             functions.unblock_unlockings()
-            
-            d = localdata.unlockings
-            rlen = localdata.UNLOCKING_R_LENGTH
-            size = d.__len__() // rlen
-            for i in range(size):
-                print(d[i*rlen:i*rlen+rlen])
 
-            self.next_prompt_id = "quit"
+            self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
         pass

@@ -5,7 +5,7 @@ COSMETIC_RANDOM_PER_UNLOCK = 3
 WEAPON_BUY_PERMISSION = 4
 WEAPON_USAGE_PERMISSION = 5
 WEAPON_ATTACHEMENT_PERSMISSON = 6
-GADGET_BUY_PERMISSION = 7
+ITEM_BUY_PERMISSION = 7
 VEHICLE_TO_SPAWN = 8
 CLASS_TO_USE = 9
 RULE_IN_TEXT = 10
@@ -23,7 +23,7 @@ data = [
     "weapon buy permission", False,
     "weapon usage permission", False,
     "weapon attachement permission", False,
-    "gadged buy permission", False,
+    "item buy permission", False,
     "vehicle to spawn", False,
     "class to use", False,
     "rule in text", False
