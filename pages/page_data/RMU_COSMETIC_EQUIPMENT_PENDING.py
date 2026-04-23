@@ -10,6 +10,9 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "r":
             self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_MAIN"
+        if result.result == "m":
+            localdata.changed_unlockings.clear()
+            self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_PENDING"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -22,16 +25,16 @@ class DefInputHandler(InputHandler):
 
 def recieve_current_cosmetics_pending_table():
     str = ""
-    d = localdata.overwritten_unlockings
-    drlen = localdata.OVERWRITTEN_UNLOCKINGS_R_LENGTH
+    d = localdata.changed_unlockings
+    drlen = localdata.CHANGED_UNLOCKINGS_R_LENGTH
     dsize = d.__len__() // drlen
 
     for i in range(dsize):
-        type = d[i*drlen+localdata.OVERWRITTEN_UNLOCKINGS_C_TYPE]
+        type = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_TYPE]
         if type != unlocking_types.COSMETIC:
             continue
-        slot_id = d[i*drlen+localdata.OVERWRITTEN_UNLOCKINGS_C_SLOT_ID]
-        value_id = d[i*drlen+localdata.OVERWRITTEN_UNLOCKINGS_C_VALUE_ID]
+        slot_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_SLOT_ID]
+        value_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_VALUE_ID]
         slot_name = cosmetic_slots.data[slot_id*cosmetic_slots.R_LENGTH+cosmetic_slots.C_NAME]
         #cosmetic_type_id = cosmetic_slots.data[slot_id*cosmetic_slots.R_LENGTH+cosmetic_slots.C_COSMETIC_TYPE]
         #cosmetic_type_name = cosmetic_types.data[cosmetic_type_id*cosmetic_types.R_LENGTH+cosmetic_types.C_NAME]
@@ -52,7 +55,8 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.RETURN
+            console_prompt.templates.PromptKeyOptionsTemplate.RETURN,
+            console_prompt.templates.PromptKeyOptionsTemplate.MARK_AS_READ
     ]
 )
 

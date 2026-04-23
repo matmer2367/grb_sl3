@@ -1,15 +1,21 @@
 import localdata
 import random
-from gamedata import scoretypes, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base
+from gamedata import scoretypes, scoretype_per_round_effects, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items
+import yaml
 
 def load_score() -> None:
     d = scoretypes.data
-    dscore = localdata.score
     rlen = scoretypes.R_LENGTH
     size = d.__len__() // rlen
+
+    dscore = localdata.score
+    dss = localdata.score_surpluses
+
     for i in range(size):
         dscore.append(d[i*rlen+scoretypes.C_CODE])  #C_CODE
         dscore.append(0)                            #NUM_VALUE
+        dss.append(d[i*rlen+scoretypes.C_CODE])
+        dss.append(0)
 
 def get_score_value(type: str) -> int:
     d = localdata.score
@@ -28,15 +34,52 @@ def set_score(type: str, num: int) -> None:
         if d[i*rlen+localdata.SCORE_C_TYPE_CODE] == type:
             d[i*rlen+localdata.SCORE_C_NUM_VALUE] = num
             return
-        
-def add_score(type: str, num: int) -> None:
-    d = localdata.score
-    rlen = localdata.SCORE_R_LENGTH
+
+def add_score_surplus(type: str, num: int) -> None:
+    d = localdata.score_surpluses
+    rlen = localdata.SCORE_SURPLUS_R_LENGTH
     size = d.__len__() // rlen
     for i in range(size):
-        if d[i*rlen+localdata.SCORE_C_TYPE_CODE] == type:
-            d[i*rlen+localdata.SCORE_C_NUM_VALUE] += num
+        if d[i*rlen+localdata.SCORE_SURPLUS_C_TYPE_CODE] == type:
+            if scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_IS_COMPUTED]:
+                return
+            d[i*rlen+localdata.SCORE_SURPLUS_C_NUM_VALUE] += int(num)
             return
+
+def add_surpluses_to_scores():
+    ds = localdata.score
+    dsrlen = localdata.SCORE_R_LENGTH
+    dssize = ds.__len__() // dsrlen
+
+    dss = localdata.score_surpluses
+
+    for i in range(dssize):
+        ds[i*dsrlen+localdata.SCORE_C_NUM_VALUE] += dss[i*dsrlen+localdata.SCORE_SURPLUS_C_NUM_VALUE]
+
+def reset_score_surpluses():
+    dss = localdata.score_surpluses
+    dssrlen = localdata.SCORE_SURPLUS_R_LENGTH
+    dsssize = dss.__len__() // dssrlen
+
+    for i in range(dsssize):
+        dss[i*dssrlen+localdata.SCORE_SURPLUS_C_NUM_VALUE] = 0
+
+def reset_score_preound_valid():
+    ds = localdata.score
+    dsrlen = localdata.SCORE_R_LENGTH
+    dssize = ds.__len__() // dsrlen
+
+    dst = scoretypes.data
+    dstrlen = scoretypes.R_LENGTH
+    dstsize = dst.__len__() // dstrlen
+
+    for i in range(dssize):
+        type_code = ds[i*dsrlen+localdata.SCORE_C_TYPE_CODE]
+
+        for j in range(dstsize):
+            if dst[j*dstrlen+scoretypes.C_PER_ROUND_VALID] and dst[j*dstrlen+scoretypes.C_CODE] == type_code:
+                ds[i*dsrlen+localdata.SCORE_C_NUM_VALUE] = 0
+                break
 
 def get_score_values_typesRawStr(types: str) -> list:
     res = []
@@ -46,6 +89,30 @@ def get_score_values_typesRawStr(types: str) -> list:
         if score_type_val is not None:
             res.append(score_type_val)
     return res
+
+def compute_scores():
+    dscore = scoretypes.data
+    dscorerlen = scoretypes.R_LENGTH
+    dscoresize = dscore.__len__() // dscorerlen
+
+    dspre = scoretype_per_round_effects.data
+    dsprerlen = scoretype_per_round_effects.R_LENGTH
+    dspresize = dspre.__len__() // dsprerlen
+
+    dls = localdata.score
+    dlsrlen = localdata.SCORE_R_LENGTH
+    dlssize = dls.__len__() // dlsrlen
+
+    for i in range(dlssize):
+        score_code = dls[i*dlsrlen+localdata.SCORE_C_TYPE_CODE]
+
+        # find score and check for computation bool. Compute if computation is activated
+        for j in range(dscoresize):
+            if dscore[j*dscorerlen+scoretypes.C_CODE] == score_code and dscore[j*dscorerlen+scoretypes.C_IS_COMPUTED]:
+                comp_score_required_str = dscore[j*dscorerlen+scoretypes.C_LAMBDA_COMPUTATION_SCORES_REQUIRED]
+                values = get_score_values_typesRawStr(comp_score_required_str)
+                set_score(score_code, dscore[j*dscorerlen+scoretypes.C_LAMBDA_COMPUTATION](*values))
+                break
 
 def unlocking_type_is_randomize_req(type_id: int) -> bool:
     d = unlocking_types.data
@@ -69,7 +136,6 @@ def get_randomized_cosmetic_slot(unlock_type: int, id: int) -> int:
         else:
             return random.choice(random_id_list)
     return -1
-
 
 def load_unlocking_table():
     ud = unlockings_scoretable_base.data
@@ -119,7 +185,7 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     if unlock_index == None:
         return team_fullfilled and lambda_fullfilled
     else:
-        return team_fullfilled and lambda_fullfilled and localdata.unlockings[unlock_index+localdata.UNLOCKING_C_ORDER_NUM] < order_num
+        return team_fullfilled and lambda_fullfilled and localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] < order_num
 
 # clear unblocks array before executing, for enabling downgrading
 def unblock_unlockings():
@@ -127,13 +193,20 @@ def unblock_unlockings():
     udbrlen = localdata.UNLOCKING_SCORETABLE_R_LENGTH
     udbsize = usbd.__len__() // udbrlen
 
+    unlockings_before = []
+    for val in localdata.unlockings:
+        unlockings_before.append(val) #makes copy of old array
+    localdata.unlockings.clear()
+    localdata.unlockings_id_list.clear()
+    localdata.changed_unlockings.clear()
+
     for i in range(udbsize):
         unlock_type = usbd[i*udbrlen+localdata.UNLOCKING_SCORETABLE_C_TYPE]
         cond_id = usbd[i*udbrlen+localdata.UNLOCKING_SCORETABLE_C_CONDITION_ID]
         slot_id = usbd[i*udbrlen+localdata.UNLOCKING_SCORETABLE_C_SLOT_ID]
         value_id = usbd[i*udbrlen+localdata.UNLOCKING_SCORETABLE_C_VALUE_ID]
 
-        il_id = localdata.unlockings_id_list_get_id(unlock_type, cond_id, slot_id)
+        il_id = localdata.unlockings_id_list_get_id(unlock_type, slot_id)
         unlock_index = localdata.unlockings_id_list.get(il_id)
 
         if not unlock_condition_is_met(cond_id, unlock_index):
@@ -146,12 +219,143 @@ def unblock_unlockings():
             localdata.unlockings.append(value_id)
             localdata.unlockings.append(unlocking_conditions.data[cond_id*unlocking_conditions.R_LENGTH+unlocking_conditions.C_ORDER_NUM])
         else:
-            localdata.unlockings[unlock_index+localdata.UNLOCKING_C_TYPE] = unlock_type
-            localdata.unlockings[unlock_index+localdata.UNLOCKING_C_SLOT_ID] = slot_id
-            localdata.unlockings[unlock_index+localdata.UNLOCKING_C_VALUE_ID] = value_id
-            localdata.unlockings[unlock_index+localdata.UNLOCKING_C_ORDER_NUM] = unlocking_conditions.data[cond_id*unlocking_conditions.R_LENGTH+unlocking_conditions.C_ORDER_NUM]
-            localdata.overwritten_unlockings.append(unlock_type)
-            localdata.overwritten_unlockings.append(slot_id)
-            localdata.overwritten_unlockings.append(value_id)
-            localdata.overwritten_unlockings.append(unlocking_conditions.data[cond_id*unlocking_conditions.R_LENGTH+unlocking_conditions.C_ORDER_NUM])
-            
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_TYPE] = unlock_type
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_SLOT_ID] = slot_id
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_VALUE_ID] = value_id
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] = unlocking_conditions.data[cond_id*unlocking_conditions.R_LENGTH+unlocking_conditions.C_ORDER_NUM]
+        
+    for i in range(unlockings_before.__len__()//localdata.UNLOCKINGS_R_LENGTH):
+        order_num_before = unlockings_before[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM]
+        order_num_after = localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM]
+
+        if order_num_before != order_num_after or (unlockings_before[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID] == localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID] and unlockings_before[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] != localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID]):
+            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_TYPE])
+            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID])
+            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID])
+            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM])
+
+
+def convert_sell_scorepoints_str_list(input: str, multiplier: int) -> list:
+    res = []
+    split_input = input.split(",")
+    for splits in split_input:
+        last_split = splits.split(":")
+        score_code = last_split[0]
+        value = int(last_split[1])*multiplier
+        res.append((score_code, value))
+    return res
+
+def add_sell_values_to_score_surpluses():
+    d = localdata.selling_cart
+    drlen = localdata.SELLING_CART_R_LENGHT
+    dsize = d.__len__() // drlen
+
+    for i in range(dsize):
+        read_item_id = d[i*drlen+localdata.SELLING_CART_ITEM_ID]
+        read_item_amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
+        score_points_str = items.data[read_item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS]
+
+        for j in convert_sell_scorepoints_str_list(score_points_str, read_item_amount):
+            score_code = j[0]
+            value = j[1]
+            add_score_surplus(score_code, value)
+
+def get_unlockings_filter(type_id: int) -> list:
+    du = localdata.unlockings
+    durlen = localdata.UNLOCKINGS_R_LENGTH
+    dusize = du.__len__() // durlen
+
+    res = []
+
+    for i in range(dusize):
+        if du[i*durlen+localdata.UNLOCKINGS_C_TYPE] == type_id:
+            for j in range(localdata.UNLOCKINGS_R_LENGTH):
+                res.append(du[i*durlen+j])
+    return res
+
+def update_rules_text():
+    rules_text_unlocked = get_unlockings_filter(unlocking_types.RULE_IN_TEXT)
+
+    rlen = localdata.UNLOCKINGS_R_LENGTH
+    rpointer = 0
+
+    localdata.current_rules_text.clear()
+    for val in rules_text_unlocked:
+        if rpointer == localdata.UNLOCKINGS_C_VALUE_ID:
+            localdata.current_rules_text.append(val)
+
+        rpointer += 1
+        if rpointer >= rlen:
+            rpointer = 0
+
+def get_changed_unlockings_type_filter(type_id: int) -> list:
+    d = localdata.changed_unlockings
+    drlen = localdata.CHANGED_UNLOCKINGS_R_LENGTH
+    dsize = d.__len__() // drlen
+
+    res = []
+
+    for i in range(dsize):
+        if d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_TYPE] == type_id:
+            for j in range(localdata.CHANGED_UNLOCKINGS_R_LENGTH):
+                res.append(d[i*drlen+j])
+    return res
+
+def get_changed_unlockings_type_filters(*type_ids: int) -> list:
+    d = localdata.changed_unlockings
+    drlen = localdata.CHANGED_UNLOCKINGS_R_LENGTH
+    dsize = d.__len__() // drlen
+
+    res = []
+
+    for i in range(dsize):
+        if d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_TYPE] in type_ids:
+            for j in range(localdata.CHANGED_UNLOCKINGS_R_LENGTH):
+                res.append(d[i*drlen+j])
+    return res
+
+def save_localdata_to_file():
+    data = {
+        "score": localdata.score,
+        "score_surpluses": localdata.score_surpluses,
+        "unlocking_scoretable": localdata.unlocking_scoretable,
+        "unlockings": localdata.unlockings,
+        "changed_unlockings": localdata.changed_unlockings,
+        "team_offerings": localdata.team_offerings,
+        "current_team_id": localdata.current_team_id,
+        "current_rules_text": localdata.current_rules_text,
+        "spawn_region": localdata.spawn_region,
+        "selling_cart": localdata.selling_cart,
+        "kills_pivot_is_set": localdata.kills_pivot_is_set,
+        "headshots_pivot_is_set": localdata.headshots_pivot_is_set,
+        "kills_pivot": localdata.kills_pivot,
+        "headshots_pivot": localdata.headshots_pivot,
+        "kills_current": localdata.kills_current,
+        "headshots_current": localdata.headshots_current,
+        "kills_surplus": localdata.kills_surplus,
+        "headshots_surplus": localdata.headshots_surplus
+    }
+    with open("save_data.yml", "w") as f:
+        yaml.safe_dump(data, f)
+
+def load_localdata_from_file():
+    with open("save_data.yml", "r") as f:
+        data = yaml.safe_load(f)
+        localdata.score = data["score"]
+        localdata.score_surpluses = data["score_surpluses"]
+        localdata.unlocking_scoretable = data["unlocking_scoretable"]
+        localdata.unlockings = data["unlockings"]
+        localdata.changed_unlockings = data["changed_unlockings"]
+        localdata.team_offerings = data["team_offerings"]
+        localdata.current_team_id = data["current_team_id"]
+        localdata.current_rules_text = data["current_rules_text"]
+        localdata.spawn_region = data["spawn_region"]
+        localdata.selling_cart = data["selling_cart"]
+        localdata.kills_pivot_is_set = data["kills_pivot_is_set"]
+        localdata.headshots_pivot_is_set = data["headshots_pivot_is_set"]
+        localdata.kills_pivot = data["kills_pivot"]
+        localdata.headshots_pivot = data["headshots_pivot"]
+        localdata.kills_current = data["kills_current"]
+        localdata.headshots_current = data["headshots_current"]
+        localdata.kills_surplus = data["kills_surplus"]
+        localdata.headshots_surplus = data["headshots_surplus"]

@@ -10,6 +10,9 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_SEE_SETTINGS_MAIN"
         if result.result == "u":
             self.next_prompt_id = "RMU_SEE_SETTINGS_PENDING"
+        if result.result == "m":
+            localdata.changed_unlockings.clear()
+            self.next_prompt_id = "RMU_SEE_SETTINGS_PENDING"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -20,21 +23,21 @@ class DefInputHandler(InputHandler):
     def on_next_prompt_id_changed(self):
         pass
 
-def recieve_current_cosmetics_table():
+def recieve_current_settings_table():
     str = ""
-    d = localdata.overwritten_unlockings
-    drlen = localdata.OVERWRITTEN_UNLOCKINGS_R_LENGTH
+    d = localdata.changed_unlockings
+    drlen = localdata.CHANGED_UNLOCKINGS_R_LENGTH
     dsize = d.__len__() // drlen
 
     for i in range(dsize):
-        type = d[i*drlen+localdata.OVERWRITTEN_UNLOCKINGS_C_TYPE]
+        type = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_TYPE]
         if type != unlocking_types.SETTING:
             continue
-        slot_id = d[i*drlen+localdata.OVERWRITTEN_UNLOCKINGS_C_SLOT_ID]
-        value_id = d[i*drlen+localdata.OVERWRITTEN_UNLOCKINGS_C_VALUE_ID]
+        slot_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_SLOT_ID]
+        value_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_VALUE_ID]
+
         slot_name = settings.data[slot_id*settings.R_LENGTH+settings.C_TITLE]
-        #cosmetic_type_id = cosmetic_slots.data[slot_id*cosmetic_slots.R_LENGTH+cosmetic_slots.C_COSMETIC_TYPE]
-        #cosmetic_type_name = cosmetic_types.data[cosmetic_type_id*cosmetic_types.R_LENGTH+cosmetic_types.C_NAME]
+
         value_name = setting_states.data[value_id*setting_states.R_LENGTH+setting_states.C_NAME]
         str += f"[{slot_name.upper()}]: {value_name.upper()}\n"
     return str
@@ -42,7 +45,7 @@ def recieve_current_cosmetics_table():
 #mandatory
 msg = [
     lambda:
-        f"{recieve_current_cosmetics_table()}"
+        f"{recieve_current_settings_table()}"
     ]
 
 message = msg[0]
@@ -52,7 +55,8 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.RETURN
+            console_prompt.templates.PromptKeyOptionsTemplate.RETURN,
+            console_prompt.templates.PromptKeyOptionsTemplate.MARK_AS_READ
     ]
 )
 

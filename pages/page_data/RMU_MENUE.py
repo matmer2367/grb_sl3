@@ -1,28 +1,33 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
-import localdata
-from gamedata import teams
+import localdata, functions
+from gamedata import teams, unlocking_types
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
+            functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
 
     def handleOptionInput(self, result: UserInputResult):
         if result.result == 0:
-            self.next_prompt_id = "RMU_STORE_MAIN"
+            self.next_prompt_id = "RMU_PERMITTED_BUY"
         if result.result == 1:
-            self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_MAIN"
+            self.next_prompt_id = "RMU_STORE_MAIN"
         if result.result == 2:
-            self.next_prompt_id = "RMU_SEE_SETTINGS_MAIN"
+            self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_MAIN"
         if result.result == 3:
-            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
+            self.next_prompt_id = "RMU_SEE_SETTINGS_MAIN"
         if result.result == 4:
-            self.next_prompt_id = "RMU_SEE_RULES"
+            self.next_prompt_id = "RMU_OUTPOST_CLEAR"
         if result.result == 5:
-            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == 6:
+            self.next_prompt_id = "RMU_SEE_RULES"
+        if result.result == 7:
+            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+        if result.result == 8:
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -43,12 +48,32 @@ def recieve_current_score_table():
         str += f"{name}:".ljust(6,".")+f"{value}\n"
     return str
 
+def get_updates():
+    str = ""
+    if functions.get_changed_unlockings_type_filters(unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK).__len__() > 0:
+        str += "- You have pending cosmetic changes to adapt\n"
+    if functions.get_changed_unlockings_type_filter(unlocking_types.SETTING).__len__() > 0:
+        str += "- You have pending changes to make for settings\n"
+    if functions.get_changed_unlockings_type_filters(unlocking_types.ITEM_BUY_PERMISSION, unlocking_types.WEAPON_BUY_PERMISSION).__len__() > 0:
+        str += "- You can buy new items or weapons now\n"
+    if functions.get_changed_unlockings_type_filter(unlocking_types.RULE_IN_TEXT).__len__() > 0:
+        str += "- There are new changes in rules\n"
+    if functions.get_changed_unlockings_type_filter(unlocking_types.VEHICLE_TO_SPAWN).__len__() > 0:
+        str += "- You can buy spawn new vehicles now\n"
+    if functions.get_changed_unlockings_type_filter(unlocking_types.CLASS_TO_USE).__len__() > 0:
+        str += "- You have to use a new class now\n"
+    if functions.get_changed_unlockings_type_filter(unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON).__len__() > 0:
+        str += "- You can upgrade your weapons with new attachements now\n"
+    
+    return str
+
 #mandatory
 msg = [
     lambda:
         f"{recieve_current_score_table()}"
         "......\n"
-        f"CURRENT TEAM: [{teams.data[localdata.current_team_id*teams.R_LENGTH+teams.C_NAME].upper()}]"
+        f"CURRENT TEAM: [{teams.data[localdata.current_team_id*teams.R_LENGTH+teams.C_NAME].upper()}]\n"
+        f"{get_updates()}"
     ]
 
 message = msg[0]
@@ -58,9 +83,11 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
-            console_prompt.PromptNumeratedOption("[STORE]"),
+            console_prompt.PromptNumeratedOption("[BUY]"),
+            console_prompt.PromptNumeratedOption("[SELL]"),
             console_prompt.PromptNumeratedOption("[COSMETIC & EQUIPMENT]"),
             console_prompt.PromptNumeratedOption("[SEE SETTINGS]"),
+            console_prompt.PromptNumeratedOption("[CLEARED OUTPOST]"),
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),

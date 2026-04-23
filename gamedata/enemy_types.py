@@ -21,7 +21,7 @@ data = [
     "breacher",
     "sniper",
     "radio operator",
-    "droner operator",
+    "drone operator",
     "rocket gunner",
     "bag man",
     "support unit",

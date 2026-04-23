@@ -25,31 +25,31 @@ TWO_WHEELS_VECTORBLADE_STANDARD = 23
 
 C_NAME = 0
 
-C_RLENGTH = C_NAME+1
+R_LENGTH = C_NAME+1
 
 data = [
-	"blacklist mk. ii | standard"
-	"opheis mk. ii | russian"
-	"overseer | standard"
-	"overseer rockets mk. ii | standard"
-	"ic 8 incursion | russian"
-	"landscape | standard"
-	"path watcher | standard"
-	"abider"
-	"landscape mk. ii | russian"
-	"gx spider | standard"
-	"gx spider | jungle"
-	"gx spider | hill"
-	"gx spider | desert"
-	"gx spider | snow"
-	"lc 4 coersion | russian"
-	"lc 4 coersion | outcast"
-	"boson | standard"
-	"blaze | snake"
-	"trail | tx"
-	"treil tx | jungle"
-	"treil tx | hill"
-	"treil tx | desert"
-	"treil tx | snow"
+	"blacklist mk. ii | standard",
+	"opheis mk. ii | russian",
+	"overseer | standard",
+	"overseer rockets mk. ii | standard",
+	"ic 8 incursion | russian",
+	"landscape | standard",
+	"path watcher | standard",
+	"abider",
+	"landscape mk. ii | russian",
+	"gx spider | standard",
+	"gx spider | jungle",
+	"gx spider | hill",
+	"gx spider | desert",
+	"gx spider | snow",
+	"lc 4 coersion | russian",
+	"lc 4 coersion | outcast",
+	"boson | standard",
+	"blaze | snake",
+	"trail | tx",
+	"treil tx | jungle",
+	"treil tx | hill",
+	"treil tx | desert",
+	"treil tx | snow",
 	"vectorblade | standard"
 ]

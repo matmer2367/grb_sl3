@@ -20,3 +20,5 @@ class PromptKeyOptionsTemplate:
     PREVIOUS = PromptKeyOption(16, "P", "PREVIOUS")
     HELP = PromptKeyOption(17, "H", "HELP")
     ROTATE = PromptKeyOption(18, "T", "ROTATE")
+    RESET = PromptKeyOption(19, "R", "RESET")
+    MARK_AS_READ = PromptKeyOption(20, "M", "MARK AS READ")

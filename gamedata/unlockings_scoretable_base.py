@@ -25,7 +25,7 @@ data = [
 
     type.SETTING, cond.BASE, settings.SETTING_CROSSHAIR, setting_states.SETSTATE_NEVER,
     type.SETTING, cond.BASE, settings.SETTING_HITMARKER, setting_states.SETSTATE_DYNAMIC,
-    type.SETTING, cond.BASE, settings.SETTING_STAMINA_CONSUMPTION, setting_states.SETSTATE_DYNAMIC,
+    type.SETTING, cond.BASE, settings.SETTING_HUD_STAMINA_CONSUMPTION, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.BASE, settings.SETTING_WEAPON_OBJECT_VIEW, setting_states.SETSTATE_ALWAYS,
     type.SETTING, cond.BASE, settings.SETTING_GADGED_INFORMATION, setting_states.SETSTATE_NEVER,
     type.SETTING, cond.BASE, settings.SETTING_CLASS_TECHNIQUE, setting_states.SETSTATE_NEVER,
@@ -77,8 +77,8 @@ data = [
     type.SETTING, cond.BASE, settings.SETTING_TEAMMATES_SPECIAL_ABILITIES, setting_states.SETSTATE_OFF,
     type.SETTING, cond.BASE, settings.SETTING_TEAMMATES_SYNC_SHOT_WEAPON_DISPLAY, setting_states.SETSTATE_OFF,
 
-    type.SETTING, cond.BASE, settings.SETTING_SHOP_AT_BIWOUAC, setting_states.SETSTATE_OFF,
-    type.SETTING, cond.BASE, settings.SETTING_GARAGE_AT_BIWOUAC, setting_states.SETSTATE_OFF,
+    type.SETTING, cond.BASE, settings.SETTING_SHOP_AT_BIWOUAC, setting_states.SETSTATE_ALL,
+    type.SETTING, cond.BASE, settings.SETTING_GARAGE_AT_BIWOUAC, setting_states.SETSTATE_EREWHON_ONLY,
 
     type.COSMETIC, cond.BASE, cosmetic_slots.GENDER, cosmetics.GENDER_MALE,
     type.COSMETIC_RANDOM_PERMA, cond.BASE, cosmetic_slots.FACE, cosmetic_random_sets.SET_MALE_FACE,
@@ -271,7 +271,7 @@ data = [
     type.WEAPON_BUY_PERMISSION, cond.BASE, weapons.DMR_SCORPIO_SCOUT_QUIET, False,
     type.WEAPON_BUY_PERMISSION, cond.BASE, weapons.DMR_TAVOR_SCOUT, False,
     type.WEAPON_BUY_PERMISSION, cond.BASE, weapons.GRL_MGL, False,
-    type.WEAPON_BUY_PERMISSION, cond.BASE, weapons.DMR_MGL_QUANTUM, False,
+    type.WEAPON_BUY_PERMISSION, cond.BASE, weapons.GRL_MGL_QUANTUM, False,
 
     type.WEAPON_USAGE_PERMISSION, cond.BASE, weapons.ASR_4_AC, False,
     type.WEAPON_USAGE_PERMISSION, cond.BASE, weapons.ASR_416, False,
@@ -428,7 +428,7 @@ data = [
     type.WEAPON_USAGE_PERMISSION, cond.BASE, weapons.DMR_SCORPIO_SCOUT_QUIET, False,
     type.WEAPON_USAGE_PERMISSION, cond.BASE, weapons.DMR_TAVOR_SCOUT, False,
     type.WEAPON_USAGE_PERMISSION, cond.BASE, weapons.GRL_MGL, False,
-    type.WEAPON_USAGE_PERMISSION, cond.BASE, weapons.DMR_MGL_QUANTUM, False,
+    type.WEAPON_USAGE_PERMISSION, cond.BASE, weapons.GRL_MGL_QUANTUM, False,
 
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASE, weapon_attachements.MUZZLE_388_CONTROL_SHIELD, False,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASE, weapon_attachements.MUZZLE_566_CONTROL_SHIELD, False,
@@ -578,14 +578,16 @@ data = [
 
     type.CLASS_TO_USE, cond.BASE, None, classes.PANTHER,
 
+    type.RULE_IN_TEXT, cond.BASE, None, "No Timeskips",
+
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
     type.COSMETIC, cond.BR_1, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_RED,
     type.COSMETIC, cond.BR_2, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
     type.COSMETIC, cond.BR_3, cosmetic_slots.CQC, cosmetics.CQC_BESH_WEDGE,
-    type.COSMETIC, cond.BR_5, cosmetic_slots.VESTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.COSMETIC, cond.BR_4, cosmetic_slots.VESTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
     type.COSMETIC, cond.BR_4, cosmetic_slots.HEAD_PROTECTION_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
-    type.COSMETIC, cond.BR_5, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_RED,
+    type.COSMETIC, cond.BR_4, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_RED,
 
     #gadged buy persmissionts BR block
     type.ITEM_BUY_PERMISSION, cond.NO_BUY_BR_BLOCK, items.BREACH_TORCH, False,
@@ -616,5 +618,17 @@ data = [
     type.SETTING, cond.WORLD_PARAMS_LVL_2_SKELL, settings.SETTING_WORLDPARAMS_AZRAEL_PATROULS_ARE_ACTIVE, setting_states.SETSTATE_ACTIVE,
     type.SETTING, cond.WORLD_PARAMS_LVL_3_SKELL, settings.SETTING_WORLDPARAMS_OPERATION_AMBER_SKY_IS_ACTIVE, setting_states.SETSTATE_ACTIVE,
 
+    # Player no Team clothing progression
+    type.COSMETIC, cond.NT_CL_T1, cosmetic_slots.TOP, cosmetics.TOP_FIXITS_SHIRT,
+    type.COSMETIC, cond.NT_CL_T1, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_OLIVE_GREEN,
+    type.COSMETIC, cond.NT_CL_P1, cosmetic_slots.PANTS, cosmetics.PANTS_5P11_TACTICAL_STRYKE_PANTS,
+    type.COSMETIC, cond.NT_CL_P1, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+
+    # Player gains trust from locals
+    type.ITEM_BUY_PERMISSION, cond.NT_IBP_CNTR_1, items.BREACH_TORCH, True,
+    type.ITEM_BUY_PERMISSION, cond.NT_IBP_CNTR_2, items.ROCKET_LAUNCHER, True,
     
+    # Player can buy syringes no team
+    type.ITEM_BUY_PERMISSION, cond.NT_H_MED_1, items.SYRINGE_MK1, True,
+
 ]

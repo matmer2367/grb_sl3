@@ -28,7 +28,7 @@ R_LENGTH = C_SELL_SCOREPOINTS+1
 data = [
     "breach torch", item_types.GADGED, "CNTR:23,TCH:10",
     "syringe mk.1", item_types.GADGED, "MED:30",
-    "div lure", item_types.GADGED, "CNTR:10, CL:15",
+    "div lure", item_types.GADGED, "CNTR:10,CL:15",
     "flashbang", item_types.GADGED, "CNTR:23",
     "emp grenade mk.1", item_types.GADGED, "TCH:50",
     "sync shot drone", item_types.GADGED, "TCH:150",
@@ -61,6 +61,7 @@ data = [
     "Improved Gear Parts", item_types.RESSOURCE, "CNTR:30,CL:80",
     "Advanced Gear Parts", item_types.RESSOURCE, "CNTR:50,CL:120",
     "Hight End Gear Parts", item_types.RESSOURCE, "CNTR:60,CL:160",
+    "Metal parts", item_types.RESSOURCE, "CNTR:15",
     "Colombian Flax", item_types.RESSOURCE, "MED:20",
     "Austral Pine", item_types.RESSOURCE, "CNTR:5,CL:10",
     "Dead Star", item_types.RESSOURCE, "MED:20,CL:10",

@@ -1,0 +1,64 @@
+from Prompt import InputHandler, console_prompt, userInput
+from Prompt.userInput.Result import UserInputResult
+from ..bcolors import bcolors
+import localdata, functions
+from gamedata import base_types
+
+class DefInputHandler(InputHandler):
+    def handleCharInput(self, result: UserInputResult):
+        if result.result == "r":
+            self.next_prompt_id = "RMU_MENUE"
+
+    def handleOptionInput(self, result: UserInputResult):
+        d = base_types.data
+        drlen = base_types.R_LENGTH
+        dsize = d.__len__() // drlen
+
+        value = d[result.result*drlen+base_types.C_SCORE_VALUE] if result.result*drlen+base_types.C_SCORE_VALUE < d.__len__() else 0
+        functions.add_score_surplus("LB", value)
+        functions.add_surpluses_to_scores()
+        functions.reset_score_surpluses()
+
+        functions.save_localdata_to_file()
+        
+        self.next_prompt_id = "RMU_MENUE"
+    
+    def handleStringInput(self, result: UserInputResult):
+        pass
+    
+    def on_next_prompt_id_changed(self):
+        pass
+
+def recieve_outposts_table():
+    str = ""
+    d = base_types.data
+    drlen = base_types.R_LENGTH
+    dsize = d.__len__() // drlen
+
+    for i in range(dsize):
+        name = d[i*drlen+base_types.C_NAME]
+        str += f"[{i}] {name.upper()}\n"
+    return str
+
+#mandatory
+msg = [
+    lambda:
+        f"{recieve_outposts_table()}"
+        "......\n"
+        f"PRESS [NUMBER] TO SELECT OUTPOST"
+    ]
+
+message = msg[0]
+
+ih = DefInputHandler()
+pr = console_prompt.Cons_Prompt(
+    "RMU-2040 DEVICE",
+    prompt_message=console_prompt.PromptMessage(message()),
+    prompt_key_options=[
+            console_prompt.templates.PromptKeyOptionsTemplate.RETURN
+    ]
+)
+
+#mandatory
+initial_pr = False
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999)]}

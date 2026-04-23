@@ -11,11 +11,11 @@ C_NAME = 0
 R_LENGTH = C_NAME+1
 
 data = [
-	"assault"
-	"sharpshooter"
-	"panther"
-	"field medic"
-	"engineer"
-	"echelon"
+	"assault",
+	"sharpshooter",
+	"panther",
+	"field medic",
+	"engineer",
+	"echelon",
 	"pathfinder"
 ]

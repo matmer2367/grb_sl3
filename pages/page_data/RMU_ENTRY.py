@@ -4,6 +4,7 @@ from gamedata import scoretypes
 import functions
 import localdata
 from ..bcolors import bcolors
+from . import REGISTER_KILLS_PIVOT
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -13,8 +14,14 @@ class DefInputHandler(InputHandler):
             functions.load_score()
             functions.load_unlocking_table()
             functions.unblock_unlockings()
+            functions.update_rules_text()
 
-            self.next_prompt_id = "RMU_MENUE"
+            functions.load_localdata_from_file()
+
+            if not localdata.kills_pivot_is_set:
+                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+            else:
+                self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
         pass

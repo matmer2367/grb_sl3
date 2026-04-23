@@ -2,6 +2,7 @@ import os
 from Prompt import prompting
 import gamedata
 import pages
+import sys
 
 
 last_prompt_id = -1
@@ -21,7 +22,10 @@ ph = prompting.PromptHandler()
 # FIRST PROMPT WINDOW IS DEFINED HERE
 current_prompt_id = pages.initial_page_id
 
-#ph.debug_mode = True
+if sys.argv.__len__() > 1 and sys.argv[1] == "deb":
+    ph.debug_mode = True
+else:
+    ph.debug_mode = False
 
 while True:
     # Quit if prompot id is Quit

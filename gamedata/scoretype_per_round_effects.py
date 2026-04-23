@@ -10,6 +10,6 @@ R_LENGTH = C_LAMBDA_CALC+1
 # LAMBDA RESULT WILL BE ADDED TO TOTAL ON THE SCORE OF ITS TYPE
 
 data = [
-    "LB", "AS", lambda LB,AS: AS*(1-(LB/2*AS)) if LB <= 2*AS and AS > 0 else 0,
+    "LB", "AS", lambda LB,AS: AS*(1-(LB/(2*AS))) if AS > 0 and LB/(2*AS) <= 1 else 0,
     "LB", "BR", lambda LB,BR: BR+LB*50/BR if BR > 0 else 0
 ]

@@ -1,13 +1,33 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
-import localdata
+import localdata, functions
 from gamedata import region
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
-            self.next_prompt_id = "RMU_MENUE"
+            localdata.kills_pivot_is_set = False
+            localdata.headshots_pivot_is_set = False
+            localdata.score = []
+            localdata.score_surpluses = []
+            localdata.unlocking_scoretable = []
+            localdata.changed_unlockings = []
+            localdata.team_offerings = []
+            localdata.current_rules_text = []
+            localdata.selling_cart = []
+            
+            functions.load_score()
+
+            functions.reset_score_preound_valid()
+            functions.reset_score_surpluses()
+    
+            functions.load_unlocking_table()
+            functions.unblock_unlockings()
+            functions.update_rules_text()
+
+            functions.save_localdata_to_file()
+            self.next_prompt_id = "REGISTER_KILLS_PIVOT"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -33,7 +53,8 @@ msg = [
         "2. Go to inventory and check for any intel grenades and throw them away\n"
         "3. Open Biwak tent\n"
         "4. Sell all items in inventory\n"
-        "5. Go to menue and apply all pending changes to be made\n"
+        "5. Insert current kills and headshots stats\n"
+        "6. Go to menue and apply all pending changes to be made\n"
     ]
 
 message = msg[0]
