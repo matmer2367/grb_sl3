@@ -631,4 +631,12 @@ data = [
     # Player can buy syringes no team
     type.ITEM_BUY_PERMISSION, cond.NT_H_MED_1, items.SYRINGE_MK1, True,
 
+    # Base Weapon unlocks
+    type.WEAPON_USAGE_PERMISSION, cond.BASIC_1, weapons.HDG_P227_SURVIVAL, True,
+    type.WEAPON_BUY_PERMISSION, cond.BASIC_1, weapons.HDG_P227_SURVIVAL, True,
+
+    # Basic Attachements for pistol
+    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASIC_1, weapon_attachements.MUZZLE_HDG_STANDARD_MUZZLE, True,
+    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASIC_1, weapon_attachements.RAILS_RAIL_COVER, True,
+    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASIC_1, weapon_attachements.MAGAZINE_HDG_STANDARD_MAGAZINE, True,
 ]

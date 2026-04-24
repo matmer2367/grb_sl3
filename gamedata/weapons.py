@@ -335,3 +335,160 @@ data = [
     weapon_types.GRL, "MGL", False, False, False, 350, 200, weapons_ammo_type.AMMO_SHELLS, 0.90,
     weapon_types.GRL, "MGL | Quantum", False, False, False, 350, 200, weapons_ammo_type.AMMO_SHELLS, 0.90
 ]
+
+# LMG  MK48                             - 1750.0
+# LMG  MK48 Compact                     - 1750.0
+# LMG  MK48 SAW                         - 1750.0
+# LMG  6P41                             - 2000.0
+# LMG  CTMMG                            - 2000.0
+# LMG  CTMMG | Baal                     - 2000.0
+# LMG  STONER                           - 2000.0
+# LMG  MG121                            - 2285.714285714286
+# SMG  Vector | Quantum                 - 2307.6923076923076
+# LMG  STONER Compact                   - 2333.3333333333335
+# ASR  516                              - 2711.864406779661
+# ASR  AK12                             - 2711.864406779661
+# ASR  G36C                             - 2711.864406779661
+# ASR  MK18                             - 2711.864406779661
+# ASR  TAVOR                            - 2711.864406779661
+# ASR  G2                               - 2857.1428571428573
+# ASR  553 Shorty                       - 2983.050847457627
+# ASR  A2                               - 3076.923076923077
+# ASR  A2 Shorty                        - 3076.923076923077
+# ASR  L85-C                            - 3076.923076923077
+# LMG  L86A1                            - 3076.923076923077
+# LMG  T95                              - 3084.33734939759
+# ASR  VHSD2                            - 3085.714285714286
+# ASR  AK74                             - 3125.0
+# ASR  AR-18                            - 3125.0
+# DMR  416 Scout                        - 3157.8947368421054
+# ASR  4-AC                             - 3225.806451612903
+# ASR  416 Shorty                       - 3225.806451612903
+# ASR  M4A1                             - 3225.806451612903
+# ASR  M4A1 CQC                         - 3225.806451612903
+# SMG  SCORPION EVO3                    - 3333.3333333333335
+# SMG  UZI 9mm                          - 3333.3333333333335
+# ASR  416                              - 3354.838709677419
+# ASR  ACR                              - 3389.830508474576
+# DMR  G36C Scout                       - 3389.830508474576
+# DMR  TAVOR Scout                      - 3389.830508474576
+# ASR  AUG                              - 3428.5714285714284
+# ASR  553                              - 3448.2758620689656
+# ASR  805 BREN                         - 3448.2758620689656
+# ASR  TAVOR Assault                    - 3448.2758620689656
+# HDG  Gibson's M9                      - 3478.2608695652175
+# SMG  MPX Tactical                     - 3478.2608695652175
+# ASR  M4A1 Tactical                    - 3483.8709677419356
+# SMG  Vector                           - 3538.4615384615386
+# HDG  P227 | Survival                  - 3636.363636363636
+# HDG  P45T                             - 3636.363636363636
+# ASR  SC-20K                           - 3657.1428571428573
+# ASR  AK47                             - 3692.3076923076924
+# ASR  AK47 Shorty                      - 3692.3076923076924
+# SMG  Vector Shorty                    - 3692.3076923076924
+# SMG  Flycatcher's P90                 - 3703.7037037037035
+# SMG  P90                              - 3703.7037037037035
+# SMG  SN-9mm                           - 3703.7037037037035
+# ASR  K1A                              - 3733.3333333333335
+# SMG  Bullpup PDR                      - 3733.3333333333335
+# SMG  Honey Badger | Brown             - 3733.3333333333335
+# ASR  AK74 Assault                     - 3750.0
+# ASR  Ak74 Assault | Survival          - 3750.0
+# DMR  AK74 Scout                       - 3750.0
+# ASR  SC-40K                           - 3815.3846153846152
+# SMG  Echelon SMG                      - 3826.0869565217395
+# SMG  MPX                              - 3826.0869565217395
+# SMG  SCORPION EVO3 CQC                - 3833.3333333333335
+# SMG  SCORPION EVO3 Tactical           - 3833.3333333333335
+# ASR  416 Assault Special              - 3870.967741935484
+# ASR  M4A1 Assault                     - 3870.967741935484
+# DMR  M4A1 Scout                       - 3870.967741935484
+# SMG  MP5 | SHD                        - 3921.568627450981
+# ASR  FAL                              - 3934.426229508197
+# HDG  P227                             - 3999.9999999999995
+# ASR  AC-AR                            - 4000.0
+# ASR  AUG Assault                      - 4000.0
+# HDG  P320                             - 4000.0
+# DMR  AUG Scout                        - 4000.0
+# HDG  M9                               - 4000.0000000000005
+# SMG  MP7                              - 4000.0000000000005
+# ASR  ACR Assault                      - 4067.7966101694915
+# SMG  MP5                              - 4078.4313725490197
+# SMG  Honey Badger                     - 4133.333333333333
+# ASR  Resistance ASR Shorty            - 4137.931034482759
+# DMR  553 Scout                        - 4137.931034482759
+# DMR  553 Scout | Sentinel             - 4137.931034482759
+# SMG  UMP                              - 4166.666666666667
+# SMG  UMP CQC                          - 4166.666666666667
+# HDG  F40                              - 4181.818181818181
+# HDG  PX4                              - 4181.818181818181
+# ASR  MDR                              - 4228.571428571428
+# ASR  AK47 Assault                     - 4307.692307692308
+# ASR  ARX200                           - 4307.692307692308
+# ASR  MK17                             - 4307.692307692308
+# ASR  MK17 Shorty                      - 4307.692307692308
+# ASR  MK17 Shorty | Gargoyle           - 4307.692307692308
+# DMR  MK17 Scout                       - 4307.692307692308
+# HDG  USP Tactical                     - 4363.636363636363
+# HDG  Maxim 9                          - 4380.952380952381
+# HDG  Maxim 9 | Echelon                - 4380.952380952381
+# HDG  Stainless Extended .45           - 4408.163265306122
+# ASR  SR-3M                            - 4444.444444444444
+# ASR  SR-3M Tactical                   - 4444.444444444444
+# ASR  Silver Stake                     - 4444.444444444444
+# DMR  SR-3M Scout                      - 4444.444444444444
+# HDG  5.7 USG                          - 4695.652173913044
+# ASR  Silver Stake Tactical            - 4698.412698412699
+# HDG  M1911                            - 4734.69387755102
+# HDG  C-SFP | BAAL                     - 4909.090909090909
+# HDG  M1911 | Promise                  - 4909.090909090909
+# ASR  MK17 Assault                     - 4923.076923076923
+# HDG  SC IS HDG                        - 5217.391304347827
+# DMR  G28 Scout                        - 5373.134328358209
+# DMR  G28 Scout | Wolves               - 5373.134328358209
+# ASR  KOBLIN                           - 5454.545454545454
+# DMR  MK14                             - 5454.545454545455
+# HDG  C-SFP                            - 5636.363636363636
+# HDG  MK 23                            - 5636.363636363636
+# DMR  G28 | Wilderness                 - 5970.149253731343
+# DMR  M110                             - 6349.206349206349
+# DMR  G28                              - 6447.76119402985
+# DMR  OTS-03                           - 6666.666666666666
+# DMR  SVD-63 | Patchwork               - 6666.666666666666
+# DMR  MK14 Assault                     - 6666.666666666667
+# DMR  MK14 Assault | Brown             - 6769.2307692307695
+# DMR  SVD-63                           - 6888.888888888889
+# DMR  FRF2                             - 8746.666666666666
+# HDG  Desert Eagle                     - 9600.0
+# STG  ACS12                            - 10158.730158730159
+# STG  SASG12                           - 10158.730158730159
+# HDG  Sharp Thunder                    - 11612.90322580645
+# STG  RU12SG                           - 11682.539682539682
+# STG  RU12SG Assault                   - 12698.412698412698
+# HDG  Bailiff 410                      - 12903.225806451612
+# DMR  Scorpio Scout | Quiet            - 12903.225806451612
+# SNR  SR-1                             - 14492.753623188404
+# SNR  L115A3                           - 14925.373134328358
+# SNR  Recon-A1                         - 14925.373134328358
+# SNR  Paladin 9 SNR | Survival         - 15384.615384615385
+# SNR  Scorpio                          - 15384.615384615385
+# SNR  HTI                              - 16000.0
+# STG  BOSG12                           - 16129.032258064515
+# SNR  MSR                              - 16129.032258064515
+# SNR  Paladin 9 SNR                    - 16246.153846153846
+# DMR  Scorpio Scout                    - 16387.09677419355
+# SNR  M82                              - 16842.105263157897
+# SNR  Zastava M93                      - 16842.105263157897
+# SNR  TAC50                            - 17863.013698630137
+# SNR  TAC50 | Brown                    - 18285.714285714286
+# SNR  VSK-50                           - 18388.059701492537
+# SNR  M82 | Cerberus                   - 18947.368421052633
+# STG  SPAS-12                          - 37647.05882352941
+# STG  M4                               - 56000.0
+# STG  M4 Shorty                        - 56000.0
+# STG  KSG12                            - 56470.58823529412
+# STG  Silverback's KSG12               - 56470.58823529412
+# STG  M4 Assault                       - 64000.0
+# STG  M590A1                           - 64000.0
+# GRL  MGL                              - 155555.55555555556
+# GRL  MGL | Quantum                    - 155555.55555555556

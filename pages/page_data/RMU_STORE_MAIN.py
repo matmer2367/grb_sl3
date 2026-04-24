@@ -47,7 +47,10 @@ def get_items_str():
 
     for i in range(dsize):
         name = dscore[i*drlen+items.C_NAME]
-        str += f"[{i}] {name}".ljust(30, ".")+f"x{get_item_cart_amount(i)}\n"
+        if get_item_cart_amount(i) > 0:
+            str += f"[{i}] {name}".ljust(30, ".")+f"x{get_item_cart_amount(i)}\n"
+        else:
+            str += f"[{i}] {name}\n"
     return str
 
 def get_cart_total_win_amount_str():
