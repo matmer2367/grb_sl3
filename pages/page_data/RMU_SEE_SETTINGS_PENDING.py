@@ -12,6 +12,7 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_SEE_SETTINGS_PENDING"
         if result.result == "m":
             localdata.changed_unlockings.clear()
+            localdata.job_offerings_notification = False
             self.next_prompt_id = "RMU_SEE_SETTINGS_PENDING"
 
     def handleOptionInput(self, result: UserInputResult):

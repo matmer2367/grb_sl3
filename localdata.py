@@ -53,6 +53,13 @@ SELLING_CART_ITEM_AMOUNT = 1
 SELLING_CART_R_LENGHT = SELLING_CART_ITEM_AMOUNT+1
 selling_cart = []
 
+JOB_OFFERINGS_C_NAME = 0
+JOB_OFFERINGS_C_REQ_SCORETYPES = 1
+JOB_OFFERINGS_C_COSMETIC_ID_UNLOCK = 2
+JOB_OFFERINGS_R_LENGTH = JOB_OFFERINGS_C_COSMETIC_ID_UNLOCK+1
+job_offerings = []
+job_offerings_notification = False
+
 kills_pivot_is_set = False
 headshots_pivot_is_set = False
 

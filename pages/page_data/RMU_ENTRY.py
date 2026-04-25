@@ -13,6 +13,7 @@ class DefInputHandler(InputHandler):
         if result.result == "c":
             functions.load_score()
             functions.load_unlocking_table()
+            functions.update_job_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
 

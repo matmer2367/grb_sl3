@@ -64,6 +64,8 @@ def get_updates():
         str += "- You have to use a new class now\n"
     if functions.get_changed_unlockings_type_filter(unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON).__len__() > 0:
         str += "- You can upgrade your weapons with new attachements now\n"
+    if localdata.job_offerings_notification:
+        str += "- You have new job offerings\n"
     
     return str
 
@@ -87,7 +89,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[SELL]"),
             console_prompt.PromptNumeratedOption("[COSMETIC & EQUIPMENT]"),
             console_prompt.PromptNumeratedOption("[SEE SETTINGS]"),
-            console_prompt.PromptNumeratedOption("[CLEARED OUTPOST]"),
+            console_prompt.PromptNumeratedOption("[REPORT CLEARANCE]"),
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),

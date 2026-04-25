@@ -1,7 +1,12 @@
 import localdata
 import random
-from gamedata import scoretypes, scoretype_per_round_effects, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items
+from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_effects, teams, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items
 import yaml
+
+def data_iterate_index(data: list, r_len: int):
+    size = data.__len__() // r_len
+    for i in range(size):
+        yield i*r_len
 
 def load_score() -> None:
     d = scoretypes.data
@@ -223,7 +228,27 @@ def unblock_unlockings():
             localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_SLOT_ID] = slot_id
             localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_VALUE_ID] = value_id
             localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] = unlocking_conditions.data[cond_id*unlocking_conditions.R_LENGTH+unlocking_conditions.C_ORDER_NUM]
-        
+
+    # CHECK FOR TEAM COSMETIC
+    team_cosmetic_patch_id = teams.data[localdata.current_team_id*teams.R_LENGTH+teams.C_COSMETIC_PATCH_ID_UNLOCK]
+    if team_cosmetic_patch_id is not None:
+        unlock_type = unlocking_types.COSMETIC
+        slot_id = cosmetic_slots.PATCHES
+        value_id = team_cosmetic_patch_id
+        il_id = localdata.unlockings_id_list_get_id(unlock_type, slot_id)
+        unlock_index = localdata.unlockings_id_list.get(il_id)
+        if unlock_index == None:
+            localdata.unlockings_id_list[il_id] = localdata.unlockings.__len__()
+            localdata.unlockings.append(unlock_type)
+            localdata.unlockings.append(slot_id)
+            localdata.unlockings.append(value_id)
+            localdata.unlockings.append(9999)
+        else:
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_TYPE] = unlock_type
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_SLOT_ID] = slot_id
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_VALUE_ID] = value_id
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] = 9999
+
     for i in range(unlockings_before.__len__()//localdata.UNLOCKINGS_R_LENGTH):
         order_num_before = unlockings_before[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM]
         order_num_after = localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM]
@@ -264,7 +289,6 @@ def get_unlockings_filter(type_id: int) -> list:
     du = localdata.unlockings
     durlen = localdata.UNLOCKINGS_R_LENGTH
     dusize = du.__len__() // durlen
-
     res = []
 
     for i in range(dusize):
@@ -314,6 +338,26 @@ def get_changed_unlockings_type_filters(*type_ids: int) -> list:
                 res.append(d[i*drlen+j])
     return res
 
+def update_job_offerings() -> bool:
+    '''
+    RETURNS TRUE IF YOU ARE STILL QUALIFIED FOR THE QURRENT JOB
+    '''
+    dj = localdata.job_offerings
+    dj.clear()
+    # Check for job offerings
+    for i in data_iterate_index(teams.data, teams.R_LENGTH):
+        if teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_typesRawStr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])):
+            dj.append((teams.data[i+teams.C_NAME]))
+            dj.append((teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA]))
+            dj.append((teams.data[i+teams.C_COSMETIC_PATCH_ID_UNLOCK]))
+            localdata.job_offerings_notification = True
+    # Check if you still qualified for current job
+    i = localdata.current_team_id*teams.R_LENGTH
+    if not (teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_typesRawStr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA]))):
+        localdata.current_team_id = teams.NO_TEAM
+        return False
+    return True
+
 def save_localdata_to_file():
     data = {
         "score": localdata.score,
@@ -326,6 +370,8 @@ def save_localdata_to_file():
         "current_rules_text": localdata.current_rules_text,
         "spawn_region": localdata.spawn_region,
         "selling_cart": localdata.selling_cart,
+        "job_offerings": localdata.job_offerings,
+        "job_offerings_notification": localdata.job_offerings_notification,
         "kills_pivot_is_set": localdata.kills_pivot_is_set,
         "headshots_pivot_is_set": localdata.headshots_pivot_is_set,
         "kills_pivot": localdata.kills_pivot,
@@ -351,6 +397,8 @@ def load_localdata_from_file():
         localdata.current_rules_text = data["current_rules_text"]
         localdata.spawn_region = data["spawn_region"]
         localdata.selling_cart = data["selling_cart"]
+        localdata.job_offerings = data["job_offerings"]
+        localdata.job_offerings_notification = data["job_offerings_notification"]
         localdata.kills_pivot_is_set = data["kills_pivot_is_set"]
         localdata.headshots_pivot_is_set = data["headshots_pivot_is_set"]
         localdata.kills_pivot = data["kills_pivot"]

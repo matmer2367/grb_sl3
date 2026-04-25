@@ -1,5 +1,6 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+import functions
 from ..bcolors import bcolors
 import localdata
 from gamedata import teams
@@ -8,9 +9,22 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
+        if result.result == "j":
+            localdata.current_team_id = teams.NO_TEAM
+            localdata.job_offerings_notification = False
+            functions.update_job_offerings()
+            functions.unblock_unlockings()
+            functions.update_rules_text()
+            self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
-        pass
+        if localdata.job_offerings.__len__() > 0 and localdata.job_offerings.__len__() // localdata.JOB_OFFERINGS_R_LENGTH > result.result:
+            localdata.current_team_id = result.result
+            localdata.job_offerings_notification = False
+            functions.update_job_offerings()
+            functions.unblock_unlockings()
+            functions.update_rules_text()
+            self.next_prompt_id = "RMU_MENUE"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -20,13 +34,9 @@ class DefInputHandler(InputHandler):
 
 def recieve_current_job_offerings_options():
     str = ""
-    dscore = localdata.team_offerings
-    drlen = localdata.TEAM_OFFERINGS_R_LENGTH
-    dsize = dscore.__len__() // drlen
-
-    for i in range(dsize):
-        name = dscore[i*drlen+localdata.TEAM_OFFERINGS_NAME]
-        str += f"[{i}] {name}\n"
+    for i in functions.data_iterate_index(localdata.job_offerings, localdata.JOB_OFFERINGS_R_LENGTH):
+        name = localdata.job_offerings[i+localdata.JOB_OFFERINGS_C_NAME]
+        str += f"[{i//localdata.JOB_OFFERINGS_R_LENGTH}] {name}\n"
     return str
 
 #mandatory
@@ -42,7 +52,8 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT_JOB
     ]
 )
 

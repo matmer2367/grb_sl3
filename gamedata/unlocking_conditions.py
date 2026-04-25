@@ -1,3 +1,5 @@
+from . import teams
+
 BASE = 0
 BASIC_1 = 1
 
@@ -7,23 +9,38 @@ BR_2 = 4
 BR_3 = 5
 BR_4 = 6
 
-NO_BUY_BR_BLOCK = 7
+CQC_BR = 7
 
-WORLD_PARAMS_LVL_1_REBELLS = 8
-WORLD_PARAMS_LVL_2_REBELLS = 9
-WORLD_PARAMS_LVL_3_REBELLS = 10
+NO_BUY_BR_BLOCK = 8
 
-WORLD_PARAMS_LVL_1_SKELL = 11
-WORLD_PARAMS_LVL_2_SKELL = 12
-WORLD_PARAMS_LVL_3_SKELL = 13
+WORLD_PARAMS_LVL_1_REBELLS = 9
+WORLD_PARAMS_LVL_2_REBELLS = 10
+WORLD_PARAMS_LVL_3_REBELLS = 11
 
-NT_CL_T1 = 14
-NT_CL_P1 = 15
+WORLD_PARAMS_LVL_1_SKELL = 12
+WORLD_PARAMS_LVL_2_SKELL = 13
+WORLD_PARAMS_LVL_3_SKELL = 14
 
-NT_IBP_CNTR_1 = 16
-NT_IBP_CNTR_2 = 17
+NT_CL_T1 = 15
+NT_CL_T2 = 16
 
-NT_H_MED_1 = 18
+NT_CL_V1 = 17
+
+NT_CL_P1 = 18
+
+NT_IBP_CNTR_1 = 19
+NT_IBP_CNTR_2 = 20
+
+NT_H_MED_1 = 21
+
+NT_AS_C1 = 22
+
+POLICE_SCOUT_BASE = 23
+REBELLION_ASSAULT_BASE = 24
+SCOUT_ENGINEERS_BASE = 25
+TEAM_ECHELON_BASE = 26
+ECHELON_COUNTERMEASURE_BASE = 27
+GOVERNMENT_AGENCY_BASE = 28
 
 
 C_REQ_SCORETYPES = 0
@@ -34,31 +51,58 @@ C_ORDER_NUM = 3 # Lower order means they are checked first and overwritten by hi
 R_LENGTH = C_ORDER_NUM+1
 
 data = [
+    # BASICS
     None, None, None, 0,
     None, None, None, 1,
 
-    "BR,CV", lambda BR,CV: BR/(CV+1)>=2, None, 1,
-    "BR,CV", lambda BR,CV: BR/(CV+1)>=3, None, 2,
-    "BR,CV", lambda BR,CV: BR/(CV+1)>=4, None, 3,
-    "BR,CV", lambda BR,CV: BR/(CV+1)>=5, None, 4,
-    "BR,CV", lambda BR,CV: BR/(CV+1)>=6, None, 5,
+    # BR
+    "BR,CV", lambda BR,CV: BR>=10 and (BR/CV>=2 if CV>0 else True), None, 2,
+    "BR,CV", lambda BR,CV: BR>=30 and (BR/CV>=3 if CV>0 else True), None, 3,
+    "BR,CV", lambda BR,CV: BR>=50 and (BR/CV>=4 if CV>0 else True), None, 4,
+    "BR,CV", lambda BR,CV: BR>=70 and (BR/CV>=5 if CV>0 else True), None, 5,
+    "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=6 if CV>0 else True), None, 6,
 
-    "CV,BR", lambda CV,BR: BR/(CV+1)<1.3/1, None, 99999,
+    # CQC BR
+    "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=6 if CV>0 else True), None, 6,
 
-    "CV,BR", lambda CV,BR: CV/(BR+1)>=500, None, 1,
-    "CV,BR", lambda CV,BR: CV/(BR+1)>=1000, None, 2,
-    "CV,BR", lambda CV,BR: CV/(BR+1)>=1500, None, 3,
+    # NO_BUY_BR_BLOCK
+    "CV,BR", lambda CV,BR: BR/CV>1.3/1 if CV>0 else True, None, 99999,
+
+    # WORLD PARAMS REBELS
+    "CV,BR", lambda CV,BR: CV>=500 and (CV/BR>=500 if BR>0 else True), None, 7,
+    "CV,BR", lambda CV,BR: CV>=1000 and (CV/BR>=1000 if BR>0 else True), None, 8,
+    "CV,BR", lambda CV,BR: CV>=1500 and (CV/BR>=1500 if BR>0 else True), None, 9,
     
-    "CV,BR", lambda CV,BR: BR/(CV+1)>=0.2, None, 4,
-    "CV,BR", lambda CV,BR: BR/(CV+1)>=0.5, None, 5,
-    "CV,BR", lambda CV,BR: BR/(CV+1)>=0.7, None, 6,
+    # WORLD PARAMS SKELL
+    "CV,BR", lambda CV,BR: BR>=0.2 and (BR/CV>=0.2 if CV>0 else True), None, 10,
+    "CV,BR", lambda CV,BR: BR>=0.5 and (BR/CV>=0.5 if CV>0 else True), None, 11,
+    "CV,BR", lambda CV,BR: BR>=0.7 and (BR/CV>=0.7 if CV>0 else True), None, 12,
 
-    "CL", lambda CL: CL>=500, None, 1,
-    "CL", lambda CL: CL>=800, None, 2,
-    
-    "CNTR", lambda CNTR: CNTR>=5000, None, 1,
-    "CNTR", lambda CNTR: CNTR>=15000, None, 2,
+    # NT CL T
+    "CL", lambda CL: CL>=500, None, 13,
+    "CL", lambda CL: CL>=1500, None, 14,
 
-    "MED", lambda MED: MED>=20000, None, 1
+    # NT CL V
+    "CL", lambda CL: CL>=2000, None, 15,
+
+    # NT CL P
+    "CL", lambda CL: CL>=800, None, 16,
     
+    # NT IBP CNTR
+    "CNTR", lambda CNTR: CNTR>=5000, None, 17,
+    "CNTR", lambda CNTR: CNTR>=15000, None, 18,
+
+    # NT H MED
+    "MED", lambda MED: MED>=20000, None, 19,
+
+    # NT AS C
+    "AS", lambda AS: AS>=20000, None, 20,
+
+    # TEAMS
+    None, None, teams.POLICE_SCOUT, 100,
+    None, None, teams.REBELLION_ASSAULT, 100,
+    None, None, teams.SCOUT_ENGINEERS, 100,
+    None, None, teams.TEAM_ECHELON, 100,
+    None, None, teams.ECHELON_COUNTERMEASURE, 100,
+    None, None, teams.GOVERNMENT_AGENCY, 100
 ]

@@ -9,6 +9,8 @@ class DefInputHandler(InputHandler):
         if result.result == "q":
             localdata.kills_pivot_is_set = False
             localdata.headshots_pivot_is_set = False
+            localdata.job_offerings = []
+            localdata.job_offerings_notification = False
             localdata.score = []
             localdata.score_surpluses = []
             localdata.unlocking_scoretable = []
@@ -23,6 +25,7 @@ class DefInputHandler(InputHandler):
             functions.reset_score_surpluses()
     
             functions.load_unlocking_table()
+            functions.update_job_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
 

@@ -22,3 +22,4 @@ class PromptKeyOptionsTemplate:
     ROTATE = PromptKeyOption(18, "T", "ROTATE")
     RESET = PromptKeyOption(19, "R", "RESET")
     MARK_AS_READ = PromptKeyOption(20, "M", "MARK AS READ")
+    QUIT_JOB = PromptKeyOption(21, "R", "QUIT CURRENT JOB")

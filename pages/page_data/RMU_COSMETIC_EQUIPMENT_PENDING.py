@@ -12,6 +12,7 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_MAIN"
         if result.result == "m":
             localdata.changed_unlockings.clear()
+            localdata.job_offerings_notification = False
             self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_PENDING"
 
     def handleOptionInput(self, result: UserInputResult):
@@ -36,8 +37,6 @@ def recieve_current_cosmetics_pending_table():
         slot_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_SLOT_ID]
         value_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_VALUE_ID]
         slot_name = cosmetic_slots.data[slot_id*cosmetic_slots.R_LENGTH+cosmetic_slots.C_NAME]
-        #cosmetic_type_id = cosmetic_slots.data[slot_id*cosmetic_slots.R_LENGTH+cosmetic_slots.C_COSMETIC_TYPE]
-        #cosmetic_type_name = cosmetic_types.data[cosmetic_type_id*cosmetic_types.R_LENGTH+cosmetic_types.C_NAME]
         value_name = cosmetics.data[value_id*cosmetics.R_LENGTH+cosmetics.C_NAME]
         str += f"[{slot_name.upper()}]: {value_name.upper()}\n"
     return str
