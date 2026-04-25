@@ -338,7 +338,7 @@ def get_changed_unlockings_type_filters(*type_ids: int) -> list:
                 res.append(d[i*drlen+j])
     return res
 
-def update_job_offerings() -> bool:
+def update_job_and_offerings() -> bool:
     '''
     RETURNS TRUE IF YOU ARE STILL QUALIFIED FOR THE QURRENT JOB
     '''
@@ -347,9 +347,10 @@ def update_job_offerings() -> bool:
     # Check for job offerings
     for i in data_iterate_index(teams.data, teams.R_LENGTH):
         if teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_typesRawStr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])):
-            dj.append((teams.data[i+teams.C_NAME]))
-            dj.append((teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA]))
-            dj.append((teams.data[i+teams.C_COSMETIC_PATCH_ID_UNLOCK]))
+            dj.append(i//teams.R_LENGTH)
+            dj.append(teams.data[i+teams.C_NAME])
+            dj.append(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])
+            dj.append(teams.data[i+teams.C_COSMETIC_PATCH_ID_UNLOCK])
             localdata.job_offerings_notification = True
     # Check if you still qualified for current job
     i = localdata.current_team_id*teams.R_LENGTH

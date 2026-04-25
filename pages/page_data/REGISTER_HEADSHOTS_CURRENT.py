@@ -23,7 +23,7 @@ class DefInputHandler(InputHandler):
         functions.add_surpluses_to_scores()
         functions.reset_score_surpluses()
         functions.compute_scores()
-        functions.update_job_offerings()
+        functions.update_job_and_offerings()
         functions.unblock_unlockings()
 
         functions.save_localdata_to_file()

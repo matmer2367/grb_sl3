@@ -9,21 +9,23 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
-        if result.result == "j":
+        if result.result == "r":
             localdata.current_team_id = teams.NO_TEAM
             localdata.job_offerings_notification = False
-            functions.update_job_offerings()
+            functions.update_job_and_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
             self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
+        print(localdata.job_offerings)
         if localdata.job_offerings.__len__() > 0 and localdata.job_offerings.__len__() // localdata.JOB_OFFERINGS_R_LENGTH > result.result:
-            localdata.current_team_id = result.result
+            localdata.current_team_id = localdata.job_offerings[result.result*localdata.JOB_OFFERINGS_R_LENGTH+localdata.JOB_OFFERINGS_C_ID]
             localdata.job_offerings_notification = False
-            functions.update_job_offerings()
+            functions.update_job_and_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
+            print(localdata.current_team_id)
             self.next_prompt_id = "RMU_MENUE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -59,4 +61,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": []}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999)]}
