@@ -278,6 +278,7 @@ def add_sell_values_to_score_surpluses():
     for i in range(dsize):
         read_item_id = d[i*drlen+localdata.SELLING_CART_ITEM_ID]
         read_item_amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
+        # TODO: check if item is buyable, if so then remove score surpluses
         score_points_str = items.data[read_item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS]
 
         for j in convert_sell_scorepoints_str_list(score_points_str, read_item_amount):

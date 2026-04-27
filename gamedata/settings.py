@@ -82,14 +82,14 @@ C_PATH_STR = 2
 R_LENGTH = C_PATH_STR+1
 
 data = [
-    "can use drone", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => drone => deploy drone",
-    "can use nightvision", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => items => cycle vision mode",
-    "can open map", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => player => menues and hud => open tacmap",
-    "can use optical camouflage", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => items => optical camo (hud shortcut)",
-    "can grab enemies", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => combat => grab enemy",
-    "can use close combat", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => combat => cqc",
-    "can can use class technique", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => combat => class technique",
-    "can can mark syncshot", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => squad => ping / mark for sync shot",
+    "use drone", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => drone => deploy drone",
+    "use nightvision", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => items => cycle vision mode",
+    "open map", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => player => menues and hud => open tacmap",
+    "use optical camouflage", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => items => optical camo (hud shortcut)",
+    "grab enemies", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => combat => grab enemy",
+    "use close combat", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => combat => cqc",
+    "can use class technique", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => combat => class technique",
+    "can mark syncshot", settings_menue_register.KEYBOARD_AND_MOUSE, "customize controls => combat & squad => squad => ping / mark for sync shot",
 
     "drone presence", settings_menue_register.WORLD_PARAMETERS, "world parameters",
     "azrael patrols frequency", settings_menue_register.WORLD_PARAMETERS, "world parameters",

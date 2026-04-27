@@ -2,7 +2,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import items
+from gamedata import items, unlocking_types
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -71,7 +71,17 @@ def get_cart_total_win_amount_str():
             str += f"{sell_scorepoints}\n"
     return str
 
+def item_is_permitted_to_buy(item_id: int) -> bool:
+    permitted_buyables = functions.get_unlockings_filter(unlocking_types.ITEM_BUY_PERMISSION)
+    print(permitted_buyables)
+    for i in functions.data_iterate_index(permitted_buyables, unlocking_types.R_LENGTH):
+        if permitted_buyables[i+localdata.UNLOCKINGS_C_SLOT_ID] == item_id:
+            return permitted_buyables[i+localdata.UNLOCKINGS_C_VALUE_ID]
+
 def add_to_sell_item(item_id: int):
+    if item_is_permitted_to_buy(item_id):
+        return
+    
     d = localdata.selling_cart
     drlen = localdata.SELLING_CART_R_LENGHT
     dsize = d.__len__() // drlen

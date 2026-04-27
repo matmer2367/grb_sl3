@@ -16,8 +16,19 @@ class DefInputHandler(InputHandler):
             functions.update_job_and_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
-
             functions.load_localdata_from_file()
+            if not localdata.kills_pivot_is_set:
+                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+            else:
+                self.next_prompt_id = "RMU_MENUE"
+        
+        if result.result == "r":
+            functions.load_localdata_from_file()
+            localdata.unlocking_scoretable = []
+            functions.load_unlocking_table()
+            functions.update_job_and_offerings()
+            functions.unblock_unlockings()
+            functions.update_rules_text()
 
             if not localdata.kills_pivot_is_set:
                 self.next_prompt_id = "REGISTER_KILLS_PIVOT"
@@ -43,7 +54,8 @@ pr = console_prompt.Cons_Prompt(
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE,
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.RELOAD_SCORETABLE
     ]
 )
 

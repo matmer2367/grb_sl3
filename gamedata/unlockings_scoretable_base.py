@@ -581,6 +581,8 @@ data = [
     type.RULE_IN_TEXT, cond.BASE, 0, "No Timeskips during 6:00 - 19:00",
     type.RULE_IN_TEXT, cond.BASE, 1, "No fast travels allowed",
     type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic. When jacket equiped, then it is allowed",
+    type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
+    type.RULE_IN_TEXT, cond.BASE, 4, "You cannot clean your weapons except the first time when you buy them",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -706,6 +708,9 @@ data = [
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.REBELLION_ASSAULT_BASE, weapon_attachements.UNDERBARREL_UNDERBARREL_RAIL, True,
     
     type.ITEM_BUY_PERMISSION, cond.REBELLION_ASSAULT_BASE, items.BANDAGE, True,
+    type.COSMETIC, cond.REBELLION_ASSAULT_UPGRADES_I_START+0, cosmetic_slots.VESTS, cosmetics.VESTS_ARMORED_MARTEN_PLATE_CARRIER,
+    type.WEAPON_BUY_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+1, weapons.DMR_SVD_63_PATCHWORK, True,
+    type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+1, weapons.DMR_SVD_63_PATCHWORK, True,
     
     type.CLASS_TO_USE, cond.REBELLION_ASSAULT_BASE, None, classes.ASSAULT,
 
@@ -723,6 +728,7 @@ data = [
     type.ITEM_BUY_PERMISSION, cond.SCOUT_ENGINEERS_BASE, items.EMP_GRENADE_MK2, True,
 
     type.CLASS_TO_USE, cond.SCOUT_ENGINEERS_BASE, None, classes.PATHFINDER,
+    type.ITEM_BUY_PERMISSION,cond.SCOUT_ENGINEERS_UPGRADES_I_START+0, items.EMP_GRENADE_MK1, True,
 
     # TEAM ECHELON BASE
     type.CLASS_TO_USE, cond.TEAM_ECHELON_BASE, None, classes.PANTHER,
@@ -745,7 +751,7 @@ data = [
 
     # ECHELON COUNTERMEASURE
     type.CLASS_TO_USE, cond.ECHELON_COUNTERMEASURE_BASE, None, classes.ECHELON,
-    type.SETTING, cond.ECHELON_COUNTERMEASURE_BASE, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, False,
+    type.SETTING, cond.ECHELON_COUNTERMEASURE_BASE, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_NUMLOCK,
 
     type.COSMETIC, cond.ECHELON_COUNTERMEASURE_BASE, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
     type.COSMETIC, cond.ECHELON_COUNTERMEASURE_BASE, cosmetic_slots.TOP, cosmetics.TOP_LUMBERJACK_SHIRT,
@@ -762,6 +768,9 @@ data = [
 
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.ECHELON_COUNTERMEASURE_BASE, weapon_attachements.MAGAZINE_DMR_STANDARD_MAGAZINE, True,
 
+    type.COSMETIC, cond.ECHELON_COUNTERMEASURE_UPGRADES_I_START+0, cosmetic_slots.TOP, cosmetics.TOP_HELIKON_TEX_GRID_FLEECE,
+    type.COSMETIC, cond.ECHELON_COUNTERMEASURE_UPGRADES_I_START+1, cosmetic_slots.TOP, cosmetics.TOP_BODARK_COAT,
+
     # Government agency
     type.CLASS_TO_USE, cond.GOVERNMENT_AGENCY_BASE, None, classes.SHARPSHOOTER,
     type.COSMETIC, cond.GOVERNMENT_AGENCY_BASE, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
@@ -772,6 +781,6 @@ data = [
 
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MUZZLE_DMR_SUPPRESSOR, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MUZZLE_DMR_STANDARD_MUZZLE, True,
-    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.TEAM_ECHELON_BASE, weapon_attachements.MAGAZINE_DMR_STANDARD_MAGAZINE, True,
-    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.TEAM_ECHELON_BASE, weapon_attachements.SCOPES_TA31H_SIGHT, True
+    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MAGAZINE_DMR_STANDARD_MAGAZINE, True,
+    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.SCOPES_TA31H_SIGHT, True
 ]

@@ -23,3 +23,4 @@ class PromptKeyOptionsTemplate:
     RESET = PromptKeyOption(19, "R", "RESET")
     MARK_AS_READ = PromptKeyOption(20, "M", "MARK AS READ")
     QUIT_JOB = PromptKeyOption(21, "R", "QUIT CURRENT JOB")
+    RELOAD_SCORETABLE = PromptKeyOption(21, "R", "RELOAD SCORETABLE")
