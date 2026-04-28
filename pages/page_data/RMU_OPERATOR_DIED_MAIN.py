@@ -18,7 +18,8 @@ class DefInputHandler(InputHandler):
             localdata.team_offerings = []
             localdata.current_rules_text = []
             localdata.selling_cart = []
-            
+            localdata.current_teammates = []
+
             functions.load_score()
 
             functions.reset_score_preound_valid()

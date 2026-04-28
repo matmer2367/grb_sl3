@@ -1,12 +1,33 @@
 import localdata
 import random
-from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_effects, teams, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items
+from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_effects, teammates, teammates_allowed_weapontypes, teammates_clothing_colors, teams, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items, weapon_types, weapons
 import yaml
 
 def data_iterate_index(data: list, r_len: int):
     size = data.__len__() // r_len
     for i in range(size):
         yield i*r_len
+
+def data_select_columns(data: list, r_len: int, *column_c: list) -> list:
+    res = []
+    for i in data_iterate_index(data, r_len):
+        for c in column_c:
+            res.append(data[i+c])
+    return res
+
+def data_find_id(data: list, r_len: int, column_c: int, search_value: any) -> int:
+    '''
+    Returns the first found index from data.
+    Returns -1 if nothing found
+    '''
+    column_filtered_list = data_select_columns(data, r_len, column_c)
+    for i in data_iterate_index(column_filtered_list, r_len):
+        if column_filtered_list[i] == search_value:
+            return i
+    return -1
+
+def get_weapon_type_id(weapon_id: int) -> int:
+    weapon_types.data
 
 def load_score() -> None:
     d = scoretypes.data
@@ -192,6 +213,34 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     else:
         return team_fullfilled and lambda_fullfilled and localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] < order_num
 
+def get_new_teammate_random_weapon_id() -> int:
+    '''
+    Returns -1 if there are no allowed weapons
+    '''
+    allowed_weapons = data_select_columns(get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION), localdata.UNLOCKINGS_R_LENGTH, localdata.UNLOCKINGS_C_SLOT_ID)
+    allowed_weapon_types_teammates = data_select_columns(teammates_allowed_weapontypes.data, teammates_allowed_weapontypes.R_LENGTH, teammates_allowed_weapontypes.C_TYPE_ID)
+    res = []
+    for slot_id in allowed_weapons:
+        if weapons.data[slot_id+weapons.C_WEAPON_TYPE] in allowed_weapon_types_teammates:
+            res.append(slot_id)
+    if res.__len__() == 0:
+        return -1
+    else:
+        return random.choice(res)
+
+def get_new_teammate_random__top_color_id():
+    return random.choice(teammates_clothing_colors.data)
+
+def pick_teammate_id() -> int:
+    '''
+    looks into localdata already assigned teammates and returns a id (index+rlen)
+    '''
+    teammates_ids_cp = data_select_columns(teammates.data, teammates.R_LENGTH, teammates.C_NAME)
+    teammates_aas = localdata.current_teammates
+    for v in teammates_aas:
+        teammates_ids_cp.pop(teammates_ids_cp.index(v))
+    return random.choice(teammates_ids_cp)
+
 # clear unblocks array before executing, for enabling downgrading
 def unblock_unlockings():
     usbd = localdata.unlocking_scoretable
@@ -374,6 +423,7 @@ def save_localdata_to_file():
         "selling_cart": localdata.selling_cart,
         "job_offerings": localdata.job_offerings,
         "job_offerings_notification": localdata.job_offerings_notification,
+        "current_teammates": localdata.current_teammates,
         "kills_pivot_is_set": localdata.kills_pivot_is_set,
         "headshots_pivot_is_set": localdata.headshots_pivot_is_set,
         "kills_pivot": localdata.kills_pivot,
@@ -401,6 +451,7 @@ def load_localdata_from_file():
         localdata.selling_cart = data["selling_cart"]
         localdata.job_offerings = data["job_offerings"]
         localdata.job_offerings_notification = data["job_offerings_notification"]
+        localdata.current_teammates = data["current_teammates"]
         localdata.kills_pivot_is_set = data["kills_pivot_is_set"]
         localdata.headshots_pivot_is_set = data["headshots_pivot_is_set"]
         localdata.kills_pivot = data["kills_pivot"]

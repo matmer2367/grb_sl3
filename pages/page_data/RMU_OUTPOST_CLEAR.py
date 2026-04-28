@@ -1,5 +1,6 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+from pages.page_data import RMU_NEW_TEAMMATE_NOTIFY
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import base_types
@@ -19,9 +20,12 @@ class DefInputHandler(InputHandler):
         functions.add_surpluses_to_scores()
         functions.reset_score_surpluses()
 
+        if functions.get_score_value("LB") >= 700 and functions.get_new_teammate_random_weapon_id() != -1 and localdata.current_teammates.__len__() < 1:
+            RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id = functions.pick_teammate_id()
+            self.next_prompt_id == "RMU_NEW_TEAMMATE_NOTIFY"
+        else:
+            self.next_prompt_id = "RMU_MENUE"
         functions.save_localdata_to_file()
-        
-        self.next_prompt_id = "RMU_MENUE"
     
     def handleStringInput(self, result: UserInputResult):
         pass

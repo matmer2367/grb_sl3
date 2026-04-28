@@ -1,0 +1,155 @@
+4-AC
+416
+416 Assault Special
+416 Shorty
+516
+553
+805 BREN
+A2
+A2 Shorty
+AC-AR
+ACR
+ACR Assault
+AK12
+AK47
+AK47 Assault
+AK47 Shorty
+AK74
+AK74 Assault
+AR-18
+ARX200
+AUG
+AUG Assault
+Ak74 Assault | Survival
+FAL
+G2
+G36C
+K1A
+KOBLIN
+L85-C
+M4A1
+M4A1 Assault
+M4A1 CQC
+M4A1 Tactical
+MDR
+MK17
+MK17 Assault
+MK17 Shorty
+MK17 Shorty | Gargoyle
+MK18
+Resistance ASR Shorty
+SC-20K
+SC-40K
+SR-3M
+SR-3M Tactical
+Silver Stake
+Silver Stake Tactical
+TAVOR
+TAVOR Assault
+VHSD2
+5.7 USG
+Bailiff 410
+C-SFP
+C-SFP | BAAL
+Desert Eagle
+F40
+Gibson's M9
+M1911
+M1911 | Promise
+M9
+MK 23
+Maxim 9
+Maxim 9 | Echelon
+P227
+P227 | Survival
+P320
+P45T
+PX4
+SC IS HDG
+Sharp Thunder
+Stainless Extended .45
+USP Tactical
+6P41
+CTMMG
+CTMMG | Baal
+L86A1
+MG121
+MK48
+MK48 Compact
+MK48 SAW
+STONER
+STONER Compact
+T95
+ACS12
+BOSG12
+KSG12
+M4
+M4 Assault
+M4 Shorty
+M590A1
+RU12SG
+RU12SG Assault
+SASG12
+SPAS-12
+Silverback's KSG12
+Bullpup PDR
+Echelon SMG
+Flycatcher's P90
+Honey Badger
+Honey Badger | Brown
+MP5
+MP5 | SHD
+MP7
+MPX
+MPX Tactical
+P90
+SCORPION EVO3
+SCORPION EVO3 CQC
+SCORPION EVO3 Tactical
+SN-9mm
+UMP
+UMP CQC
+UZI 9mm
+Vector
+Vector Shorty
+Vector | Quantum
+HTI
+L115A3
+M82
+M82 | Cerberus
+MSR
+Paladin 9 SNR
+Paladin 9 SNR | Survival
+Recon-A1
+SR-1
+Scorpio
+TAC50
+TAC50 | Brown
+VSK-50
+Zastava M93
+416 Scout
+553 Scout
+553 Scout | Sentinel
+AK74 Scout
+AUG Scout
+FRF2
+G28
+G28 Scout
+G28 Scout | Wolves
+G28 | Wilderness
+G36C Scout
+M110
+M4A1 Scout
+MK14
+MK14 Assault
+MK14 Assault | Brown
+MK17 Scout
+OTS-03
+SR-3M Scout
+SVD-63
+SVD-63 | Patchwork
+Scorpio Scout
+Scorpio Scout | Quiet
+TAVOR Scout
+MGL
+MGL | Quantum

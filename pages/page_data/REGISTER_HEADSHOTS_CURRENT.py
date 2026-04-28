@@ -26,9 +26,14 @@ class DefInputHandler(InputHandler):
         functions.update_job_and_offerings()
         functions.unblock_unlockings()
 
+        if localdata.current_teammates.__len__() > 0:
+            localdata.current_teammates.clear()
+            self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_DEEQUIP"
+        else:
+            self.next_prompt_id = "RMU_MENUE"
+
         functions.save_localdata_to_file()
 
-        self.next_prompt_id = "RMU_MENUE"
     
     def handleStringInput(self, result: UserInputResult):
         pass

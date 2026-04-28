@@ -61,6 +61,10 @@ JOB_OFFERINGS_R_LENGTH = JOB_OFFERINGS_C_COSMETIC_ID_UNLOCK+1
 job_offerings = []
 job_offerings_notification = False
 
+CTEAMMATES_C_ID = 0
+CTEAMMATES_R_LENGTH = CTEAMMATES_C_ID+1
+current_teammates = []
+
 kills_pivot_is_set = False
 headshots_pivot_is_set = False
 
