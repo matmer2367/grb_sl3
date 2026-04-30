@@ -15,16 +15,26 @@ def data_select_columns(data: list, r_len: int, *column_c: list) -> list:
             res.append(data[i+c])
     return res
 
-def data_find_id(data: list, r_len: int, column_c: int, search_value: any) -> int:
+def data_find(data: list, r_len: int, column_c: int, search_value: any) -> int:
     '''
-    Returns the first found index from data.
+    Returns the first found index from data (-> i*r_len).
     Returns -1 if nothing found
     '''
-    column_filtered_list = data_select_columns(data, r_len, column_c)
-    for i in data_iterate_index(column_filtered_list, r_len):
-        if column_filtered_list[i] == search_value:
-            return i
+    for i in range(data.__len__()//r_len):
+        if data[i*r_len+column_c] == search_value:
+            return i*r_len
     return -1
+
+def data_filter(data: list, r_len: int, column_c: int, filter_value: any) -> int:
+    '''
+    Returns the filtered datalist
+    '''
+    res = []
+    for i in range(data.__len__()//r_len):
+        if data[i*r_len+column_c] == filter_value:
+            for j in range(r_len):
+                res.append(data[i*r_len+j])
+    return res
 
 def get_weapon_type_id(weapon_id: int) -> int:
     weapon_types.data
