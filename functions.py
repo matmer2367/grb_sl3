@@ -34,7 +34,7 @@ def data_find(data: list, r_len: int, column_c: int, search_value: any) -> int:
             return i*r_len
     return -1
 
-def data_filter(data: list, r_len: int, column_c: int, filter_value: any) -> int:
+def data_filter(data: list, r_len: int, column_c: int, filter_value: any) -> list:
     '''
     Returns the filtered datalist
     '''
@@ -76,6 +76,9 @@ def set_score(type: str, num: int) -> None:
         if d[i*rlen+localdata.SCORE_C_TYPE_CODE] == type:
             d[i*rlen+localdata.SCORE_C_NUM_VALUE] = num
             return
+
+def get_score_overview_store_string() -> str:
+    return f"CURRENT SCORE: [CNTR:{get_score_value('CNTR')},CL:{get_score_value('CL')},TCH:{get_score_value('TCH')}]"
 
 def add_score_surplus(type: str, num: int) -> None:
     d = localdata.score_surpluses

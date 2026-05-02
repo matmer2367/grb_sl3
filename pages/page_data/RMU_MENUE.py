@@ -14,7 +14,7 @@ class DefInputHandler(InputHandler):
         if result.result == 0:
             self.next_prompt_id = "RMU_PERMITTED_BUY"
         if result.result == 1:
-            self.next_prompt_id = "RMU_STORE_MAIN"
+            self.next_prompt_id = "RMU_SELL_RESSOURCE_MAIN"
         if result.result == 2:
             self.next_prompt_id = "RMU_CONFISCATION_OVERVIEW"
         if result.result == 3:

@@ -4,12 +4,15 @@ from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, unlocking_types, weapon_states, weapon_types, weapons
-from . import RMU_WEAPON_INVENTORY_WEAPON_VIEW
+from . import RMU_WEAPON_INVENTORY_WEAPON_VIEW, RMU_WEAPON_STORE
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
+        if result.result == "s":
+            RMU_WEAPON_STORE.update_weapon_store_list()
+            self.next_prompt_id = "RMU_WEAPON_STORE"
 
     def handleOptionInput(self, result: UserInputResult):
         wp_st_size = localdata.weapons_storage.__len__() // localdata.WEAPONS_STORAGE_R_LENGTH
@@ -40,7 +43,8 @@ msg = [
         "----------------------------------------------\n"
         f"{get_weapons_str()}"
         "----------------------------------------------\n"
-        "TYPE IN NUMBER TO SELECT WEAPON:\n"
+        "[s]: TO OPEN WEAPON STORE\n"
+        "TYPE IN NUMBER TO SELECT WEAPON:"
 ]
 
 message = msg[0]
@@ -57,4 +61,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.CharCondition("s")]}

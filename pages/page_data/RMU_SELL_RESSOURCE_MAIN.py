@@ -10,7 +10,7 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "r":
             reset_sell_card()
-            self.next_prompt_id = "RMU_STORE_MAIN"
+            self.next_prompt_id = "RMU_SELL_RESSOURCE_MAIN"
         if result.result == "c":
             functions.add_sell_values_to_score_surpluses()
             reset_sell_card()
@@ -18,7 +18,7 @@ class DefInputHandler(InputHandler):
 
     def handleOptionInput(self, result: UserInputResult):
         add_to_sell_item(result.result)
-        self.next_prompt_id = "RMU_STORE_MAIN"
+        self.next_prompt_id = "RMU_SELL_RESSOURCE_MAIN"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -73,7 +73,6 @@ def get_cart_total_win_amount_str():
 
 def item_is_permitted_to_buy(item_id: int) -> bool:
     permitted_buyables = functions.get_unlockings_filter(unlocking_types.ITEM_BUY_PERMISSION)
-    print(permitted_buyables)
     for i in functions.data_iterate_index(permitted_buyables, unlocking_types.R_LENGTH):
         if permitted_buyables[i+localdata.UNLOCKINGS_C_SLOT_ID] == item_id:
             return permitted_buyables[i+localdata.UNLOCKINGS_C_VALUE_ID]

@@ -14,7 +14,7 @@ class DefInputHandler(InputHandler):
         if result.result == "c":
             for i in range(localdata.WEAPONS_STORAGE_R_LENGTH):
                 localdata.weapons_storage.pop(weapon_retrieved_inventory_id*localdata.WEAPONS_STORAGE_R_LENGTH)
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
 
     def handleOptionInput(self, result: UserInputResult):
         pass

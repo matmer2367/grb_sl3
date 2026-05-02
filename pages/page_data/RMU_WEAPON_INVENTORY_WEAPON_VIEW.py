@@ -7,7 +7,6 @@ from gamedata import items, unlocking_types, weapon_states, weapon_types, weapon
 from . import RMU_WEAPON_INVENTORY_WEAPON_RETRIVE
 
 weapon_inventory_index = -1
-option_list_len = 0
 
 OPTION_REPAIR = 0
 OPTION_CLEAN = 1
@@ -22,19 +21,18 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
 
     def handleOptionInput(self, result: UserInputResult):
-        if option_list_len > result.result >= 0:
+        if option_list.__len__() > result.result >= 0:
             option = option_list[result.result]
-            print(functions.check_score_values_price_buyable_rawstr("CNTR:40,CL:20"))
             if option == OPTION_REPAIR and functions.check_score_values_price_buyable_rawstr("CNTR:40,CL:20"):
                 functions.subtract_from_scores_rawstr("CNTR:40,CL:20")
                 next_state = weapon_states.CLEAN if random.random() > 0.5 else weapon_states.DIRTY
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_STATE] = next_state
-                self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
-            if option == OPTION_CLEAN and functions.check_score_values_price_buyable_rawstr("CL:80"):
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+            elif option == OPTION_CLEAN and functions.check_score_values_price_buyable_rawstr("CL:80"):
                 functions.subtract_from_scores_rawstr("CL:80")
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_STATE] = weapon_states.CLEAN
-                self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
-            if option == OPTION_RETRIEVE:
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+            elif option == OPTION_RETRIEVE:
                 RMU_WEAPON_INVENTORY_WEAPON_RETRIVE.weapon_retrieved_inventory_id = weapon_inventory_index
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_RETRIVE"
 
@@ -57,7 +55,8 @@ def get_weapon_col(column: int) -> int:
     return localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+column]
 
 def get_options_str() -> str:
-    global option_list_len
+    global option_list
+    option_list.clear()
     str = ""
     count = 0
     if weapon_inventory_index == -1:
@@ -74,12 +73,12 @@ def get_options_str() -> str:
         str += f"[{count}] RETRIVE - (INGAME BLUEPRINT IS REQUIRED)\n"
         count += 1
         option_list.append(OPTION_RETRIEVE)
-    option_list_len = count
     return str
 
 #mandatory
 msg = [
     lambda:
+        f"{functions.get_score_overview_store_string()}\n"
         f"WEAPON: {get_weapon_name()}: [{get_weapon_col(localdata.WEAPONS_STORAGE_C_ASSAULT_LVL)}, {get_weapon_col(localdata.WEAPONS_STORAGE_C_ACCURACY_LVL)}, {get_weapon_col(localdata.WEAPONS_STORAGE_C_STEALTH_LVL)}]\n"
         "----------------------------------------------\n"
         f"{get_options_str()}"

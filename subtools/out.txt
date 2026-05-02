@@ -1,3 +1,156 @@
-FURY = 0
-FIXIT = 1
-VASILY = 2
+# ASR  4-AC                             - 3225.806451612903                               CNTR:1125
+# ASR  416                              - 3354.838709677419                               CNTR:1150
+# ASR  416 Assault Special              - 3870.967741935484                               CNTR:1254
+# ASR  416 Shorty                       - 3225.806451612903                               CNTR:1125
+# ASR  516                              - 2711.864406779661                               CNTR:1022
+# ASR  553                              - 3448.2758620689656                              CNTR:1169
+# ASR  553 Shorty                       - 2983.050847457627                               CNTR:1076
+# ASR  805 BREN                         - 3448.2758620689656                              CNTR:1169
+# ASR  A2                               - 3076.923076923077                               CNTR:1095
+# ASR  A2 Shorty                        - 3076.923076923077                               CNTR:1095
+# ASR  AC-AR                            - 4000.0                                          CNTR:1280
+# ASR  ACR                              - 3389.830508474576                               CNTR:1157
+# ASR  ACR Assault                      - 4067.7966101694915                              CNTR:1293
+# ASR  AK12                             - 2711.864406779661                               CNTR:1022
+# ASR  AK47                             - 3692.3076923076924                              CNTR:1218
+# ASR  AK47 Assault                     - 4307.692307692308                               CNTR:1341
+# ASR  AK47 Shorty                      - 3692.3076923076924                              CNTR:1218
+# ASR  AK74                             - 3125.0                                          CNTR:1105
+# ASR  AK74 Assault                     - 3750.0                                          CNTR:1230
+# ASR  AR-18                            - 3125.0                                          CNTR:1105
+# ASR  ARX200                           - 4307.692307692308                               CNTR:1341
+# ASR  AUG                              - 3428.5714285714284                              CNTR:1165
+# ASR  AUG Assault                      - 4000.0                                          CNTR:1280
+# ASR  Ak74 Assault | Survival          - 3750.0                                          CNTR:1230
+# ASR  FAL                              - 3934.426229508197                               CNTR:1266
+# ASR  G2                               - 2857.1428571428573                              CNTR:1051
+# ASR  G36C                             - 2711.864406779661                               CNTR:1022
+# ASR  K1A                              - 3733.3333333333335                              CNTR:1226
+# ASR  KOBLIN                           - 5454.545454545454                               CNTR:1570
+# ASR  L85-C                            - 3076.923076923077                               CNTR:1095
+# ASR  M4A1                             - 3225.806451612903                               CNTR:1125
+# ASR  M4A1 Assault                     - 3870.967741935484                               CNTR:1254
+# ASR  M4A1 CQC                         - 3225.806451612903                               CNTR:1125
+# ASR  M4A1 Tactical                    - 3483.8709677419356                              CNTR:1176
+# ASR  MDR                              - 4228.571428571428                               CNTR:1325
+# ASR  MK17                             - 4307.692307692308                               CNTR:1341
+# ASR  MK17 Assault                     - 4923.076923076923                               CNTR:1464
+# ASR  MK17 Shorty                      - 4307.692307692308                               CNTR:1341
+# ASR  MK17 Shorty | Gargoyle           - 4307.692307692308                               CNTR:1341
+# ASR  MK18                             - 2711.864406779661                               CNTR:1022
+# ASR  Resistance ASR Shorty            - 4137.931034482759                               CNTR:1307
+# ASR  SC-20K                           - 3657.1428571428573                              CNTR:1211
+# ASR  SC-40K                           - 3815.3846153846152                              CNTR:1243
+# ASR  SR-3M                            - 4444.444444444444                               CNTR:1368
+# ASR  SR-3M Tactical                   - 4444.444444444444                               CNTR:1368
+# ASR  Silver Stake                     - 4444.444444444444                               CNTR:1368
+# ASR  Silver Stake Tactical            - 4698.412698412699                               CNTR:1419
+# ASR  TAVOR                            - 2711.864406779661                               CNTR:1022
+# ASR  TAVOR Assault                    - 3448.2758620689656                              CNTR:1169
+# ASR  VHSD2                            - 3085.714285714286                               CNTR:1097
+# HDG  5.7 USG                          - 4695.652173913044                               CNTR:1419
+# HDG  Bailiff 410                      - 12903.225806451612                              CNTR:3060
+# HDG  C-SFP                            - 5636.363636363636                               CNTR:1607
+# HDG  C-SFP | BAAL                     - 4909.090909090909                               CNTR:1461
+# HDG  Desert Eagle                     - 9600.0                                          CNTR:2400
+# HDG  F40                              - 4181.818181818181                               CNTR:1316
+# HDG  Gibson's M9                      - 3478.2608695652175                              CNTR:1175
+# HDG  M1911                            - 4734.69387755102                                CNTR:1426
+# HDG  M1911 | Promise                  - 4909.090909090909                               CNTR:1461
+# HDG  M9                               - 4000.0000000000005                              CNTR:1280
+# HDG  MK 23                            - 5636.363636363636                               CNTR:1607
+# HDG  Maxim 9                          - 4380.952380952381                               CNTR:1356
+# HDG  Maxim 9 | Echelon                - 4380.952380952381                               CNTR:1356
+# HDG  P227                             - 3999.9999999999995                              CNTR:1280
+# HDG  P227 | Survival                  - 3636.363636363636                               CNTR:1207
+# HDG  P320                             - 4000.0                                          CNTR:1280
+# HDG  P45T                             - 3636.363636363636                               CNTR:1207
+# HDG  PX4                              - 4181.818181818181                               CNTR:1316
+# HDG  SC IS HDG                        - 5217.391304347827                               CNTR:1523
+# HDG  Sharp Thunder                    - 11612.90322580645                               CNTR:2802
+# HDG  Stainless Extended .45           - 4408.163265306122                               CNTR:1361
+# HDG  USP Tactical                     - 4363.636363636363                               CNTR:1352
+# LMG  6P41                             - 2000.0                                          CNTR:880
+# LMG  CTMMG                            - 2000.0                                          CNTR:880
+# LMG  CTMMG | Baal                     - 2000.0                                          CNTR:880
+# LMG  L86A1                            - 3076.923076923077                               CNTR:1095
+# LMG  MG121                            - 2285.714285714286                               CNTR:937
+# LMG  MK48                             - 1750.0                                          CNTR:830
+# LMG  MK48 Compact                     - 1750.0                                          CNTR:830
+# LMG  MK48 SAW                         - 1750.0                                          CNTR:830
+# LMG  STONER                           - 2000.0                                          CNTR:880
+# LMG  STONER Compact                   - 2333.3333333333335                              CNTR:946
+# LMG  T95                              - 3084.33734939759                                CNTR:1096
+# STG  ACS12                            - 10158.730158730159                              CNTR:2511
+# STG  BOSG12                           - 16129.032258064515                              CNTR:3705
+# STG  KSG12                            - 56470.58823529412                               CNTR:11774
+# STG  M4                               - 56000.0                                         CNTR:11680
+# STG  M4 Assault                       - 64000.0                                         CNTR:13280
+# STG  M4 Shorty                        - 56000.0                                         CNTR:11680
+# STG  M590A1                           - 64000.0                                         CNTR:13280
+# STG  RU12SG                           - 11682.539682539682                              CNTR:2816
+# STG  RU12SG Assault                   - 12698.412698412698                              CNTR:3019
+# STG  SASG12                           - 10158.730158730159                              CNTR:2511
+# STG  SPAS-12                          - 37647.05882352941                               CNTR:8009
+# STG  Silverback's KSG12               - 56470.58823529412                               CNTR:11774
+# SMG  Bullpup PDR                      - 3733.3333333333335                              CNTR:1226
+# SMG  Echelon SMG                      - 3826.0869565217395                              CNTR:1245
+# SMG  Flycatcher's P90                 - 3703.7037037037035                              CNTR:1220
+# SMG  Honey Badger                     - 4133.333333333333                               CNTR:1306
+# SMG  Honey Badger | Brown             - 3733.3333333333335                              CNTR:1226
+# SMG  MP5                              - 4078.4313725490197                              CNTR:1295
+# SMG  MP5 | SHD                        - 3921.568627450981                               CNTR:1264
+# SMG  MP7                              - 4000.0000000000005                              CNTR:1280
+# SMG  MPX                              - 3826.0869565217395                              CNTR:1245
+# SMG  MPX Tactical                     - 3478.2608695652175                              CNTR:1175
+# SMG  P90                              - 3703.7037037037035                              CNTR:1220
+# SMG  SCORPION EVO3                    - 3333.3333333333335                              CNTR:1146
+# SMG  SCORPION EVO3 CQC                - 3833.3333333333335                              CNTR:1246
+# SMG  SCORPION EVO3 Tactical           - 3833.3333333333335                              CNTR:1246
+# SMG  SN-9mm                           - 3703.7037037037035                              CNTR:1220
+# SMG  UMP                              - 4166.666666666667                               CNTR:1313
+# SMG  UMP CQC                          - 4166.666666666667                               CNTR:1313
+# SMG  UZI 9mm                          - 3333.3333333333335                              CNTR:1146
+# SMG  Vector                           - 3538.4615384615386                              CNTR:1187
+# SMG  Vector Shorty                    - 3692.3076923076924                              CNTR:1218
+# SMG  Vector | Quantum                 - 2307.6923076923076                              CNTR:941
+# SNR  HTI                              - 16000.0                                         CNTR:3680
+# SNR  L115A3                           - 14925.373134328358                              CNTR:3465
+# SNR  M82                              - 16842.105263157897                              CNTR:3848
+# SNR  M82 | Cerberus                   - 18947.368421052633                              CNTR:4269
+# SNR  MSR                              - 16129.032258064515                              CNTR:3705
+# SNR  Paladin 9 SNR                    - 16246.153846153846                              CNTR:3729
+# SNR  Paladin 9 SNR | Survival         - 15384.615384615385                              CNTR:3556
+# SNR  Recon-A1                         - 14925.373134328358                              CNTR:3465
+# SNR  SR-1                             - 14492.753623188404                              CNTR:3378
+# SNR  Scorpio                          - 15384.615384615385                              CNTR:3556
+# SNR  TAC50                            - 17863.013698630137                              CNTR:4052
+# SNR  TAC50 | Brown                    - 18285.714285714286                              CNTR:4137
+# SNR  VSK-50                           - 18388.059701492537                              CNTR:4157
+# SNR  Zastava M93                      - 16842.105263157897                              CNTR:3848
+# DMR  416 Scout                        - 3157.8947368421054                              CNTR:1111
+# DMR  553 Scout                        - 4137.931034482759                               CNTR:1307
+# DMR  553 Scout | Sentinel             - 4137.931034482759                               CNTR:1307
+# DMR  AK74 Scout                       - 3750.0                                          CNTR:1230
+# DMR  AUG Scout                        - 4000.0                                          CNTR:1280
+# DMR  FRF2                             - 8746.666666666666                               CNTR:2229
+# DMR  G28                              - 6447.76119402985                                CNTR:1769
+# DMR  G28 Scout                        - 5373.134328358209                               CNTR:1554
+# DMR  G28 Scout | Wolves               - 5373.134328358209                               CNTR:1554
+# DMR  G28 | Wilderness                 - 5970.149253731343                               CNTR:1674
+# DMR  G36C Scout                       - 3389.830508474576                               CNTR:1157
+# DMR  M110                             - 6349.206349206349                               CNTR:1749
+# DMR  M4A1 Scout                       - 3870.967741935484                               CNTR:1254
+# DMR  MK14                             - 5454.545454545455                               CNTR:1570
+# DMR  MK14 Assault                     - 6666.666666666667                               CNTR:1813
+# DMR  MK14 Assault | Brown             - 6769.2307692307695                              CNTR:1833
+# DMR  MK17 Scout                       - 4307.692307692308                               CNTR:1341
+# DMR  OTS-03                           - 6666.666666666666                               CNTR:1813
+# DMR  SR-3M Scout                      - 4444.444444444444                               CNTR:1368
+# DMR  SVD-63                           - 6888.888888888889                               CNTR:1857
+# DMR  SVD-63 | Patchwork               - 6666.666666666666                               CNTR:1813
+# DMR  Scorpio Scout                    - 16387.09677419355                               CNTR:3757
+# DMR  Scorpio Scout | Quiet            - 12903.225806451612                              CNTR:3060
+# DMR  TAVOR Scout                      - 3389.830508474576                               CNTR:1157
+# GRL  MGL                              - 155555.55555555556                              CNTR:31591
+# GRL  MGL | Quantum                    - 155555.55555555556                              CNTR:31591

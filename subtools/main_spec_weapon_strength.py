@@ -29,11 +29,12 @@ for i in range(lines1.__len__()):
     splitted.pop(2)
     line1 = "  ".join(splitted)
 
-    weapon_info.append((line1, (damage*rate)/reload_speed if rate != None else (damage*500)/reload_speed))
+    strength_value = (damage*rate)/reload_speed if rate != None else (damage*500)/reload_speed
+    weapon_info.append((line1, strength_value, int(0.2*strength_value+480)))
 
-weapon_info.sort(key=lambda line: line[1])
+#weapon_info.sort(key=lambda line: line[1])
 
-new_lines = [f"# {t[0]}".ljust(40)+f"- {t[1]}\n" for t in weapon_info]
+new_lines = [f"# {t[0]}".ljust(40)+f"- {t[1]}".ljust(50)+f"CNTR:{t[2]}\n" for t in weapon_info]
 
 with open("out.txt", "w") as f:
     f.writelines(new_lines)
