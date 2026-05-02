@@ -23,11 +23,11 @@ class DefInputHandler(InputHandler):
 
 #mandatory
 
-msg = [
+message = [
     lambda: "TEXT"
 ]
 
-message = msg[0]
+msg = message[0]
 
 ih = DefInputHandler()
 pr = console_prompt.Cons_Prompt(
