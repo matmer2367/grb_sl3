@@ -26,12 +26,14 @@ class DefInputHandler(InputHandler):
         if result.result == 6:
             self.next_prompt_id = "RMU_OUTPOST_CLEAR"
         if result.result == 7:
-            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
+            self.next_prompt_id = "RMU_OUTPOST_REGISTER_1"
         if result.result == 8:
-            self.next_prompt_id = "RMU_SEE_RULES"
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == 9:
-            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+            self.next_prompt_id = "RMU_SEE_RULES"
         if result.result == 10:
+            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+        if result.result == 11:
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -94,6 +96,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[COSMETIC & EQUIPMENT]"),
             console_prompt.PromptNumeratedOption("[SEE SETTINGS]"),
             console_prompt.PromptNumeratedOption("[REPORT CLEARANCE]"),
+            console_prompt.PromptNumeratedOption("[REGISTER OUTPOST]"),
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),

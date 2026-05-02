@@ -23,16 +23,16 @@ class DefInputHandler(InputHandler):
 
 #mandatory
 
-message = [
+msg = [
     lambda: "TEXT"
 ]
 
-msg = message[0]
+message = msg[0]
 
 ih = DefInputHandler()
 pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
-    prompt_message=console_prompt.PromptMessage(msg()),
+    prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
     ]

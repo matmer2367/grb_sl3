@@ -487,6 +487,7 @@ def save_localdata_to_file():
         "job_offerings": localdata.job_offerings,
         "job_offerings_notification": localdata.job_offerings_notification,
         "current_teammates": localdata.current_teammates,
+        "registered_outposts": localdata.registered_outposts,
         "kills_pivot_is_set": localdata.kills_pivot_is_set,
         "headshots_pivot_is_set": localdata.headshots_pivot_is_set,
         "kills_pivot": localdata.kills_pivot,
@@ -517,6 +518,7 @@ def load_localdata_from_file():
         localdata.job_offerings = data["job_offerings"]
         localdata.job_offerings_notification = data["job_offerings_notification"]
         localdata.current_teammates = data["current_teammates"]
+        localdata.registered_outposts = data["registered_outposts"]
         localdata.kills_pivot_is_set = data["kills_pivot_is_set"]
         localdata.headshots_pivot_is_set = data["headshots_pivot_is_set"]
         localdata.kills_pivot = data["kills_pivot"]
