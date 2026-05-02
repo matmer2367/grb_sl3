@@ -64,8 +64,6 @@ def update_permitted_weapons_list():
     global permitted_weapons_id
     permitted_weapons_id.clear()
     weapon_usage_permissions = functions.get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION)
-    for v in functions.data_iterate_set(weapon_usage_permissions, localdata.UNLOCKINGS_R_LENGTH):
-        print(v)
     for i in range(weapon_usage_permissions.__len__() // localdata.UNLOCKINGS_R_LENGTH):
         wp_id = weapon_usage_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID]
         if weapon_usage_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] == True:
