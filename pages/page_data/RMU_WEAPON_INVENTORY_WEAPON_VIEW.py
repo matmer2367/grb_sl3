@@ -12,6 +12,7 @@ OPTION_REPAIR = 0
 OPTION_CLEAN = 1
 OPTION_RETRIEVE = 2
 option_list = []
+permitted_weapons_id = []
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -54,6 +55,22 @@ def get_weapon_col(column: int) -> int:
         return ""
     return localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+column]
 
+def get_weapon_id() -> int:
+    if weapon_inventory_index == -1:
+        return -1
+    return localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
+
+def update_permitted_weapons_list():
+    global permitted_weapons_id
+    permitted_weapons_id.clear()
+    weapon_usage_permissions = functions.get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION)
+    for v in functions.data_iterate_set(weapon_usage_permissions, localdata.UNLOCKINGS_R_LENGTH):
+        print(v)
+    for i in range(weapon_usage_permissions.__len__() // localdata.UNLOCKINGS_R_LENGTH):
+        wp_id = weapon_usage_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID]
+        if weapon_usage_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] == True:
+            permitted_weapons_id.append(wp_id)
+        
 def get_options_str() -> str:
     global option_list
     option_list.clear()
@@ -70,9 +87,13 @@ def get_options_str() -> str:
             str += f"[{count}] CLEAN UP - (CL:80)\n"
             option_list.append(OPTION_CLEAN)
             count += 1
-        str += f"[{count}] RETRIVE - (INGAME BLUEPRINT IS REQUIRED)\n"
-        count += 1
-        option_list.append(OPTION_RETRIEVE)
+        if get_weapon_id() in permitted_weapons_id:
+            str += f"[{count}] RETRIVE - (INGAME BLUEPRINT IS REQUIRED)\n"
+            count += 1
+            option_list.append(OPTION_RETRIEVE)
+        else:
+            str += f"[-] RETRIVE - YOU CANNOT RETRIVE DUE TO NOT HAVING PERMISSION TO USE\n"
+            count += 1
     return str
 
 #mandatory

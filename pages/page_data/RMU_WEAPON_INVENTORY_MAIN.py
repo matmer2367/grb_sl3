@@ -18,6 +18,7 @@ class DefInputHandler(InputHandler):
         wp_st_size = localdata.weapons_storage.__len__() // localdata.WEAPONS_STORAGE_R_LENGTH
         if wp_st_size > result.result >= 0:
             RMU_WEAPON_INVENTORY_WEAPON_VIEW.weapon_inventory_index = result.result
+            RMU_WEAPON_INVENTORY_WEAPON_VIEW.update_permitted_weapons_list()
             self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
     
     def handleStringInput(self, result: UserInputResult):
@@ -39,7 +40,7 @@ def get_weapons_str():
 #mandatory
 msg = [
     lambda:
-        f"WEAPONS: [ASSAULT_LVL, ACCURACY_LVL, STEALTH_LVL]\n"
+        f"WEAPONS: LVL:[ASSAULT, ACCURACY, STEALTH]\n"
         "----------------------------------------------\n"
         f"{get_weapons_str()}"
         "----------------------------------------------\n"
