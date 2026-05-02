@@ -42,7 +42,24 @@ TEAM_ECHELON_BASE = 26
 ECHELON_COUNTERMEASURE_BASE = 27
 GOVERNMENT_AGENCY_BASE = 28
 
-POLICE_SCOUT_UPGRADES_I_START = 29
+OPERATION_MODE_ON_NT = 29
+
+TRAINING_UPGRADE_0 = 30
+TRAINING_UPGRADE_1 = 31
+TRAINING_UPGRADE_2 = 32
+TRAINING_UPGRADE_3 = 33
+TRAINING_UPGRADE_4 = 34
+TRAINING_UPGRADE_5 = 35
+TRAINING_UPGRADE_6 = 36
+TRAINING_UPGRADE_7 = 37
+TRAINING_UPGRADE_8 = 38
+TRAINING_UPGRADE_9 = 39
+TRAINING_UPGRADE_10 = 40
+TRAINING_UPGRADE_11 = 41
+TRAINING_UPGRADE_12 = 42
+TRAINING_UPGRADE_13 = 43
+
+POLICE_SCOUT_UPGRADES_I_START = 44
 POLICE_SCOUT_UPGRADES_LEN = 0
 
 REBELLION_ASSAULT_UPGRADES_I_START = POLICE_SCOUT_UPGRADES_I_START+POLICE_SCOUT_UPGRADES_LEN
@@ -122,6 +139,23 @@ data = [
     None, None, teams.TEAM_ECHELON, 100,
     None, None, teams.ECHELON_COUNTERMEASURE, 100,
     None, None, teams.GOVERNMENT_AGENCY, 100,
+
+    "omo", lambda OMO: OMO>0, None, 50,
+
+    "tu0", lambda TU0: TU0>0, None, 51,
+    "tu1", lambda TU1: TU1>0, None, 52,
+    "tu2", lambda TU2: TU2>0, None, 53,
+    "tu3", lambda TU3: TU3>0, None, 54,
+    "tu4", lambda TU4: TU4>0, None, 55,
+    "tu5", lambda TU5: TU5>0, None, 56,
+    "tu6", lambda TU6: TU6>0, None, 57,
+    "tu7", lambda TU7: TU7>0, None, 58,
+    "tu8", lambda TU8: TU8>0, None, 59,
+    "tu9", lambda TU9: TU9>0, None, 60,
+    "tu10", lambda TU10: TU10>0, None, 61,
+    "tu11", lambda TU11: TU11>0, None, 62,
+    "tu12", lambda TU12: TU12>0, None, 63,
+    "tu13", lambda TU13: TU13>0, None, 64,
 
     # Rebelleion Assault Upgrades
     "CNTR", lambda CNTR: CNTR>=2500, teams.REBELLION_ASSAULT, 101,

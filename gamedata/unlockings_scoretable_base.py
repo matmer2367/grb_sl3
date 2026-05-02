@@ -57,10 +57,10 @@ data = [
     type.SETTING, cond.BASE, settings.SETTING_MINIMAP_OBJECTIVE_ICONS, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.BASE, settings.SETTING_MINIMAP_COMMUNICATIONS_ICONS, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.BASE, settings.SETTING_MINIMAP_LOCATION_ICONS, setting_states.SETSTATE_DYNAMIC,
-    type.SETTING, cond.BASE, settings.SETTING_MINIMAP_TEAMMATE_ICONS, setting_states.SETSTATE_DYNAMIC,
+    type.SETTING, cond.BASE, settings.SETTING_MINIMAP_TEAMMATE_ICONS, setting_states.SETSTATE_NEVER,
     type.SETTING, cond.BASE, settings.SETTING_MINIMAP_DETECTION_CLOUD, setting_states.SETSTATE_NEVER,
-    type.SETTING, cond.BASE, settings.SETTING_MINIMAP_ENEMY_ICONS, setting_states.SETSTATE_DYNAMIC,
-    type.SETTING, cond.BASE, settings.SETTING_MINIMAP_ALLY_ICON, setting_states.SETSTATE_DYNAMIC,
+    type.SETTING, cond.BASE, settings.SETTING_MINIMAP_ENEMY_ICONS, setting_states.SETSTATE_NEVER,
+    type.SETTING, cond.BASE, settings.SETTING_MINIMAP_ALLY_ICON, setting_states.SETSTATE_NEVER,
 
     type.SETTING, cond.BASE, settings.SETTING_COOP_AND_SYNC_SHOT_MODULES, setting_states.SETSTATE_NEVER,
 
@@ -581,11 +581,9 @@ data = [
 
     type.RULE_IN_TEXT, cond.BASE, 0, "No Timeskips during 6:00 - 19:00",
     type.RULE_IN_TEXT, cond.BASE, 1, "No fast travels allowed",
-    type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic. When jacket equiped, then it is allowed",
+    type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic unless when having jacket",
     type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
-    type.RULE_IN_TEXT, cond.BASE, 4, "You cannot clean your weapons except the first time when you buy them",
-    type.RULE_IN_TEXT, cond.BASE, 5, "Only in Operations you are truly allowed to make use of weapons inside the inventory",
-    type.RULE_IN_TEXT, cond.BASE, 6, "You cannot buy any weapons without [WEAPON INVENTORY] giving you the instruction for it",
+    type.RULE_IN_TEXT, cond.BASE, 4, "You cannot clean your weapons except when getting instructed",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -785,5 +783,58 @@ data = [
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MUZZLE_DMR_SUPPRESSOR, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MUZZLE_DMR_STANDARD_MUZZLE, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MAGAZINE_DMR_STANDARD_MAGAZINE, True,
-    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.SCOPES_TA31H_SIGHT, True
+    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.SCOPES_TA31H_SIGHT, True,
+
+    # Operation Mode
+    type.COSMETIC, cond.TRAINING_UPGRADE_0, cosmetic_slots.HANDS, cosmetics.HANDS_COMMISSAR_GLOVES_SHARPSHOOTER,
+    type.COSMETIC, cond.TRAINING_UPGRADE_0, cosmetic_slots.HANDS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.SETTING, cond.TRAINING_UPGRADE_0, settings.SETTING_AMMO_LOSS_ON_RELOAD, setting_states.SETSTATE_OFF,
+
+    type.COSMETIC, cond.TRAINING_UPGRADE_1, cosmetic_slots.PANTS, cosmetics.PANTS_ARMORED_PANTS,
+    type.COSMETIC, cond.TRAINING_UPGRADE_1, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.SETTING, cond.TRAINING_UPGRADE_1, settings.SETTING_RISK_OF_INJURY, setting_states.SETSTATE_NEVER,
+
+    type.SETTING, cond.TRAINING_UPGRADE_2, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+    type.SETTING, cond.TRAINING_UPGRADE_2, settings.SETTING_CLASS_TECHNIQUE, setting_states.SETSTATE_DYNAMIC,
+    type.SETTING, cond.TRAINING_UPGRADE_2, settings.SETTING_TEAMMATES_SPECIAL_ABILITIES, setting_states.SETSTATE_ON,
+
+    type.COSMETIC, cond.TRAINING_UPGRADE_3, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_RED,
+    type.SETTING, cond.TRAINING_UPGRADE_3, settings.SETTING_KEY_CAN_GRAB_ENEMIES, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+    type.SETTING, cond.TRAINING_UPGRADE_3, settings.SETTING_KEY_CAN_USE_CLOSE_COMBAT, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+
+    type.COSMETIC, cond.TRAINING_UPGRADE_4, cosmetic_slots.GLASSES, cosmetics.GLASSES_GOGGLES_ACH_CROSS_COM,
+    type.SETTING, cond.TRAINING_UPGRADE_4, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC,
+    type.SETTING, cond.TRAINING_UPGRADE_4, settings.SETTING_MINIMAP_ENEMY_ICONS, setting_states.SETSTATE_DYNAMIC,
+    type.COSMETIC, cond.TRAINING_UPGRADE_5, cosmetic_slots.GLASSES, cosmetics.GLASSES_GOGGLES_ACH_CROSS_COM,
+    type.SETTING, cond.TRAINING_UPGRADE_5, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC,
+    type.SETTING, cond.TRAINING_UPGRADE_5, settings.SETTING_MINIMAP_DETECTION_CLOUD, setting_states.SETSTATE_DYNAMIC,
+    type.COSMETIC, cond.TRAINING_UPGRADE_6, cosmetic_slots.GLASSES, cosmetics.GLASSES_GOGGLES_ACH_CROSS_COM,
+    type.SETTING, cond.TRAINING_UPGRADE_6, settings.SETTING_HUD_MARKERS_ENEMIES, setting_states.SETSTATE_DYNAMIC,
+    type.COSMETIC, cond.TRAINING_UPGRADE_8, cosmetic_slots.GLASSES, cosmetics.GLASSES_GOGGLES_ACH_CROSS_COM,
+    type.SETTING, cond.TRAINING_UPGRADE_8, settings.SETTING_WARNING_MESSAGE, setting_states.SETSTATE_DYNAMIC,
+    type.SETTING, cond.TRAINING_UPGRADE_8, settings.SETTING_HUD_MARKERS_ALERTS, setting_states.SETSTATE_DYNAMIC,
+    type.COSMETIC, cond.TRAINING_UPGRADE_4, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.COSMETIC, cond.TRAINING_UPGRADE_5, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_RED,
+    type.COSMETIC, cond.TRAINING_UPGRADE_6, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_WHITE,
+
+    type.COSMETIC, cond.TRAINING_UPGRADE_7, cosmetic_slots.HEAD_PROTECTION, cosmetics.HEAD_PROTECTION_SURVIVOR_BANDANA,
+    type.SETTING, cond.TRAINING_UPGRADE_7, settings.SETTING_DETECTION_GAUGE, setting_states.SETSTATE_DYNAMIC,
+    
+    type.COSMETIC, cond.TRAINING_UPGRADE_9, cosmetic_slots.FACEMASK, cosmetics.FACEMASK_SNIPER_BALACLAVA,
+    type.COSMETIC, cond.TRAINING_UPGRADE_9, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.SETTING, cond.TRAINING_UPGRADE_9, settings.SETTING_KEY_CAN_USE_OPTICAL_CAMOUFLAGE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+    type.SETTING, cond.TRAINING_UPGRADE_9, settings.SETTING_GADGED_INFORMATION, setting_states.SETSTATE_DYNAMIC,
+
+    type.COSMETIC, cond.TRAINING_UPGRADE_10, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.SETTING, cond.TRAINING_UPGRADE_10, settings.SETTING_STAMINA_CONSUMPTION, setting_states.SETSTATE_NONE,
+    
+    type.COSMETIC, cond.TRAINING_UPGRADE_11, cosmetic_slots.HEAD_PROTECTION, cosmetics.HEAD_PROTECTION_ACH_HELMET_COVERED,
+    type.COSMETIC, cond.TRAINING_UPGRADE_11, cosmetic_slots.HEAD_PROTECTION_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.COSMETIC, cond.TRAINING_UPGRADE_11, cosmetic_slots.NVG, cosmetics.NVG_BODARK_NVG,
+    type.SETTING, cond.TRAINING_UPGRADE_11, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+    
+    type.COSMETIC, cond.TRAINING_UPGRADE_12, cosmetic_slots.BACKPACK_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
+    type.SETTING, cond.TRAINING_UPGRADE_12, settings.SETTING_KEY_CAN_USE_DRONE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+
+    type.SETTING, cond.TRAINING_UPGRADE_13, settings.SETTING_MAIN_WEAPONSLOTS, setting_states.SETSTATE_2
 ]

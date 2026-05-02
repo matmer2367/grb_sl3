@@ -29,7 +29,7 @@ class DefInputHandler(InputHandler):
     def on_next_prompt_id_changed(self):
         pass
 
-def get_outpost_name() -> str:
+def get_region_name() -> str:
     o_id = RMU_OUTPOST_REGISTER_1.registered_region
     return region.data[o_id*region.R_LENGTH+region.C_NAME]
 
@@ -37,7 +37,7 @@ def get_outpost_name() -> str:
 msg = [
     lambda: 
         "ENTERED OUTPOST INFO:\n"
-        f"REGION: [{get_outpost_name().upper()}]\n"
+        f"REGION: [{get_region_name().upper()}]\n"
         f"NAME: {RMU_OUTPOST_REGISTER_2.registered_outpost_name.upper()}\n"
         "......................................................................\n"
         f"ADDITIONAL NOTES: {RMU_OUTPOST_REGISTER_3.registered_additional_notes}"

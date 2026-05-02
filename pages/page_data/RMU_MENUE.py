@@ -2,7 +2,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import teams, unlocking_types
+from gamedata import scoretypes, teams, unlocking_types
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -28,12 +28,14 @@ class DefInputHandler(InputHandler):
         if result.result == 7:
             self.next_prompt_id = "RMU_OUTPOST_REGISTER_1"
         if result.result == 8:
-            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
+            self.next_prompt_id = "RMU_OPERATION_CONF_MAIN"
         if result.result == 9:
-            self.next_prompt_id = "RMU_SEE_RULES"
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == 10:
-            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+            self.next_prompt_id = "RMU_SEE_RULES"
         if result.result == 11:
+            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+        if result.result == 12:
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -51,7 +53,9 @@ def recieve_current_score_table():
     for i in range(dsize):
         name = dscore[i*drlen+localdata.SCORE_C_TYPE_CODE]
         value = dscore[i*drlen+localdata.SCORE_C_NUM_VALUE]
-        str += f"{name}:".ljust(6,".")+f"{value}\n"
+        visible = scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_VISIBLE]
+        if visible:
+            str += f"{name}:".ljust(6,".")+f"{value}\n"
     return str
 
 def get_updates():
@@ -99,6 +103,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[SEE SETTINGS]"),
             console_prompt.PromptNumeratedOption("[REPORT CLEARANCE]"),
             console_prompt.PromptNumeratedOption("[REGISTER OUTPOST]"),
+            console_prompt.PromptNumeratedOption("[START OPERATION]"),
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),
