@@ -21,6 +21,7 @@ class DefInputHandler(InputHandler):
             localdata.current_teammates = []
             localdata.weapons_confiscation_cart = []
             localdata.weapons_storage = []
+            localdata.registered_outposts = []
 
             functions.load_score()
 
