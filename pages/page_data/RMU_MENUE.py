@@ -16,18 +16,22 @@ class DefInputHandler(InputHandler):
         if result.result == 1:
             self.next_prompt_id = "RMU_STORE_MAIN"
         if result.result == 2:
-            self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_MAIN"
+            self.next_prompt_id = "RMU_CONFISCATION_OVERVIEW"
         if result.result == 3:
-            self.next_prompt_id = "RMU_SEE_SETTINGS_MAIN"
+            self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
         if result.result == 4:
-            self.next_prompt_id = "RMU_OUTPOST_CLEAR"
+            self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_MAIN"
         if result.result == 5:
-            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
+            self.next_prompt_id = "RMU_SEE_SETTINGS_MAIN"
         if result.result == 6:
-            self.next_prompt_id = "RMU_SEE_RULES"
+            self.next_prompt_id = "RMU_OUTPOST_CLEAR"
         if result.result == 7:
-            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == 8:
+            self.next_prompt_id = "RMU_SEE_RULES"
+        if result.result == 9:
+            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+        if result.result == 10:
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -86,7 +90,9 @@ pr = console_prompt.Cons_Prompt(
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
             console_prompt.PromptNumeratedOption("[BUY]"),
-            console_prompt.PromptNumeratedOption("[SELL]"),
+            console_prompt.PromptNumeratedOption("[SELL RESSOURCES]"),
+            console_prompt.PromptNumeratedOption("[CONFISCATION]"),
+            console_prompt.PromptNumeratedOption("[ARMORY INVENTORY]"),
             console_prompt.PromptNumeratedOption("[COSMETIC & EQUIPMENT]"),
             console_prompt.PromptNumeratedOption("[SEE SETTINGS]"),
             console_prompt.PromptNumeratedOption("[REPORT CLEARANCE]"),

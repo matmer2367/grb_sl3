@@ -8,6 +8,15 @@ def data_iterate_index(data: list, r_len: int):
     for i in range(size):
         yield i*r_len
 
+def data_iterate_set(data: list, r_len: int):
+    size = data.__len__() // r_len
+    for i in range(size):
+        res = []
+        for j in range(r_len):
+            res.append(data[i*r_len+j])
+        yield res
+        res.clear()
+
 def data_select_columns(data: list, r_len: int, *column_c: list) -> list:
     res = []
     for i in data_iterate_index(data, r_len):
@@ -35,9 +44,6 @@ def data_filter(data: list, r_len: int, column_c: int, filter_value: any) -> int
             for j in range(r_len):
                 res.append(data[i*r_len+j])
     return res
-
-def get_weapon_type_id(weapon_id: int) -> int:
-    weapon_types.data
 
 def load_score() -> None:
     d = scoretypes.data
@@ -117,7 +123,7 @@ def reset_score_preound_valid():
                 ds[i*dsrlen+localdata.SCORE_C_NUM_VALUE] = 0
                 break
 
-def get_score_values_typesRawStr(types: str) -> list:
+def get_score_values_types_rawstr(types: str) -> list:
     res = []
     types = types.split(",")
     for type in types:
@@ -125,6 +131,24 @@ def get_score_values_typesRawStr(types: str) -> list:
         if score_type_val is not None:
             res.append(score_type_val)
     return res
+
+def check_score_values_price_buyable_rawstr(types: str) -> bool:
+    sentences = types.split(",")
+    for sentence in sentences:
+        sentence = sentence.split(":")
+        type = sentence[0]
+        value = int(sentence[1])
+        if get_score_value(type) < value:
+            return False
+    return True
+
+def subtract_from_scores_rawstr(types: str):
+    sentences = types.split(",")
+    for sentence in sentences:
+        sentence = sentence.split(":")
+        type = sentence[0]
+        value = int(sentence[1])
+        set_score(type, get_score_value(type)-value)
 
 def compute_scores():
     dscore = scoretypes.data
@@ -146,7 +170,7 @@ def compute_scores():
         for j in range(dscoresize):
             if dscore[j*dscorerlen+scoretypes.C_CODE] == score_code and dscore[j*dscorerlen+scoretypes.C_IS_COMPUTED]:
                 comp_score_required_str = dscore[j*dscorerlen+scoretypes.C_LAMBDA_COMPUTATION_SCORES_REQUIRED]
-                values = get_score_values_typesRawStr(comp_score_required_str)
+                values = get_score_values_types_rawstr(comp_score_required_str)
                 set_score(score_code, dscore[j*dscorerlen+scoretypes.C_LAMBDA_COMPUTATION](*values))
                 break
 
@@ -217,7 +241,7 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     order_num = ucd[cond_id*ucrlen+unlocking_conditions.C_ORDER_NUM]
 
     team_fullfilled = req_team == localdata.current_team_id if req_team is not None else True
-    lambda_fullfilled = lambda_func(*get_score_values_typesRawStr(req_scoretypes_str)) if req_scoretypes_str is not None else True
+    lambda_fullfilled = lambda_func(*get_score_values_types_rawstr(req_scoretypes_str)) if req_scoretypes_str is not None else True
     if unlock_index == None:
         return team_fullfilled and lambda_fullfilled
     else:
@@ -318,7 +342,6 @@ def unblock_unlockings():
             localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID])
             localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM])
 
-
 def convert_sell_scorepoints_str_list(input: str, multiplier: int) -> list:
     res = []
     split_input = input.split(",")
@@ -406,7 +429,7 @@ def update_job_and_offerings() -> bool:
     dj.clear()
     # Check for job offerings
     for i in data_iterate_index(teams.data, teams.R_LENGTH):
-        if teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_typesRawStr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])):
+        if teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])):
             dj.append(i//teams.R_LENGTH)
             dj.append(teams.data[i+teams.C_NAME])
             dj.append(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])
@@ -414,7 +437,7 @@ def update_job_and_offerings() -> bool:
             localdata.job_offerings_notification = True
     # Check if you still qualified for current job
     i = localdata.current_team_id*teams.R_LENGTH
-    if not (teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_typesRawStr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA]))):
+    if not (teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA]))):
         localdata.current_team_id = teams.NO_TEAM
         return False
     return True
@@ -431,6 +454,8 @@ def save_localdata_to_file():
         "current_rules_text": localdata.current_rules_text,
         "spawn_region": localdata.spawn_region,
         "selling_cart": localdata.selling_cart,
+        "weapons_confiscation_cart": localdata.weapons_confiscation_cart,
+        "weapons_storage": localdata.weapons_storage,
         "job_offerings": localdata.job_offerings,
         "job_offerings_notification": localdata.job_offerings_notification,
         "current_teammates": localdata.current_teammates,
@@ -459,6 +484,8 @@ def load_localdata_from_file():
         localdata.current_rules_text = data["current_rules_text"]
         localdata.spawn_region = data["spawn_region"]
         localdata.selling_cart = data["selling_cart"]
+        localdata.weapons_confiscation_cart = data["weapons_confiscation_cart"]
+        localdata.weapons_storage = data["weapons_storage"]
         localdata.job_offerings = data["job_offerings"]
         localdata.job_offerings_notification = data["job_offerings_notification"]
         localdata.current_teammates = data["current_teammates"]

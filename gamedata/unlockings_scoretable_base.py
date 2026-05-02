@@ -583,6 +583,8 @@ data = [
     type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic. When jacket equiped, then it is allowed",
     type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
     type.RULE_IN_TEXT, cond.BASE, 4, "You cannot clean your weapons except the first time when you buy them",
+    type.RULE_IN_TEXT, cond.BASE, 5, "Only in Operations you are truly allowed to make use of weapons inside the inventory",
+    type.RULE_IN_TEXT, cond.BASE, 6, "You cannot buy any weapons without [WEAPON INVENTORY] giving you the instruction for it",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
