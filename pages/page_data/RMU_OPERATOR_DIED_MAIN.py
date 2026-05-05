@@ -26,9 +26,6 @@ class DefInputHandler(InputHandler):
 
             functions.reset_score_preound_valid()
             functions.reset_score_surpluses()
-
-            functions.set_score("CNTR", 99999)
-            functions.set_score("CL", 99999)
     
             functions.load_unlocking_table()
             functions.update_job_and_offerings()
