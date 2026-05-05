@@ -1,163 +1,72 @@
-weapon_types.ASR, "4-AC", False, False, False, 25, 860, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "416", False, False, False, 26, 700, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "416 Assault Special", False, False, False, 30, 700, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "416 Shorty", False, False, False, 25, 700, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "516", False, False, False, 20, 800, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "553", False, False, False, 25, 700, weapons_ammo_type.AMMO_5P56, 2.90,
-    weapon_types.ASR, "553 Shorty", False, False, False, 22, 800, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "805 BREN", False, False, False, 25, 760, weapons_ammo_type.AMMO_7P62, 2.90,
-    weapon_types.ASR, "A2", False, False, False, 25, 720, weapons_ammo_type.AMMO_5P56, 3.25,
-    weapon_types.ASR, "A2 Shorty", False, False, False, 25, 720, weapons_ammo_type.AMMO_5P56, 3.25,
-    weapon_types.ASR, "AC-AR", False, False, False, 30, 750, weapons_ammo_type.AMMO_7P62, 3,
-    weapon_types.ASR, "ACR", False, False, False, 25, 700, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "ACR Assault", False, False, False, 30, 700, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "AK12", False, False, False, 20, 850, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "AK47", False, False, False, 30, 600, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "AK47 Assault", False, False, False, 35, 600, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "AK47 Shorty", False, False, False, 30, 600, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "AK74", False, False, False, 25, 650, weapons_ammo_type.AMMO_5P56, 3.20,
-    weapon_types.ASR, "AK74 Assault", False, False, False, 30, 650, weapons_ammo_type.AMMO_5P56, 3.20,
-    weapon_types.ASR, "AR-18", False, False, False, 25, 650, weapons_ammo_type.AMMO_5P56, 3.20,
-    weapon_types.ASR, "ARX200", False, False, False, 35, 680, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "AUG", False, False, False, 30, 680, weapons_ammo_type.AMMO_5P56, 3.50,
-    weapon_types.ASR, "AUG Assault", False, False, False, 35, 680, weapons_ammo_type.AMMO_5P56, 3.50,
-    weapon_types.ASR, "Ak74 Assault | Survival", False, False, False, 30, 650, weapons_ammo_type.AMMO_5P56, 3.20,
-    weapon_types.ASR, "FAL", False, False, False, 30, 800, weapons_ammo_type.AMMO_7P62, 3.05,
-    weapon_types.ASR, "G2", False, False, False, 25, 980, weapons_ammo_type.AMMO_5P56, 3.50,
-    weapon_types.ASR, "G36C", False, False, False, 20, 750, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "K1A", False, False, False, 28, 800, weapons_ammo_type.AMMO_5P56, 3,
-    weapon_types.ASR, "KOBLIN", False, False, False, 30, 800, weapons_ammo_type.AMMO_7P62, 2.20,
-    weapon_types.ASR, "L85-C", False, False, False, 30, 610, weapons_ammo_type.AMMO_5P56, 3.90,
-    weapon_types.ASR, "M4A1", False, False, False, 25, 950, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "M4A1 Assault", False, False, False, 30, 950, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "M4A1 CQC", False, False, False, 25, 950, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "M4A1 Tactical", True, False, False, 27, 950, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.ASR, "MDR", False, False, False, 37, 650, weapons_ammo_type.AMMO_7P62, 3.50,
-    weapon_types.ASR, "MK17", False, False, False, 35, 550, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "MK17 Assault", False, False, False, 40, 550, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "MK17 Shorty", False, False, False, 35, 550, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "MK17 Shorty | Gargoyle", False, False, False, 35, 550, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.ASR, "MK18", False, False, False, 20, 800, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "Resistance ASR Shorty", False, False, False, 30, 760, weapons_ammo_type.AMMO_7P62, 2.90,
-    weapon_types.ASR, "SC-20K", False, False, False, 32, 850, weapons_ammo_type.AMMO_5P56, 3.50,
-    weapon_types.ASR, "SC-40K", False, False, False, 31, 850, weapons_ammo_type.AMMO_5P56, 3.25,
-    weapon_types.ASR, "SR-3M", False, False, False, 30, 900, weapons_ammo_type.AMMO_7P62, 2.70,
-    weapon_types.ASR, "SR-3M Tactical", True, False, False, 30, 900, weapons_ammo_type.AMMO_7P62, 2.70,
-    weapon_types.ASR, "Silver Stake", False, False, False, 35, 450, weapons_ammo_type.AMMO_7P62, 3.15,
-    weapon_types.ASR, "Silver Stake Tactical", True, False, False, 37, 450, weapons_ammo_type.AMMO_7P62, 3.15,
-    weapon_types.ASR, "TAVOR", False, False, False, 20, 650, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.ASR, "TAVOR Assault", False, False, False, 25, 650, weapons_ammo_type.AMMO_5P56, 2.90,
-    weapon_types.ASR, "VHSD2", False, False, False, 27, 750, weapons_ammo_type.AMMO_5P56, 3.50,
+SETTING_KEY_CAN_USE_DRONE = 0
+SETTING_KEY_CAN_USE_NIGHTVISION = 1
+SETTING_KEY_CAN_OPEN_MAP = 2
+SETTING_KEY_CAN_USE_OPTICAL_CAMOUFLAGE = 3
+SETTING_KEY_CAN_GRAB_ENEMIES = 4
+SETTING_KEY_CAN_USE_CLOSE_COMBAT = 5
+SETTING_KEY_CAN_USE_CLASS_TECHNIQUE = 6
+SETTING_KEY_CAN_SWITCH_MUZZLE = 6
+SETTING_KEY_CAN_MARK_SYNCSHOT = 7
 
-    weapon_types.HDG, "5.7 USG", False, False, False, 27, None, weapons_ammo_type.AMMO_5P56, 2.30,
-    weapon_types.HDG, "Bailiff 410", False, False, False, 100, None, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 3.10,
-    weapon_types.HDG, "C-SFP", False, False, False, 31, None, weapons_ammo_type.AMMO_9MM, 2.20,
-    weapon_types.HDG, "C-SFP | BAAL", False, False, False, 27, None, weapons_ammo_type.AMMO_9MM, 2.20,
-    weapon_types.HDG, "Desert Eagle", False, False, False, 60, None, weapons_ammo_type.AMMO_P338, 2.50,
-    weapon_types.HDG, "F40", False, False, False, 23, None, weapons_ammo_type.AMMO_9MM, 2.20,
-    weapon_types.HDG, "Gibson's M9", False, False, False, 20, None, weapons_ammo_type.AMMO_9MM, 2.30,
-    weapon_types.HDG, "M1911", False, False, False, 29, None, weapons_ammo_type.AMMO_P45, 2.45,
-    weapon_types.HDG, "M1911 | Promise", False, False, False, 27, None, weapons_ammo_type.AMMO_P45, 2.20,
-    weapon_types.HDG, "M9", False, False, False, 23, None, weapons_ammo_type.AMMO_9MM, 2.30,
-    weapon_types.HDG, "MK 23", False, True, False, 31, None, weapons_ammo_type.AMMO_P45, 2.20,
-    weapon_types.HDG, "Maxim 9", True, False, False, 23, None, weapons_ammo_type.AMMO_9MM, 2.10,
-    weapon_types.HDG, "Maxim 9 | Echelon", True, False, False, 23, None, weapons_ammo_type.AMMO_9MM, 2.10,
-    weapon_types.HDG, "P227", False, False, False, 22, None, weapons_ammo_type.AMMO_P45, 2.20,
-    weapon_types.HDG, "P227 | Survival", False, False, False, 20, None, weapons_ammo_type.AMMO_P45, 2.20,
-    weapon_types.HDG, "P320", False, False, False, 20, None, weapons_ammo_type.AMMO_9MM, 2,
-    weapon_types.HDG, "P45T", False, False, False, 20, None, weapons_ammo_type.AMMO_P45, 2.20,
-    weapon_types.HDG, "PX4", False, False, False, 23, None, weapons_ammo_type.AMMO_P45, 2.20,
-    weapon_types.HDG, "SC IS HDG", True, False, False, 30, None, weapons_ammo_type.AMMO_5P56, 2.30,
-    weapon_types.HDG, "Sharp Thunder", False, False, False, 90, None, weapons_ammo_type.AMMO_P338, 3.10,
-    weapon_types.HDG, "Stainless Extended .45", False, False, True, 27, None, weapons_ammo_type.AMMO_P45, 2.45,
-    weapon_types.HDG, "USP Tactical", False, False, False, 24, None, weapons_ammo_type.AMMO_P45, 2.20,
+SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT = 8
+SETTING_WORLDPARAMS_AZRAEL_PATROULS_ARE_ACTIVE = 9
+SETTING_WORLDPARAMS_HELICOPTER_PATROULS_ARE_ACTIVE = 10
+SETTING_WORLDPARAMS_OPERATION_AMBER_SKY_IS_ACTIVE = 11
+SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE = 12
 
-    weapon_types.LMG, "6P41", False, False, False, 40, 650, weapons_ammo_type.AMMO_7P62, 8,
-    weapon_types.LMG, "CTMMG", False, False, False, 35, 600, weapons_ammo_type.AMMO_5P56, 7,
-    weapon_types.LMG, "CTMMG | Baal", False, False, False, 35, 720, weapons_ammo_type.AMMO_7P62, 7,
-    weapon_types.LMG, "L86A1", False, False, False, 30, 610, weapons_ammo_type.AMMO_5P56, 3.90,
-    weapon_types.LMG, "MG121", False, False, False, 40, 640, weapons_ammo_type.AMMO_7P62, 7,
-    weapon_types.LMG, "MK48", False, False, False, 35, 710, weapons_ammo_type.AMMO_7P62, 8,
-    weapon_types.LMG, "MK48 Compact", False, False, False, 35, 710, weapons_ammo_type.AMMO_7P62, 8,
-    weapon_types.LMG, "MK48 SAW", False, False, False, 35, 710, weapons_ammo_type.AMMO_7P62, 8,
-    weapon_types.LMG, "STONER", False, False, False, 35, 750, weapons_ammo_type.AMMO_5P56, 7,
-    weapon_types.LMG, "STONER Compact", False, False, False, 35, 750, weapons_ammo_type.AMMO_5P56, 6,
-    weapon_types.LMG, "T95", False, False, False, 32, 650, weapons_ammo_type.AMMO_7P62, 4.15,
+SETTING_CROSSHAIR = 13
+SETTING_HITMARKER = 14
+SETTING_HUD_STAMINA_CONSUMPTION = 15
+SETTING_WEAPON_OBJECT_VIEW = 16
+SETTING_GADGED_INFORMATION = 17
+SETTING_CLASS_TECHNIQUE = 18
 
-    weapon_types.STG, "ACS12", False, False, False, 80, 300, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 3.15,
-    weapon_types.STG, "BOSG12", False, False, False, 125, 220, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 3.10,
-    weapon_types.STG, "KSG12", False, False, False, 120, 130, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 0.85,
-    weapon_types.STG, "M4", False, False, False, 140, 420, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 1,
-    weapon_types.STG, "M4 Assault", False, False, False, 160, 420, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 1,
-    weapon_types.STG, "M4 Shorty", False, False, False, 140, 420, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 1,
-    weapon_types.STG, "M590A1", False, False, False, 160, 310, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 1,
-    weapon_types.STG, "RU12SG", False, False, False, 92, 300, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 3.15,
-    weapon_types.STG, "RU12SG Assault", False, False, False, 100, 300, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 3.15,
-    weapon_types.STG, "SASG12", False, False, False, 80, 300, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 3.15,
-    weapon_types.STG, "SPAS-12", False, False, False, 80, 300, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 0.85,
-    weapon_types.STG, "Silverback's KSG12", False, False, False, 120, 130, weapons_ammo_type.AMMO_12_GAUGE_AMMO, 0.85,
+SETTING_REMINDER = 19
 
-    weapon_types.SMG, "Bullpup PDR", False, False, False, 28, 800, weapons_ammo_type.AMMO_5P56, 3,
-    weapon_types.SMG, "Echelon SMG", False, False, False, 22, 950, weapons_ammo_type.AMMO_9MM, 2.30,
-    weapon_types.SMG, "Flycatcher's P90", False, False, False, 25, 900, weapons_ammo_type.AMMO_5P56, 2.70,
-    weapon_types.SMG, "Honey Badger", True, False, False, 31, 800, weapons_ammo_type.AMMO_7P62, 3,
-    weapon_types.SMG, "Honey Badger | Brown", True, False, False, 28, 800, weapons_ammo_type.AMMO_7P62, 3,
-    weapon_types.SMG, "MP5", False, False, False, 26, 800, weapons_ammo_type.AMMO_9MM, 2.55,
-    weapon_types.SMG, "MP5 | SHD", False, False, False, 25, 800, weapons_ammo_type.AMMO_9MM, 2.55,
-    weapon_types.SMG, "MP7", False, False, False, 23, 950, weapons_ammo_type.AMMO_9MM, 2.30,
-    weapon_types.SMG, "MPX", False, False, False, 22, 850, weapons_ammo_type.AMMO_9MM, 2.30,
-    weapon_types.SMG, "MPX Tactical", True, False, False, 20, 850, weapons_ammo_type.AMMO_9MM, 2.30,
-    weapon_types.SMG, "P90", False, False, False, 25, 900, weapons_ammo_type.AMMO_5P56, 2.70,
-    weapon_types.SMG, "SCORPION EVO3", False, False, False, 20, 1150, weapons_ammo_type.AMMO_9MM, 2.40,
-    weapon_types.SMG, "SCORPION EVO3 CQC", False, False, False, 23, 1150, weapons_ammo_type.AMMO_9MM, 2.40,
-    weapon_types.SMG, "SCORPION EVO3 Tactical", True, False, False, 23, 1150, weapons_ammo_type.AMMO_9MM, 2.40,
-    weapon_types.SMG, "SN-9mm", False, False, False, 25, 700, weapons_ammo_type.AMMO_9MM, 2.70,
-    weapon_types.SMG, "UMP", False, False, False, 25, 600, weapons_ammo_type.AMMO_P45, 2.40,
-    weapon_types.SMG, "UMP CQC", False, False, False, 25, 600, weapons_ammo_type.AMMO_P45, 2.40,
-    weapon_types.SMG, "UZI 9mm", False, False, False, 20, 750, weapons_ammo_type.AMMO_9MM, 2.40,
-    weapon_types.SMG, "Vector", False, False, False, 23, 1200, weapons_ammo_type.AMMO_P45, 2.60,
-    weapon_types.SMG, "Vector Shorty", True, False, False, 24, 1200, weapons_ammo_type.AMMO_P45, 2.60,
-    weapon_types.SMG, "Vector | Quantum", True, False, False, 15, 1200, weapons_ammo_type.AMMO_P45, 2.60,
+SETTING_DETECTION_GAUGE = 20
+SETTING_WARNING_MESSAGE = 21
 
-    weapon_types.SNR, "HTI", False, False, False, 160, None, weapons_ammo_type.AMMO_P338, 4,
-    weapon_types.SNR, "L115A3", False, False, False, 125, None, weapons_ammo_type.AMMO_P338, 3.35,
-    weapon_types.SNR, "M82", False, False, False, 160, None, weapons_ammo_type.AMMO_P338, 3.80,
-    weapon_types.SNR, "M82 | Cerberus", False, False, False, 180, None, weapons_ammo_type.AMMO_P338, 3.80,
-    weapon_types.SNR, "MSR", False, False, False, 125, None, weapons_ammo_type.AMMO_P338, 3.10,
-    weapon_types.SNR, "Paladin 9 SNR", True, False, False, 132, None, weapons_ammo_type.AMMO_P338, 3.25,
-    weapon_types.SNR, "Paladin 9 SNR | Survival", True, False, False, 125, None, weapons_ammo_type.AMMO_P338, 3.25,
-    weapon_types.SNR, "Recon-A1", False, False, False, 125, None, weapons_ammo_type.AMMO_P338, 3.35,
-    weapon_types.SNR, "SR-1", False, False, False, 125, None, weapons_ammo_type.AMMO_P338, 3.45,
-    weapon_types.SNR, "Scorpio", False, False, False, 125, None, weapons_ammo_type.AMMO_P338, 3.25,
-    weapon_types.SNR, "TAC50", False, False, False, 163, None, weapons_ammo_type.AMMO_P338, 3.65,
-    weapon_types.SNR, "TAC50 | Brown", False, False, False, 160, None, weapons_ammo_type.AMMO_P338, 3.50,
-    weapon_types.SNR, "VSK-50", True, False, False, 154, None, weapons_ammo_type.AMMO_P338, 3.35,
-    weapon_types.SNR, "Zastava M93", False, False, False, 160, None, weapons_ammo_type.AMMO_P338, 3.80,
+SETTING_3D_MARKERS_LOOT = 22
+SETTING_INTERACTION_SHADER = 23
 
-    weapon_types.DMR, "416 Scout", False, False, False, 30, 700, weapons_ammo_type.AMMO_5P56, 3.80,
-    weapon_types.DMR, "553 Scout", False, False, False, 30, 700, weapons_ammo_type.AMMO_5P56, 2.90,
-    weapon_types.DMR, "553 Scout | Sentinel", False, False, False, 30, 700, weapons_ammo_type.AMMO_5P56, 2.90,
-    weapon_types.DMR, "AK74 Scout", False, False, False, 30, 650, weapons_ammo_type.AMMO_5P56, 3.20,
-    weapon_types.DMR, "AUG Scout", False, False, False, 35, 680, weapons_ammo_type.AMMO_5P56, 3.50,
-    weapon_types.DMR, "FRF2", False, False, False, 82, 70, weapons_ammo_type.AMMO_7P62, 3.75,
-    weapon_types.DMR, "G28", False, False, False, 54, 400, weapons_ammo_type.AMMO_7P62, 3.35,
-    weapon_types.DMR, "G28 Scout", False, False, False, 45, 400, weapons_ammo_type.AMMO_7P62, 3.35,
-    weapon_types.DMR, "G28 Scout | Wolves", False, False, False, 45, 400, weapons_ammo_type.AMMO_7P62, 3.35,
-    weapon_types.DMR, "G28 | Wilderness", False, False, False, 50, 400, weapons_ammo_type.AMMO_7P62, 3.35,
-    weapon_types.DMR, "G36C Scout", False, False, False, 25, 750, weapons_ammo_type.AMMO_5P56, 2.95,
-    weapon_types.DMR, "M110", False, False, False, 50, 400, weapons_ammo_type.AMMO_7P62, 3.15,
-    weapon_types.DMR, "M4A1 Scout", False, False, False, 30, 950, weapons_ammo_type.AMMO_5P56, 3.10,
-    weapon_types.DMR, "MK14", False, False, False, 45, 725, weapons_ammo_type.AMMO_7P62, 3.30,
-    weapon_types.DMR, "MK14 Assault", False, False, False, 55, 725, weapons_ammo_type.AMMO_7P62, 3.30,
-    weapon_types.DMR, "MK14 Assault | Brown", False, False, False, 55, 725, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.DMR, "MK17 Scout", False, False, False, 35, 550, weapons_ammo_type.AMMO_7P62, 3.25,
-    weapon_types.DMR, "OTS-03", True, False, False, 60, 150, weapons_ammo_type.AMMO_7P62, 3.60,
-    weapon_types.DMR, "SR-3M Scout", True, False, False, 30, 900, weapons_ammo_type.AMMO_7P62, 2.70,
-    weapon_types.DMR, "SVD-63", False, False, False, 62, 90, weapons_ammo_type.AMMO_7P62, 3.60,
-    weapon_types.DMR, "SVD-63 | Patchwork", False, False, False, 60, 90, weapons_ammo_type.AMMO_7P62, 3.60,
-    weapon_types.DMR, "Scorpio Scout", False, False, False, 127, 110, weapons_ammo_type.AMMO_P338, 3.10,
-    weapon_types.DMR, "Scorpio Scout | Quiet", False, False, False, 100, 110, weapons_ammo_type.AMMO_P338, 3.10,
-    weapon_types.DMR, "TAVOR Scout", False, False, False, 25, 650, weapons_ammo_type.AMMO_5P56, 2.95,
+SETTING_LOOT_NOTIFICATION = 24
 
-    weapon_types.GRL, "MGL", False, False, False, 350, 200, weapons_ammo_type.AMMO_SHELLS, 0.90,
-    weapon_types.GRL, "MGL | Quantum", False, False, False, 350, 200, weapons_ammo_type.AMMO_SHELLS, 0.90
+SETTING_EXP_MODULE = 25
+
+SETTING_HUD_MARKERS_ENEMIES = 26
+SETTING_HUD_MARKERS_ALLIES = 27
+SETTING_HUD_MARKERS_TEAMMATES = 28
+SETTING_HUD_MARKERS_OBJECTIVES = 29
+SETTING_HUD_MARKERS_COMMUNICATION = 20
+SETTING_HUD_MARKERS_ALERTS = 31
+SETTING_HUD_MARKERS_LOCATIONS = 32
+
+SETTING_MINIMAP = 33
+SETTING_MINIMAP_VISUAL = 34
+SETTING_MINIMAP_LOOT_ICONS = 35
+SETTING_MINIMAP_OBJECTIVE_ICONS = 36
+SETTING_MINIMAP_COMMUNICATIONS_ICONS = 37
+SETTING_MINIMAP_LOCATION_ICONS = 38
+SETTING_MINIMAP_TEAMMATE_ICONS = 39
+SETTING_MINIMAP_DETECTION_CLOUD = 40
+SETTING_MINIMAP_ENEMY_ICONS = 41
+SETTING_MINIMAP_ALLY_ICON = 42
+
+SETTING_COOP_AND_SYNC_SHOT_MODULES = 43
+
+SETTING_CURRENT_LOCATION = 44
+
+SETTING_MAIN_WEAPONSLOTS = 45
+SETTING_BANDAGE_QUANTITY = 46
+SETTING_SPRINGES_HEAL_INJURIES = 47
+SETTING_RISK_OF_INJURY = 48
+SETTING_STAMINA_CONSUMPTION = 49
+SETTING_HEALTH_REGENERATION = 50
+SETTING_AMMO_LOSS_ON_RELOAD = 51
+SETTING_DARKEST_NIGHT = 52
+
+SETTING_TEAMMATES_SPECIAL_ABILITIES = 53
+SETTING_TEAMMATES_SYNC_SHOT_WEAPON_DISPLAY = 54
+
+SETTING_SHOP_AT_BIWOUAC = 55
+SETTING_GARAGE_AT_BIWOUAC = 56

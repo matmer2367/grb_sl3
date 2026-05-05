@@ -45,6 +45,23 @@ def data_filter(data: list, r_len: int, column_c: int, filter_value: any) -> lis
                 res.append(data[i*r_len+j])
     return res
 
+def data_group_by_max(data: list, r_len: int, group_by_column: int, aggr_column: int) -> list:
+    '''
+    Returns the table but grouped by the max() aggregation.
+    Returns table with only r_len of 2 (C_GROUP_BY_COLUMN=0; C_AGGR_COLUMN=1)
+    '''
+    res = []
+    for i in range(data.__len__()//r_len):
+        aggr_column_value = data[i*r_len+aggr_column]
+        group_by_column_value = data[i*r_len+group_by_column]
+        res_aggr_col_idx = data_find(res, 2, 0, group_by_column_value)
+        if res_aggr_col_idx == -1:
+            res.append(group_by_column_value)
+            res.append(aggr_column_value)
+        else:
+            res[res_aggr_col_idx+1] = aggr_column_value if aggr_column_value > res[res_aggr_col_idx+1] else res[res_aggr_col_idx+1]
+    return res
+
 def load_score() -> None:
     d = scoretypes.data
     rlen = scoretypes.R_LENGTH

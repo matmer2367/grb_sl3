@@ -1,0 +1,12 @@
+WAC_C_WEAPON_TYPE_ID = 0
+WAC_C_WEAPON_ID = 1
+WAC_C_ATTACHEMENT_TYPE_ID = 2
+WAC_C_ATTACHEMENT_ID = 3
+WAC_C_UPGRADE_TYPE_ID = 4
+WAC_C_UPGRADE_LVL_TO_REACH = 5
+WAC_C_UPGRADE_ORDER_NUM = 6
+WAC_R_LENGTH = WAC_C_UPGRADE_ORDER_NUM+1
+weapon_attachements_config = []
+
+wac_index_register = {}
+wac_to_key = lambda WPT,WP,ATT,AT: f"{WPT},{WP},{ATT},{AT}"

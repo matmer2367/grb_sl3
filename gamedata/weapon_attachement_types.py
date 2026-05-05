@@ -9,9 +9,9 @@ C_NAME = 0
 R_LENGTH = C_NAME+1
 
 data = [
-    "muzzles",
-    "rails",
-    "scopes",
-    "underbarrels",
-    "magazines"
+    "muzzles",          #stealth / assault
+    "rails",            #accuracy
+    "scopes",           #accuracy
+    "underbarrels",     #assault
+    "magazines"         #assault
 ]

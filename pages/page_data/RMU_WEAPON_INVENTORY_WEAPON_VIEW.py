@@ -3,7 +3,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import items, unlocking_types, weapon_states, weapon_types, weapons
+from gamedata import items, unlocking_types, weapon_states, weapon_supported_attachements, weapon_types, weapon_upgrade_types, weapons
 from . import RMU_WEAPON_INVENTORY_WEAPON_RETRIVE
 
 weapon_inventory_index = -1
@@ -11,14 +11,23 @@ weapon_inventory_index = -1
 OPTION_REPAIR = 0
 OPTION_CLEAN = 1
 OPTION_RETRIEVE = 2
+OPTION_UPGRADE_ASSAULT = 3
+OPTION_UPGRADE_ACCURACY = 4
+OPTION_UPGRADE_STEALTH = 5
 option_list = []
 permitted_weapons_id = []
+
+max_upgrade_assault = 0
+max_upgrade_accuracy = 0
+max_upgrade_stealth = 0
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "r":
+            self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+        if result.result == "v":
             self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
 
     def handleOptionInput(self, result: UserInputResult):
@@ -36,6 +45,15 @@ class DefInputHandler(InputHandler):
             elif option == OPTION_RETRIEVE:
                 RMU_WEAPON_INVENTORY_WEAPON_RETRIVE.weapon_retrieved_inventory_id = weapon_inventory_index
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_RETRIVE"
+            elif option == OPTION_UPGRADE_ASSAULT:
+                localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ASSAULT_LVL] += 1
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+            elif option == OPTION_UPGRADE_ACCURACY:
+                localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ACCURACY_LVL] += 1
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+            elif option == OPTION_UPGRADE_STEALTH:
+                localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_STEALTH_LVL] += 1
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
 
     
     def handleStringInput(self, result: UserInputResult):
@@ -60,13 +78,39 @@ def get_weapon_id() -> int:
         return -1
     return localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
 
-def update_permitted_weapons_list():
+def update_max_upgrade_lvls():
+    global max_upgrade_assault, max_upgrade_accuracy, max_upgrade_stealth
+    weapon_attachements_upgrades = functions.data_filter(
+        weapon_supported_attachements.data,
+        weapon_supported_attachements.R_LENGTH,
+        weapon_supported_attachements.C_WEAPON_ID,
+        get_weapon_id()
+    )
+    
+    group_by_upgrade_type = functions.data_group_by_max(
+        weapon_attachements_upgrades,
+        weapon_supported_attachements.R_LENGTH,
+        weapon_supported_attachements.C_UPGRADE_TYPE,
+        weapon_supported_attachements.C_UPGRADE_LVL_TO_REACH
+    )
+
+    for v in functions.data_iterate_set(group_by_upgrade_type, 2):
+        upgrade_type_id = v[0]
+        upgrade_lvl_max = v[1]
+        if upgrade_type_id == weapon_upgrade_types.ASSAULT:
+            max_upgrade_assault = upgrade_lvl_max
+        if upgrade_type_id == weapon_upgrade_types.ACCURACY:
+            max_upgrade_accuracy = upgrade_lvl_max
+        if upgrade_type_id == weapon_upgrade_types.STEALTH:
+            max_upgrade_stealth = upgrade_lvl_max
+
+def update_permitted_weapons_buy_list():
     global permitted_weapons_id
     permitted_weapons_id.clear()
-    weapon_usage_permissions = functions.get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION)
-    for i in range(weapon_usage_permissions.__len__() // localdata.UNLOCKINGS_R_LENGTH):
-        wp_id = weapon_usage_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID]
-        if weapon_usage_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] == True:
+    weapon_buy_permissions = functions.get_unlockings_filter(unlocking_types.WEAPON_BUY_PERMISSION)
+    for i in range(weapon_buy_permissions.__len__() // localdata.UNLOCKINGS_R_LENGTH):
+        wp_id = weapon_buy_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID]
+        if weapon_buy_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] == True:
             permitted_weapons_id.append(wp_id)
         
 def get_options_str() -> str:
@@ -85,6 +129,22 @@ def get_options_str() -> str:
             str += f"[{count}] CLEAN UP - (CL:80)\n"
             option_list.append(OPTION_CLEAN)
             count += 1
+        
+        if get_weapon_col(localdata.WEAPONS_STORAGE_C_ASSAULT_LVL) < max_upgrade_assault:
+            str += f"[{count}] UPGRADE ASSAULT - (CNTR:650)\n"
+            option_list.append(OPTION_UPGRADE_ASSAULT)
+            count += 1
+
+        if get_weapon_col(localdata.WEAPONS_STORAGE_C_ACCURACY_LVL) < max_upgrade_accuracy:
+            str += f"[{count}] UPGRADE ACCURACY - (CNTR:750)\n"
+            option_list.append(OPTION_UPGRADE_ACCURACY)
+            count += 1
+
+        if get_weapon_col(localdata.WEAPONS_STORAGE_C_STEALTH_LVL) < max_upgrade_stealth:
+            str += f"[{count}] UPGRADE STEALTH - (CNTR:800)\n"
+            option_list.append(OPTION_UPGRADE_STEALTH)
+            count += 1
+        
         if get_weapon_id() in permitted_weapons_id:
             str += f"[{count}] RETRIVE - (INGAME BLUEPRINT IS REQUIRED)\n"
             count += 1
