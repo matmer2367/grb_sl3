@@ -68,14 +68,19 @@ def get_attachements_setup_instruction() -> str:
     str += "2. You have to set up these attachements to your weapon:\n"
     unlockings_for_weapon = functions.data_filter(weapon_supported_attachements.data, weapon_supported_attachements.R_LENGTH, weapon_supported_attachements.C_WEAPON_ID, wt_id)
     if unlockings_for_weapon.__len__() == 0:
-        return ""
+        str += f"- [MUZZLE]: STANDARD MUZZLE\n"
+        str += f"- [RAILS]: RAIL COVER\n"
+        str += f"- [SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT\n"
+        str += f"\t(If using DMR or Sniper without having these optics selectable, use SLX5)\n"
+        str += f"- [UNDERBARRELS]: UNDERBARREL RAIL\n"
+        str += f"- [MAGAZINES]: STANDARD MAGAZINE\n"
+        return str
     for v in functions.data_iterate_set(unlockings_for_weapon, weapon_supported_attachements.R_LENGTH):
         upgrade_type_id = v[weapon_supported_attachements.C_UPGRADE_TYPE]
         attachement_type_id = v[weapon_supported_attachements.C_ATTACHEMENT_TYPE]
         attachement_id = v[weapon_supported_attachements.C_ATTACHEMENT_ID]
         req_lvl = v[weapon_supported_attachements.C_UPGRADE_LVL_TO_REACH]
         order_num = v[weapon_supported_attachements.C_UPGRADE_ORDER_NUM]
-        print(assault_lvl, req_lvl)
 
         if upgrade_type_id == weapon_upgrade_types.ASSAULT:
             if attachement_list[attachement_type_id*ATL_R_LENGTH+ATL_C_ORDER] < order_num and assault_lvl >= req_lvl:
