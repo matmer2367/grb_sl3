@@ -27,8 +27,6 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "r":
             self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
-        if result.result == "v":
-            self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
 
     def handleOptionInput(self, result: UserInputResult):
         if option_list.__len__() > result.result >= 0:
@@ -145,13 +143,13 @@ def get_options_str() -> str:
             option_list.append(OPTION_UPGRADE_STEALTH)
             count += 1
         
-        if get_weapon_id() in permitted_weapons_id:
+        if get_weapon_id() not in permitted_weapons_id:
+            str += f"[-] RETRIVE - YOU CANNOT RETRIVE DUE TO NOT HAVING PERMISSION TO USE\n"
+            count += 1
+        else:
             str += f"[{count}] RETRIVE - (INGAME BLUEPRINT IS REQUIRED)\n"
             count += 1
             option_list.append(OPTION_RETRIEVE)
-        else:
-            str += f"[-] RETRIVE - YOU CANNOT RETRIVE DUE TO NOT HAVING PERMISSION TO USE\n"
-            count += 1
     return str
 
 #mandatory
