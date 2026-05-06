@@ -28,7 +28,7 @@ class DefInputHandler(InputHandler):
         if result.result == 7:
             self.next_prompt_id = "RMU_OUTPOST_REGISTER_1"
         if result.result == 8:
-            self.next_prompt_id = "RMU_OPERATION_CONF_MAIN"
+            self.next_prompt_id = "RMU_OPERATION_CONF_OUTPOSTS"
         if result.result == 9:
             self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == 10:
@@ -103,7 +103,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[SEE SETTINGS]"),
             console_prompt.PromptNumeratedOption("[REPORT CLEARANCE]"),
             console_prompt.PromptNumeratedOption("[REGISTER OUTPOST]"),
-            console_prompt.PromptNumeratedOption("[START OPERATION]"),
+            console_prompt.PromptNumeratedOption("[OPERATION MODE]"),
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),

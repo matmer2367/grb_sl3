@@ -9,7 +9,6 @@ import localdata
 from ..bcolors import bcolors
 
 selected_outpost_id = -1
-teammates_included = []
 
 TRAINING_UPGRADES_C_NAME = 0
 TRAINING_UPGRADES_C_RESSOURCE_PRICE = 1
@@ -28,27 +27,28 @@ training_upgrades = [
     "max stamina endurance", "CNTR:50,CL:50,MED:50",
     "nightvision", "CNTR:50,TCH:60",
     "drone", "CNTR:50,TCH:180",
-    "weapon slots", "CNTR:150,CL:35"
+    "secondary weapon slot", "CNTR:150,CL:35"
 ]
 
-active_training_upgrades = []
+included_training_upgrades_ids = []
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
-        if result.result == "q":
-            self.next_prompt_id = "RMU_MENUE"
-        if result.result == "w":
-            self.next_prompt_id = "RMU_OPERATION_CONF_WEAPONS"
-        if result.result == "o":
+        if result.result == "r":
             self.next_prompt_id = "RMU_OPERATION_CONF_OUTPOSTS"
-        if result.result == "t":
-            self.next_prompt_id = "RMU_OPERATION_CONF_TEAMEMBERS"
-        if result.result == "a":
+        if result.result == "c":
+            # MAKE CHECKS IF FORM IS VALID
             self.next_prompt_id = "RMU_MENUE"
-        
 
     def handleOptionInput(self, result: UserInputResult):
-        pass
+        global included_training_upgrades_ids
+        usr_in = result.result
+        if training_upgrades.__len__()//TRAINING_UPGRADES_R_LENGHT > usr_in >= 0:
+            if usr_in not in included_training_upgrades_ids:
+                included_training_upgrades_ids.append(usr_in)
+            else:
+                included_training_upgrades_ids.pop(included_training_upgrades_ids.index(usr_in))
+            self.next_prompt_id = "RMU_OPERATION_CONF_MAIN"
 
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -66,34 +66,40 @@ def get_operation_info() -> str:
     if selected_outpost_id != -1:
         region_id = localdata.registered_outposts[selected_outpost_id*localdata.REGISTERED_OUTPOSTS_R_LENGTH+localdata.REGISTERED_OUTPOSTS_C_REGION_ID]
         str += f"- REGION: [{region.data[region_id*region.R_LENGTH+region.C_NAME].upper()}]\n"
-        str += f"- OUTPOST: [{localdata.registered_outposts[selected_outpost_id*localdata.REGISTERED_OUTPOSTS_R_LENGTH+localdata.REGISTERED_OUTPOSTS_C_NAME].upper()}]\n"
-        str += f"- ADDITIONAL NOTES: [{localdata.registered_outposts[selected_outpost_id*localdata.REGISTERED_OUTPOSTS_R_LENGTH+localdata.REGISTERED_OUTPOSTS_C_CONTEXT]}]\n"
+        str += f"- TARGET OUTPOST: [{localdata.registered_outposts[selected_outpost_id*localdata.REGISTERED_OUTPOSTS_R_LENGTH+localdata.REGISTERED_OUTPOSTS_C_NAME].upper()}]\n"
+        str += f"- ADDITIONAL NOTES: {localdata.registered_outposts[selected_outpost_id*localdata.REGISTERED_OUTPOSTS_R_LENGTH+localdata.REGISTERED_OUTPOSTS_C_CONTEXT]}\n"
     return str
 
-def get_teamemebers_screen() -> str:
+def get_list_upgradables() -> str:
+    global included_training_upgrades_ids
     str = ""
-    str += "TEAMEMBERS: [t]\n"
-    for t_id in teammates_included:
-        str += f"- {teammates.data[t_id*teammates.R_LENGTH+teammates.C_NAME].upper()}\n"
+    count = 0
+    for u in functions.data_iterate_set(training_upgrades, TRAINING_UPGRADES_R_LENGHT):
+        if count in included_training_upgrades_ids:
+            str += f"{bcolors.GREEN}[{count}] {u[TRAINING_UPGRADES_C_NAME].upper()} - ({u[TRAINING_UPGRADES_C_RESSOURCE_PRICE]}){bcolors.ENDC}\n"
+        else:
+            str += f"[{count}] {u[TRAINING_UPGRADES_C_NAME].upper()} - ({u[TRAINING_UPGRADES_C_RESSOURCE_PRICE]})\n"
+        count += 1
+        if count == 13:
+            continue
     return str
 
 def get_total_cost_string() -> str:
-    pass
+    # iterate trough selected additionals
+    return "BASE COST: (CNTR:150)"
 
 #mandatory
 msg = [
     lambda: 
-        "MAIN CONFIGURATION FOR OPERATION:\n"
+        f"{functions.get_score_overview_store_string()}\n"
+        "----------------------------------------------\n"
+        "START CONFIG\n"
         "................................\n"
-        "WEAPONS: [w]\n"
-        f"{get_weapon_information_list()}"
-        "................................\n"
-        "SELECT OPERATION: [o]\n"
+        "OPERATION:\n"
         f"{get_operation_info()}"
         "................................\n"
-        f"{get_teamemebers_screen()}"
-        "................................\n"
-        "TRAINING: [a]\n"
+        "ADDITIONAL TEMPRARY UPGRADES (PRESS NUMBER TO INCLUDE):\n"
+        f"{get_list_upgradables()}"
         "................................\n"
         f"{get_total_cost_string()}"
 ]
@@ -105,10 +111,11 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.RETURN,
+            console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("w"), userInput.CharCondition("o"), userInput.CharCondition("t"), userInput.CharCondition("a")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0,99999)]}

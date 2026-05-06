@@ -27,7 +27,8 @@ data = [
     "Cloth", "CL", False, False, None, None, True,
     "Liberation", "LB", True, False, None, None, True,
 
-    "OperatorModeOn", "omo", False, False, None, None, False,
+    "OperatorMode", "omo", False, False, None, None, False, # 0 equals no operation currently running. 0+team_id means operation with current team is running
+
     "trainingUpgrade0", "tu0", False, False, None, None, False,
     "trainingUpgrade1", "tu1", False, False, None, None, False,
     "trainingUpgrade2", "tu2", False, False, None, None, False,

@@ -584,6 +584,8 @@ data = [
     type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic unless when having jacket",
     type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
     type.RULE_IN_TEXT, cond.BASE, 4, "You cannot clean your weapons except when getting instructed",
+    type.RULE_IN_TEXT, cond.BASE, 5, "You are not allowed to use found weapons by loot",
+    type.RULE_IN_TEXT, cond.BASE, 6, "You are not allowed to modify looted weapons attachements except when instructed to do so",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,

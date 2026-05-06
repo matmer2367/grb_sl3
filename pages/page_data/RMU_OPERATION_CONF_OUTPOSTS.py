@@ -5,16 +5,22 @@ from Prompt.userInput.Result import UserInputResult
 import functions
 from gamedata import region, teammates
 import localdata
+from pages.page_data import RMU_OPERATION_CONF_MAIN
 # Nice to have
 from ..bcolors import bcolors
+
+operation_amounts = -1
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "r":
-            self.next_prompt_id = "RMU_OPERATION_CONF_MAIN"
+            self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
-        pass
+        usr_in = result.result
+        if operation_amounts > usr_in >= 0:
+            RMU_OPERATION_CONF_MAIN.selected_outpost_id = usr_in
+            self.next_prompt_id = "RMU_OPERATION_CONF_MAIN"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -23,6 +29,7 @@ class DefInputHandler(InputHandler):
         pass
 
 def get_operation_info() -> str:
+    global operation_amounts
     str = ""
     count = 0
     for o in functions.data_iterate_set(localdata.registered_outposts, localdata.REGISTERED_OUTPOSTS_R_LENGTH):
@@ -31,6 +38,7 @@ def get_operation_info() -> str:
         str += f" - [{o[localdata.REGISTERED_OUTPOSTS_C_NAME].upper()}]\n"
         str += f"\tADDITIONAL NOTES: {o[localdata.REGISTERED_OUTPOSTS_C_CONTEXT]}\n"
         count += 1
+    operation_amounts = count
     return str
 
 
@@ -53,4 +61,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": []}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0,99999)]}
