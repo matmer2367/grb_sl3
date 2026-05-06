@@ -585,6 +585,15 @@ data = [
     type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
     type.RULE_IN_TEXT, cond.BASE, 4, "You are not allowed to clean your weapons except the first time when the retrival message intructs you to do it",
     type.RULE_IN_TEXT, cond.BASE, 6, "You cannot buy any weapons without [WEAPON INVENTORY] giving you the instruction for it",
+    type.RULE_IN_TEXT, cond.BASE, 7, "You are not allowed to change the attachements of your weapons inside your inventory",
+    type.RULE_IN_TEXT, cond.BASE, 8, "Looted weapons always have the standard attachements to it, so if you want to use them and they are permitted, equip these attachements:\n"
+    "- [MUZZLE]: STANDARD MUZZLE\n"
+    "- [RAILS]: RAIL COVER\n"
+    "- [SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT\n"
+    "\t(If using DMR or Sniper without having these optics selectable, use SLX5)\n"
+    "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
+    "- [MAGAZINES]: STANDARD MAGAZINE\n",
+    type.RULE_IN_TEXT, cond.BASE, 9, "When having medic as class equiped and K.O, you can temprarly enable the class technique key in settings to revive yourself",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -661,6 +670,7 @@ data = [
 
     # POLICE SCOUT STATS
     type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_GARAGE_AT_BIWOUAC, setting_states.SETSTATE_ALL,
+    type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
 
     type.COSMETIC, cond.POLICE_SCOUT_BASE, cosmetic_slots.TOP, cosmetics.TOP_CYRE_G4_COMBAT_SHIRT_ROLLED_UP,
     type.COSMETIC, cond.POLICE_SCOUT_BASE, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_OLIVE_GREEN,

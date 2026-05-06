@@ -45,12 +45,15 @@ class DefInputHandler(InputHandler):
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_RETRIVE"
             elif option == OPTION_UPGRADE_ASSAULT:
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ASSAULT_LVL] += 1
+                functions.subtract_from_scores_rawstr("CNTR:650")
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
             elif option == OPTION_UPGRADE_ACCURACY:
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ACCURACY_LVL] += 1
+                functions.subtract_from_scores_rawstr("CNTR:750")
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
             elif option == OPTION_UPGRADE_STEALTH:
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_STEALTH_LVL] += 1
+                functions.subtract_from_scores_rawstr("CNTR:800")
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
     
     def handleStringInput(self, result: UserInputResult):
@@ -111,7 +114,7 @@ def update_permitted_weapons_buy_list():
             permitted_weapons_id.append(wp_id)
         
 def get_options_str() -> str:
-    global option_list
+    global option_list, permitted_weapons_id
     option_list.clear()
     str = ""
     count = 0
