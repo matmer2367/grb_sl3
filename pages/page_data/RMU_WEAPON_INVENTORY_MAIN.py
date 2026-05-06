@@ -19,6 +19,7 @@ class DefInputHandler(InputHandler):
         if wp_st_size > result.result >= 0:
             RMU_WEAPON_INVENTORY_WEAPON_VIEW.weapon_inventory_index = result.result
             RMU_WEAPON_INVENTORY_WEAPON_VIEW.update_permitted_weapons_buy_list()
+            RMU_WEAPON_INVENTORY_WEAPON_VIEW.update_permitted_weapons_usage_list()
             RMU_WEAPON_INVENTORY_WEAPON_VIEW.update_max_upgrade_lvls()
             self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
     

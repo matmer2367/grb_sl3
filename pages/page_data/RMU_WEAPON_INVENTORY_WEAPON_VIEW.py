@@ -15,7 +15,8 @@ OPTION_UPGRADE_ASSAULT = 3
 OPTION_UPGRADE_ACCURACY = 4
 OPTION_UPGRADE_STEALTH = 5
 option_list = []
-permitted_weapons_id = []
+permitted_buy_weapons_id = []
+permitted_usage_weapons_id = []
 
 max_upgrade_assault = 0
 max_upgrade_accuracy = 0
@@ -105,16 +106,25 @@ def update_max_upgrade_lvls():
             max_upgrade_stealth = upgrade_lvl_max
 
 def update_permitted_weapons_buy_list():
-    global permitted_weapons_id
-    permitted_weapons_id.clear()
+    global permitted_buy_weapons_id
+    permitted_buy_weapons_id.clear()
     weapon_buy_permissions = functions.get_unlockings_filter(unlocking_types.WEAPON_BUY_PERMISSION)
     for i in range(weapon_buy_permissions.__len__() // localdata.UNLOCKINGS_R_LENGTH):
         wp_id = weapon_buy_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID]
         if weapon_buy_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] == True:
-            permitted_weapons_id.append(wp_id)
-        
+            permitted_buy_weapons_id.append(wp_id)
+
+def update_permitted_weapons_usage_list():
+    global permitted_usage_weapons_id
+    permitted_usage_weapons_id.clear()
+    weapon_use_permissions = functions.get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION)
+    for i in range(weapon_use_permissions.__len__() // localdata.UNLOCKINGS_R_LENGTH):
+        wp_id = weapon_use_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID]
+        if weapon_use_permissions[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] == True:
+            permitted_usage_weapons_id.append(wp_id)
+
 def get_options_str() -> str:
-    global option_list, permitted_weapons_id
+    global option_list, permitted_buy_weapons_id
     option_list.clear()
     str = ""
     count = 0
@@ -145,7 +155,7 @@ def get_options_str() -> str:
             option_list.append(OPTION_UPGRADE_STEALTH)
             count += 1
         
-        if get_weapon_id() not in permitted_weapons_id:
+        if get_weapon_id() not in permitted_usage_weapons_id:
             str += f"[-] RETRIVE - YOU CANNOT RETRIVE DUE TO NOT HAVING PERMISSION TO USE\n"
             count += 1
         else:
