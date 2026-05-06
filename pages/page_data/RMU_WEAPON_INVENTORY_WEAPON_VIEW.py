@@ -52,7 +52,6 @@ class DefInputHandler(InputHandler):
             elif option == OPTION_UPGRADE_STEALTH:
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_STEALTH_LVL] += 1
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
-
     
     def handleStringInput(self, result: UserInputResult):
         pass
