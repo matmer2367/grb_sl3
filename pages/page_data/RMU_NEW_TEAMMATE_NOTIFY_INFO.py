@@ -29,7 +29,14 @@ msg = [
         f"1. Activate Teammate [{get_teammate_name().upper()}] in the lobby\n"
         "2. Copy your apperance to his\n"
         f"3. change his [TOP COLOR] to {cosmetic_color.data[functions.get_new_teammate_random__top_color_id()*cosmetic_color.R_LENGTH+cosmetic_color.C_NAME]}\n"
-        f"4. Give him the weapon [{weapons.data[functions.get_new_teammate_random_weapon_id()*weapons.R_LENGTH+weapons.C_NAME].upper()}] and change the attachments to what is allowed"
+        f"4. Give him the weapon [{weapons.data[functions.get_new_teammate_random_weapon_id()*weapons.R_LENGTH+weapons.C_NAME].upper()}] and change the attachments to:\n"
+        "- [MUZZLE]: STANDARD MUZZLE\n"
+        "- [RAILS]: RAIL COVER\n"
+        "- [SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT\n"
+        "\t(If using DMR or Sniper without having these optics selectable, use SLX5)\n"
+        "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
+        "- [MAGAZINES]: STANDARD MAGAZINE\n",
+        
     ]
 
 message = msg[0]

@@ -10,7 +10,7 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "y":
             localdata.current_teammates.append(next_teammate_id)
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"
 
@@ -32,7 +32,6 @@ msg = [
         f"[{get_teammate_name().upper()}] wants to join the brawl!\n"
         "......\n"
         "WOULD YOU LIKE HIM TO JOIN?"
-        #f"APPEARANE: [TOP COLOR]: [{functions.get_new_teammate_random__top_color_id()}]\n"
     ]
 
 message = msg[0]

@@ -9,6 +9,8 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
+        if result.result == "h":
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_REQUIREMENTS_VIEW"
         if result.result == "r":
             localdata.current_team_id = teams.NO_TEAM
             localdata.job_offerings_notification = False
@@ -18,14 +20,12 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
-        print(localdata.job_offerings)
         if localdata.job_offerings.__len__() > 0 and localdata.job_offerings.__len__() // localdata.JOB_OFFERINGS_R_LENGTH > result.result:
             localdata.current_team_id = localdata.job_offerings[result.result*localdata.JOB_OFFERINGS_R_LENGTH+localdata.JOB_OFFERINGS_C_ID]
             localdata.job_offerings_notification = False
             functions.update_job_and_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
-            print(localdata.current_team_id)
             self.next_prompt_id = "RMU_MENUE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -44,7 +44,8 @@ def recieve_current_job_offerings_options():
 #mandatory
 msg = [
     lambda:
-        f"{recieve_current_job_offerings_options()}"
+        f"{recieve_current_job_offerings_options()}\n"
+        "[h]: SEE JOB REQUIREMENTS LIST"
     ]
 
 message = msg[0]
@@ -55,10 +56,11 @@ pr = console_prompt.Cons_Prompt(
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT_JOB
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT_JOB,
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_OPTION
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("h")]}

@@ -58,16 +58,14 @@ def get_updates():
         str += "- You have pending cosmetic changes to adapt\n"
     if functions.get_changed_unlockings_type_filter(unlocking_types.SETTING).__len__() > 0:
         str += "- You have pending changes to make for settings\n"
-    if functions.get_changed_unlockings_type_filters(unlocking_types.ITEM_BUY_PERMISSION, unlocking_types.WEAPON_BUY_PERMISSION).__len__() > 0:
-        str += "- You can buy new items or weapons now\n"
+    if functions.get_changed_unlockings_type_filter(unlocking_types.ITEM_BUY_PERMISSION).__len__() > 0:
+        str += "- You can buy new items now\n"
     if functions.get_changed_unlockings_type_filter(unlocking_types.RULE_IN_TEXT).__len__() > 0:
         str += "- There are new changes in rules\n"
     if functions.get_changed_unlockings_type_filter(unlocking_types.VEHICLE_TO_SPAWN).__len__() > 0:
         str += "- You can buy spawn new vehicles now\n"
     if functions.get_changed_unlockings_type_filter(unlocking_types.CLASS_TO_USE).__len__() > 0:
         str += "- You have to use a new class now\n"
-    if functions.get_changed_unlockings_type_filter(unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON).__len__() > 0:
-        str += "- You can upgrade your weapons with new attachements now\n"
     if localdata.job_offerings_notification:
         str += "- You have new job offerings\n"
     

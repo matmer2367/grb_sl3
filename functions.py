@@ -4,6 +4,9 @@ from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_
 import yaml
 
 def data_iterate_index(data: list, r_len: int):
+    '''
+    Returns Index (i*r_rlen)
+    '''
     size = data.__len__() // r_len
     for i in range(size):
         yield i*r_len
@@ -275,7 +278,7 @@ def get_new_teammate_random_weapon_id() -> int:
     allowed_weapon_types_teammates = data_select_columns(teammates_allowed_weapontypes.data, teammates_allowed_weapontypes.R_LENGTH, teammates_allowed_weapontypes.C_TYPE_ID)
     res = []
     for slot_id in allowed_weapons:
-        if weapons.data[slot_id+weapons.C_WEAPON_TYPE] in allowed_weapon_types_teammates:
+        if weapons.data[slot_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] in allowed_weapon_types_teammates:
             res.append(slot_id)
     if res.__len__() == 0:
         return -1
