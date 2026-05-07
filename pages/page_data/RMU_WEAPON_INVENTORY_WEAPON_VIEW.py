@@ -44,15 +44,15 @@ class DefInputHandler(InputHandler):
             elif option == OPTION_RETRIEVE:
                 RMU_WEAPON_INVENTORY_WEAPON_RETRIVE.weapon_retrieved_inventory_id = weapon_inventory_index
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_RETRIVE"
-            elif option == OPTION_UPGRADE_ASSAULT:
+            elif option == OPTION_UPGRADE_ASSAULT and functions.check_score_values_price_buyable_rawstr("CNTR:650"):
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ASSAULT_LVL] += 1
                 functions.subtract_from_scores_rawstr("CNTR:650")
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
-            elif option == OPTION_UPGRADE_ACCURACY:
+            elif option == OPTION_UPGRADE_ACCURACY and functions.check_score_values_price_buyable_rawstr("CNTR:750"):
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ACCURACY_LVL] += 1
                 functions.subtract_from_scores_rawstr("CNTR:750")
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
-            elif option == OPTION_UPGRADE_STEALTH:
+            elif option == OPTION_UPGRADE_STEALTH and functions.check_score_values_price_buyable_rawstr("CNTR:800"):
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_STEALTH_LVL] += 1
                 functions.subtract_from_scores_rawstr("CNTR:800")
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"

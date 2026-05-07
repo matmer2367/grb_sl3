@@ -581,7 +581,7 @@ data = [
 
     type.RULE_IN_TEXT, cond.BASE, 0, "No Timeskips during 6:00 - 19:00",
     type.RULE_IN_TEXT, cond.BASE, 1, "No fast travels allowed",
-    type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic. When jacket equiped, then it is allowed",
+    type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic. When jacket or long sleves equiped, then it is allowed",
     type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
     type.RULE_IN_TEXT, cond.BASE, 4, "You are not allowed to clean your weapons except the first time when the retrival message intructs you to do it",
     type.RULE_IN_TEXT, cond.BASE, 6, "You cannot buy any weapons without [WEAPON INVENTORY] giving you the instruction for it",
@@ -594,6 +594,7 @@ data = [
     "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
     "- [MAGAZINES]: STANDARD MAGAZINE\n",
     type.RULE_IN_TEXT, cond.BASE, 9, "When having medic as class equiped and K.O, you can temprarly enable the class technique key in settings to revive yourself",
+    type.RULE_IN_TEXT, cond.BASE, 10, "Don't try to scare the civilists. That does not leave a great mark on the lore.",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -706,6 +707,8 @@ data = [
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.ASR_AK12, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.LMG_MK48, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.STG_ACS12, True,
+    type.WEAPON_BUY_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.LMG_L86A1, True,
+    type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.LMG_L86A1, True,
 
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.REBELLION_ASSAULT_BASE, weapon_attachements.MUZZLE_SMG_STANDARD_MUZZLE, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.REBELLION_ASSAULT_BASE, weapon_attachements.MUZZLE_ASR_STANDARD_MUZZLE, True,
@@ -752,6 +755,15 @@ data = [
     type.WEAPON_USAGE_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.SMG_ECHELON_SMG, True,
     type.WEAPON_USAGE_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_FAL, True,
     type.WEAPON_USAGE_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.SNR_L115A3, True,
+    
+    type.WEAPON_BUY_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_SC_20K, True,
+    type.WEAPON_USAGE_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_SC_20K, True,
+    type.WEAPON_BUY_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_AR_18, True,
+    type.WEAPON_USAGE_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_AR_18, True,
+    type.WEAPON_BUY_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_M4A1_ASSAULT, True,
+    type.WEAPON_USAGE_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_M4A1_ASSAULT, True,
+    type.WEAPON_BUY_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_416, True,
+    type.WEAPON_USAGE_PERMISSION, cond.TEAM_ECHELON_BASE, weapons.ASR_416, True,
 
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.TEAM_ECHELON_BASE, weapon_attachements.MUZZLE_SMG_STANDARD_MUZZLE, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.TEAM_ECHELON_BASE, weapon_attachements.MUZZLE_ASR_STANDARD_MUZZLE, True,
@@ -771,6 +783,17 @@ data = [
     type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.HDG_MAXIM_9, True,
     type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.HDG_M1911, True,
     type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.DMR_MK14, True,
+    type.WEAPON_BUY_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_SC_40K, True,
+    type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_SC_40K, True,
+    type.WEAPON_BUY_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_AC_AR, True,
+    type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_AC_AR, True,
+    type.WEAPON_BUY_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.STG_M4_SHORTY, True,
+    type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.STG_M4_SHORTY, True,
+    type.WEAPON_BUY_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_AK74_ASSAULT, True,
+    type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_AK74_ASSAULT, True,
+    type.WEAPON_BUY_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_TAVOR_ASSAULT, True,
+    type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_TAVOR_ASSAULT, True,
+
 
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.ECHELON_COUNTERMEASURE_BASE, weapon_attachements.MUZZLE_HDG_SUPPRESSOR, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.ECHELON_COUNTERMEASURE_BASE, weapon_attachements.MUZZLE_HDG_STANDARD_MUZZLE, True,
