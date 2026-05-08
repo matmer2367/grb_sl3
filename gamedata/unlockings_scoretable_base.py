@@ -670,13 +670,16 @@ data = [
     type.SETTING, cond.NT_AS_C1, settings.SETTING_CLASS_TECHNIQUE, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.NT_AS_C1, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED, 
 
-    # Player Minimap Unlock
-    type.SETTING, cond.NT_MINIMAP_UNLOCK, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC, 
+    # Player Nightvision unlock
     type.COSMETIC, cond.NT_MINIMAP_UNLOCK, cosmetic_slots.GLASSES, cosmetics.GLASSES_BALLISTIC_GOGGLES,
+    type.SETTING, cond.NT_MINIMAP_UNLOCK, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+
+    # Player Minimap Unlock
+    type.SETTING, cond.NT_MINIMAP_UNLOCK, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC,
 
     # Player Detection Warning Unlock
     type.SETTING, cond.NT_DETECTION_WARNING_UNLOCK, settings.SETTING_DETECTION_GAUGE, setting_states.SETSTATE_DYNAMIC, 
-    type.COSMETIC, cond.NT_DETECTION_WARNING_UNLOCK, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_OLIVE_GREEN,
+    type.COSMETIC, cond.NT_DETECTION_WARNING_UNLOCK, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_GREY,
 
     # POLICE SCOUT STATS
     type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_GARAGE_AT_BIWOUAC, setting_states.SETSTATE_ALL,

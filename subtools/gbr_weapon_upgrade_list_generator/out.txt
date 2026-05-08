@@ -417,6 +417,25 @@ weapon_types.ASR, weapons.ASR_MK17_SHORTY, weapon_attachement_types.SCOPES, weap
 
 weapon_types.ASR, weapons.ASR_MK17_SHORTY, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_ASR_SUPPRESSOR, weapon_upgrade_types.STEALTH, 1, 99999,
 
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_ASR_STANDARD_MUZZLE, weapon_upgrade_types.ASSAULT, 0, 0,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.MAGAZINES, weapon_attachements.MAGAZINE_ASR_STANDARD_MAGAZINE, weapon_upgrade_types.ASSAULT, 0, 0,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.UNDERBARRELS, weapon_attachements.UNDERBARREL_UNDERBARREL_RAIL, weapon_upgrade_types.ASSAULT, 0, 0,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_566_CONTROL_SHIELD, weapon_upgrade_types.ASSAULT, 1, 1,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.MAGAZINES, weapon_attachements.MAGAZINE_ASR_EXTENDED_MAGAZINE, weapon_upgrade_types.ASSAULT, 1, 1,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_ASR_FLASH_HIDER, weapon_upgrade_types.ASSAULT, 2, 2,
+
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.RAILS, weapon_attachements.RAILS_RAIL_COVER, weapon_upgrade_types.ACCURACY, 0, 0,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.SCOPES, weapon_attachements.SCOPES_BUILT_IN_IRONSIGHT, weapon_upgrade_types.ACCURACY, 0, 0,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.RAILS, weapon_attachements.RAILS_ATPIALX3, weapon_upgrade_types.ACCURACY, 1, 1,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.SCOPES, weapon_attachements.SCOPES_MICROT1_SIGHT, weapon_upgrade_types.ACCURACY, 1, 1,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.RAILS, weapon_attachements.RAILS_PEQ_15, weapon_upgrade_types.ACCURACY, 2, 2,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.SCOPES, weapon_attachements.SCOPES_RU_RED_DOT_G33_SIGHT, weapon_upgrade_types.ACCURACY, 2, 2,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.RAILS, weapon_attachements.RAILS_MAWL_DA, weapon_upgrade_types.ACCURACY, 3, 3,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.SCOPES, weapon_attachements.SCOPES_COMPM4_SIGHT, weapon_upgrade_types.ACCURACY, 3, 3,
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.SCOPES, weapon_attachements.SCOPES_DIGITAL_SIGHT, weapon_upgrade_types.ACCURACY, 4, 4,
+
+weapon_types.ASR, weapons.ASR_SC_20K, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_ASR_SUPPRESSOR, weapon_upgrade_types.STEALTH, 1, 99999,
+
 weapon_types.ASR, weapons.ASR_SC_40K, weapon_attachement_types.MAGAZINES, weapon_attachements.MAGAZINE_ASR_STANDARD_MAGAZINE, weapon_upgrade_types.ASSAULT, 0, 0,
 weapon_types.ASR, weapons.ASR_SC_40K, weapon_attachement_types.UNDERBARRELS, weapon_attachements.UNDERBARREL_UNDERBARREL_RAIL, weapon_upgrade_types.ASSAULT, 0, 0,
 weapon_types.ASR, weapons.ASR_SC_40K, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_ASR_STANDARD_MUZZLE, weapon_upgrade_types.ASSAULT, 0, 0,

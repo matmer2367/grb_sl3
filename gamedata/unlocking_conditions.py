@@ -37,8 +37,8 @@ NT_H_MED_1 = 21
 NT_AS_C1 = 22
 
 NT_MINIMAP_UNLOCK = 23
-
-NT_DETECTION_WARNING_UNLOCK = 24
+NT_NIGHTVISION_UNLOCK = 24
+NT_DETECTION_WARNING_UNLOCK = 25
 
 POLICE_SCOUT_BASE = NT_DETECTION_WARNING_UNLOCK+1
 REBELLION_ASSAULT_BASE = POLICE_SCOUT_BASE+1
@@ -121,10 +121,13 @@ data = [
     "AS", lambda AS: AS>=20000, None, 20,
 
     # NT MINIMAP UNLOCK
-    "TCH,CV", lambda TCH,CV: TCH>=500 and TCH/CV>=3/5 if TCH>0 and CV>0 else False, None, 21,
+    "TCH,CV", lambda TCH,CV: TCH>=500 and TCH/CV>=3/5 if TCH>0 and CV>0 else False, None, 22,
+
+    # NT NIGHTVISION UNLOCK
+    "TCH,CV", lambda TCH,CV: TCH>=500 and TCH/CV>1/5 if TCH>0 and CV>0 else False, None, 21,
 
     # NT DETECTION WARNING UNLOCK
-    "TCH,CV", lambda TCH,CV: TCH>=150 and TCH/CV>=6/5 if TCH>0 and CV>0 else False, None, 22,
+    "TCH,CV", lambda TCH,CV: TCH>=150 and TCH/CV>=6/5 if TCH>0 and CV>0 else False, None, 23,
 
     # TEAMS
     None, None, teams.POLICE_SCOUT, 100,

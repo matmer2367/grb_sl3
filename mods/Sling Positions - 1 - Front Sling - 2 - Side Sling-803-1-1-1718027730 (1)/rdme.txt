@@ -1,0 +1,11 @@
+To install the file in the "Main" folder:
+- Use AnvilToolKit to extract DataPC_patch_01.forge in your game's folder;
+- ﻿Drop the file into the extracted DataPC_patch_01.forge folder!
+- Repack the folder.﻿
+ 
+ 
+To install the files in the "Resources" folder:
+- Use AnvilToolKit to extract DataPC_Resources_patch_01.forge in your game's folder;
+- ﻿Drop the files on the extracted DataPC_Resources_patch_01.forge folder;
+- Repack the folder.﻿
+- If I see anyone asking for instructions on how to install I will instantly delete this mod
