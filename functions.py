@@ -274,12 +274,17 @@ def get_new_teammate_random_weapon_id() -> int:
     '''
     Returns -1 if there are no allowed weapons
     '''
-    allowed_weapons = data_select_columns(get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION), localdata.UNLOCKINGS_R_LENGTH, localdata.UNLOCKINGS_C_SLOT_ID)
+    wp_usage_permissions = get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION)
+    allowed_weapons = []
+    for v in data_iterate_set(wp_usage_permissions, localdata.UNLOCKINGS_R_LENGTH):
+        if v[localdata.UNLOCKINGS_C_VALUE_ID] == True:
+            allowed_weapons.extend(v)
+    allowed_weapons = data_select_columns(allowed_weapons, localdata.UNLOCKINGS_R_LENGTH, localdata.UNLOCKINGS_C_SLOT_ID)
     allowed_weapon_types_teammates = data_select_columns(teammates_allowed_weapontypes.data, teammates_allowed_weapontypes.R_LENGTH, teammates_allowed_weapontypes.C_TYPE_ID)
     res = []
-    for slot_id in allowed_weapons:
-        if weapons.data[slot_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] in allowed_weapon_types_teammates:
-            res.append(slot_id)
+    for wp_id in allowed_weapons:
+        if weapons.data[wp_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] in allowed_weapon_types_teammates:
+            res.append(wp_id)
     if res.__len__() == 0:
         return -1
     else:
@@ -296,7 +301,7 @@ def pick_teammate_id() -> int:
     teammates_aas = localdata.current_teammates
     for v in teammates_aas:
         teammates_ids_cp.pop(teammates_ids_cp.index(v))
-    return random.choice(teammates_ids_cp)
+    return random.choice(range(teammates_ids_cp.__len__()))
 
 # clear unblocks array before executing, for enabling downgrading
 def unblock_unlockings():

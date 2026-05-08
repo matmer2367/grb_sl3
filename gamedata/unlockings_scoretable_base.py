@@ -592,9 +592,10 @@ data = [
     "- [SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT\n"
     "\t(If using DMR or Sniper without having these optics selectable, use SLX5)\n"
     "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
-    "- [MAGAZINES]: STANDARD MAGAZINE\n",
+    "- [MAGAZINES]: STANDARD MAGAZINE",
     type.RULE_IN_TEXT, cond.BASE, 9, "When having medic as class equiped and K.O, you can temprarly enable the class technique key in settings to revive yourself",
     type.RULE_IN_TEXT, cond.BASE, 10, "Don't try to scare the civilists. That does not leave a great mark on the lore.",
+    type.RULE_IN_TEXT, cond.BASE, 10, "The game is won, when either having LB:20000 in one run or reaching CV/BR:450 (CV-BR Ratio)",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -669,6 +670,14 @@ data = [
     type.SETTING, cond.NT_AS_C1, settings.SETTING_CLASS_TECHNIQUE, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.NT_AS_C1, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED, 
 
+    # Player Minimap Unlock
+    type.SETTING, cond.NT_MINIMAP_UNLOCK, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC, 
+    type.COSMETIC, cond.NT_MINIMAP_UNLOCK, cosmetic_slots.GLASSES, cosmetics.GLASSES_BALLISTIC_GOGGLES,
+
+    # Player Detection Warning Unlock
+    type.SETTING, cond.NT_DETECTION_WARNING_UNLOCK, settings.SETTING_DETECTION_GAUGE, setting_states.SETSTATE_DYNAMIC, 
+    type.COSMETIC, cond.NT_DETECTION_WARNING_UNLOCK, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_OLIVE_GREEN,
+
     # POLICE SCOUT STATS
     type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_GARAGE_AT_BIWOUAC, setting_states.SETSTATE_ALL,
     type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
@@ -727,8 +736,7 @@ data = [
     type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+1, settings.SETTING_MAIN_WEAPONSLOTS, setting_states.SETSTATE_2,
     type.WEAPON_BUY_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+2, weapons.DMR_SVD_63_PATCHWORK, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+2, weapons.DMR_SVD_63_PATCHWORK, True,
-    type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+3, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC,
-    type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+4, settings.SETTING_BANDAGE_QUANTITY, setting_states.SETSTATE_MANY,
+    type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+3, settings.SETTING_BANDAGE_QUANTITY, setting_states.SETSTATE_MANY,
     
     type.CLASS_TO_USE, cond.REBELLION_ASSAULT_BASE, None, classes.ASSAULT,
 
