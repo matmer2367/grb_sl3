@@ -4,6 +4,8 @@ from gamedata import region
 # R_ : ROW
 # R_LENGTH: ROW LENGTH / TOTAL COLUMNS PER ROW
 
+skip_load = False
+
 SCORE_C_TYPE_CODE = 0
 SCORE_C_NUM_VALUE = 1
 SCORE_R_LENGTH = SCORE_C_NUM_VALUE+1

@@ -3,7 +3,7 @@ from Prompt import prompting
 import gamedata
 import pages
 import sys
-
+import localdata
 
 last_prompt_id = -1
 current_prompt_id = ""
@@ -22,10 +22,18 @@ ph = prompting.PromptHandler()
 # FIRST PROMPT WINDOW IS DEFINED HERE
 current_prompt_id = pages.initial_page_id
 
-if sys.argv.__len__() > 1 and sys.argv[1] == "deb":
-    ph.debug_mode = True
-else:
-    ph.debug_mode = False
+if sys.argv.__len__() > 1:
+    if sys.argv[1] == "deb":
+        ph.debug_mode = True
+    else:
+        ph.debug_mode = False
+    if sys.argv[1] == "nload":
+        localdata.skip_load = True
+    else:
+        localdata.skip_load = False
+    
+
+
 
 while True:
     # Quit if prompot id is Quit

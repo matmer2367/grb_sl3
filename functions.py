@@ -501,6 +501,8 @@ def save_localdata_to_file():
         yaml.safe_dump(data, f)
 
 def load_localdata_from_file():
+    if localdata.skip_load:
+        return
     with open("save_data.yml", "r") as f:
         data = yaml.safe_load(f)
         localdata.score = data["score"]
