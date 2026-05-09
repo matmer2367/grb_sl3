@@ -13,7 +13,7 @@ registered_region = -1
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "r":
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = "RMU_OUTPOST_OVERVIEW"
 
     def handleOptionInput(self, result: UserInputResult):
         global registered_region
