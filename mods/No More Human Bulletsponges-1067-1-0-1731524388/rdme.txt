@@ -1,6 +1,0 @@
-How to install:
-1. Open the game files in AnvilToolKit
-2. Unpack DataPC_patch01_forge
-3. Unpack 1_-_DBContainerEntry_0X104634F921.data
-4. Open the folder in explorer and drag my files in and overwrite the existing ones
-5. repack all folders again and you're done
