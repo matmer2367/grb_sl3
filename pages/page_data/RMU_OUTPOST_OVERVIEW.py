@@ -11,10 +11,12 @@ from gamedata import region
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
-        if result.result == "r":
+        if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "n":
             self.next_prompt_id = "RMU_OUTPOST_REGISTER_1"
+        if result.result == "r":
+            self.next_prompt_id = "RMU_OUTPOST_REMOVAL"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -39,6 +41,7 @@ msg = [
     lambda: 
         "OUTPOSTS:\n"
         "[n]: REGISTER NEW OUTPOST\n"
+        "[r]: REMOVE OUTPOST\n"
         "----------------------------------\n"
         f"{get_outposts_list()}"
 ]
@@ -50,11 +53,11 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.RETURN,
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
             console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.CharCondition("n")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.CharCondition("n"), userInput.CharCondition("r")]}
