@@ -96,5 +96,6 @@ data = [
     "Aloe Vera", item_types.RESSOURCE, "MED:20,CL:40",
     "Honey", item_types.RESSOURCE, "MED:30",
     "Prickly Pear Cactus", item_types.RESSOURCE, "MED:20",
-    "Gold Nugget", item_types.RESSOURCE, "CNTR:250"
+    "Gold Nugget", item_types.RESSOURCE, "CNTR:250",
+    "Blue Lotus", item_types.RESSOURCE, "MED:40",
 ]

@@ -6,35 +6,51 @@ from gamedata import region
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
-        if result.result == "q":
-            localdata.kills_pivot_is_set = False
-            localdata.headshots_pivot_is_set = False
-            localdata.job_offerings = []
-            localdata.job_offerings_notification = False
-            localdata.score = []
-            localdata.score_surpluses = []
-            localdata.unlocking_scoretable = []
-            localdata.changed_unlockings = []
-            localdata.team_offerings = []
-            localdata.current_rules_text = []
-            localdata.selling_cart = []
-            localdata.current_teammates = []
-            localdata.weapons_confiscation_cart = []
-            localdata.weapons_storage = []
-            localdata.registered_outposts = []
+        if result.result == "c":
+            if functions.check_score_values_price_buyable_rawstr("MED:5000"):
+                functions.subtract_from_scores_rawstr("MED:5000")
+                functions.set_score("AS", 0)
+                functions.set_score("BR", 0)
 
-            functions.load_score()
+                functions.reset_score_preound_valid()
+                functions.reset_score_surpluses()
+                functions.compute_scores()
+                functions.update_job_and_offerings()
+                functions.unblock_unlockings()
+                functions.update_rules_text()
 
-            functions.reset_score_preound_valid()
-            functions.reset_score_surpluses()
-    
-            functions.load_unlocking_table()
-            functions.update_job_and_offerings()
-            functions.unblock_unlockings()
-            functions.update_rules_text()
+                functions.save_localdata_to_file()
 
-            functions.save_localdata_to_file()
-            self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+                self.next_prompt_id = "RMU_MENUE"
+            else:
+                localdata.kills_pivot_is_set = False
+                localdata.headshots_pivot_is_set = False
+                localdata.job_offerings = []
+                localdata.job_offerings_notification = False
+                localdata.score = []
+                localdata.score_surpluses = []
+                localdata.unlocking_scoretable = []
+                localdata.changed_unlockings = []
+                localdata.team_offerings = []
+                localdata.current_rules_text = []
+                localdata.selling_cart = []
+                localdata.current_teammates = []
+                localdata.weapons_confiscation_cart = []
+                localdata.weapons_storage = []
+                localdata.registered_outposts = []
+
+                functions.load_score()
+
+                functions.reset_score_preound_valid()
+                functions.reset_score_surpluses()
+        
+                functions.load_unlocking_table()
+                functions.update_job_and_offerings()
+                functions.unblock_unlockings()
+                functions.update_rules_text()
+
+                functions.save_localdata_to_file()
+                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -54,6 +70,8 @@ def recieve_current_spawn_location():
 #mandatory
 msg = [
     lambda:
+        f"{functions.get_score_overview_store_string()}\n"
+        ".................\n"
         f"Spawn region: {recieve_current_spawn_location().upper()}\n"
         "---STEPS--------------------------------------------\n"
         "1. Teleport to Biwak in the region\n"
@@ -63,6 +81,11 @@ msg = [
         "5. Insert current kills and headshots stats\n"
         "6. Go to menue and apply all pending changes to be made\n"
         "7. If possible use CheatEngine to reset your ammunition"
+        "---NOTICE-------------------------------------------\n"
+        "If you have still MED:5000 available you will pay this amount\n"
+        "of scoretype so that you will not have to loose all your savefile\n"
+        ".................\n"
+        "PRESS CONTINUE"
     ]
 
 message = msg[0]
@@ -72,7 +95,7 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT
+            console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE
     ]
 )
 
