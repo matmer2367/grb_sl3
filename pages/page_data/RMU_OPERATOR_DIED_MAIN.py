@@ -62,6 +62,7 @@ msg = [
         "4. Sell all items in inventory\n"
         "5. Insert current kills and headshots stats\n"
         "6. Go to menue and apply all pending changes to be made\n"
+        "7. If possible use CheatEngine to reset your ammunition"
     ]
 
 message = msg[0]

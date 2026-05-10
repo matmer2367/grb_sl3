@@ -595,7 +595,7 @@ data = [
     "- [MAGAZINES]: STANDARD MAGAZINE",
     type.RULE_IN_TEXT, cond.BASE, 9, "When having medic as class equiped and K.O, you can temprarly enable the class technique key in settings to revive yourself",
     type.RULE_IN_TEXT, cond.BASE, 10, "Don't try to scare the civilists. That does not leave a great mark on the lore.",
-    type.RULE_IN_TEXT, cond.BASE, 10, "The game is won, when either having LB:20000 in one run or reaching CV/BR:450 (CV-BR Ratio)",
+    type.RULE_IN_TEXT, cond.BASE, 11, "The game is won, when either having LB:20000 in one run or reaching CV/BR:450 (CV-BR Ratio)",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,

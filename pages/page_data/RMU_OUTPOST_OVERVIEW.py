@@ -32,7 +32,7 @@ def get_outposts_list():
     count = 0
     for r in functions.data_iterate_set(localdata.registered_outposts, localdata.REGISTERED_OUTPOSTS_R_LENGTH):
         region_name = region.data[r[localdata.REGISTERED_OUTPOSTS_C_REGION_ID]*region.R_LENGTH+region.C_NAME]
-        str += f"[{region_name.upper()}] {r[localdata.REGISTERED_OUTPOSTS_C_NAME].upper()}:\n\t{r[localdata.REGISTERED_OUTPOSTS_C_CONTEXT]}"
+        str += f"[{region_name.upper()}] {r[localdata.REGISTERED_OUTPOSTS_C_NAME].upper()}:\n\t{r[localdata.REGISTERED_OUTPOSTS_C_CONTEXT]}\n"
         count += 1
     return str
 
