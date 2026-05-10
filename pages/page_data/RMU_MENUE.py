@@ -34,6 +34,8 @@ class DefInputHandler(InputHandler):
         if result.result == 10:
             self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
         if result.result == 11:
+            self.next_prompt_id = "RMU_TIPPS"
+        if result.result == 12:
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
     def handleStringInput(self, result: UserInputResult):
@@ -100,6 +102,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),
+            console_prompt.PromptNumeratedOption("[TIPPS]"),
             console_prompt.PromptNumeratedOption("[EXIT GAME]")
     ],
     prompt_key_options=[

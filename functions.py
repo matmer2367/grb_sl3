@@ -100,6 +100,9 @@ def set_score(type: str, num: int) -> None:
 def get_score_overview_store_string() -> str:
     return f"CURRENT SCORE: [CNTR:{get_score_value('CNTR')},CL:{get_score_value('CL')},TCH:{get_score_value('TCH')}]"
 
+def get_score_overview_death_screen_string() -> str:
+    return f"CURRENT SCORE: [MED:{get_score_value('MED')}]"
+
 def add_score_surplus(type: str, num: int) -> None:
     d = localdata.score_surpluses
     rlen = localdata.SCORE_SURPLUS_R_LENGTH
