@@ -4,6 +4,8 @@ from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, unlocking_types
 
+current_search_text = ""
+
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
@@ -21,7 +23,9 @@ class DefInputHandler(InputHandler):
         self.next_prompt_id = "RMU_SELL_RESSOURCE_MAIN"
     
     def handleStringInput(self, result: UserInputResult):
-        pass
+        global current_search_text
+        current_search_text = result.result
+        self.next_prompt_id = "RMU_SELL_RESSOURCE_MAIN"
     
     def on_next_prompt_id_changed(self):
         pass
@@ -47,10 +51,11 @@ def get_items_str():
 
     for i in range(dsize):
         name = dscore[i*drlen+items.C_NAME]
-        if get_item_cart_amount(i) > 0:
-            str += f"[{i}] {name}".ljust(30, ".")+f"x{get_item_cart_amount(i)}\n"
-        else:
-            str += f"[{i}] {name}\n"
+        if current_search_text.lower() in name.lower() or current_search_text == "":
+            if get_item_cart_amount(i) > 0:
+                str += f"[{i}] {name}".ljust(30, ".")+f"x{get_item_cart_amount(i)}\n"
+            else:
+                str += f"[{i}] {name}\n"
     return str
 
 def get_cart_total_win_amount_str():
@@ -67,8 +72,9 @@ def get_cart_total_win_amount_str():
     str = ""
     for item in items_t:
         sell_scorepoints = items.data[item[0]*items.R_LENGTH+items.C_SELL_SCOREPOINTS]
+        name = items.data[item[0]*items.R_LENGTH+items.C_NAME]
         for j in range(item[1]):
-            str += f"{sell_scorepoints}\n"
+            str += f"[{name}]: {sell_scorepoints}\n"
     return str
 
 def item_is_permitted_to_buy(item_id: int) -> bool:
@@ -112,6 +118,8 @@ msg = [
         "----------------------------------------------\n"
         "(NOTICE: SELL ALL THE ITEMS INGAME BEFORE PRESSING CONTINUE)\n"
         "TYPE IN NUMBER TO INCREASE SELLING AMOUNT:\n"
+        "TYPE TEXT TO SEARCH ITEM:\n"
+        "..............\n"
         "TYPE R TO RESET CART\n"
 ]
 
@@ -125,10 +133,11 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
             console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE,
             console_prompt.templates.PromptKeyOptionsTemplate.RESET,
-            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.TYPE_TEXT
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.StringCondition()]}

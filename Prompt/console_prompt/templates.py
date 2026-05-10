@@ -3,7 +3,7 @@ from .options import *
 class PromptKeyOptionsTemplate:
     SELECT_OPTION = PromptKeyOption(0, "0-9", "Select an Option", key_is_typeable=False)
     SELECT_DIGIT = PromptKeyOption(1, "0-99", "Select", key_is_typeable=False)
-    TYPE_TEXT = PromptKeyOption(2, "...", "Insert your Answer", key_is_typeable=False)
+    TYPE_TEXT = PromptKeyOption(2, "...", "Insert Text", key_is_typeable=False)
     QUIT = PromptKeyOption(3, "Q", "QUIT")
     RETURN = PromptKeyOption(4, "R", "RETURN")
     ENTER = PromptKeyOption(5, "E", "ENTER")

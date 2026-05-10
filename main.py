@@ -23,11 +23,12 @@ ph = prompting.PromptHandler()
 current_prompt_id = pages.initial_page_id
 
 if sys.argv.__len__() > 1:
-    if sys.argv[1] == "deb":
+    argv_list = sys.argv[1:]
+    if "deb" in argv_list:
         ph.debug_mode = True
     else:
         ph.debug_mode = False
-    if sys.argv[1] == "nload":
+    if "nload" in argv_list:
         localdata.skip_load = True
     else:
         localdata.skip_load = False
