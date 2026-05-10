@@ -91,5 +91,10 @@ data = [
     "Pomegrenade Fruit", item_types.RESSOURCE, "MED:20",
     "Kiwi", item_types.RESSOURCE, "MED:20",
     "Cacao", item_types.RESSOURCE, "MED:20",
-    "Sugar root", item_types.RESSOURCE, "MED:20"
+    "Sugar root", item_types.RESSOURCE, "MED:20",
+    "Termites", item_types.RESSOURCE, "MED:20",
+    "Aloe Vera", item_types.RESSOURCE, "MED:20,CL:40",
+    "Honey", item_types.RESSOURCE, "MED:30",
+    "Prickly Pear Cactus", item_types.RESSOURCE, "MED:20",
+    "Gold Nugget", item_types.RESSOURCE, "CNTR:250"
 ]
