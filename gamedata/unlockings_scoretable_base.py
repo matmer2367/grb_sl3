@@ -593,9 +593,6 @@ data = [
     "\t(If using DMR or Sniper without having these optics selectable, use SLX5)\n"
     "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
     "- [MAGAZINES]: STANDARD MAGAZINE",
-    type.RULE_IN_TEXT, cond.BASE, 9, "When having medic as class equiped and K.O, you can temprarly enable the class technique key in settings to revive yourself",
-    type.RULE_IN_TEXT, cond.BASE, 10, "Don't try to scare the civilists. That does not leave a great mark on the lore.",
-    type.RULE_IN_TEXT, cond.BASE, 11, "The game is won, when either having LB:20000 in one run or reaching CV/BR:450 (CV-BR Ratio)",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -633,6 +630,7 @@ data = [
     # WORLD parameters
     type.SETTING, cond.WORLD_PARAMS_LVL_1_REBELLS, settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, setting_states.SETSTATE_ACTIVE,
     type.SETTING, cond.WORLD_PARAMS_LVL_2_REBELLS, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.WORLD_PARAMS_LVL_3_REBELLS, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE, setting_states.SETSTATE_INACTIVE,
     type.SETTING, cond.WORLD_PARAMS_LVL_3_REBELLS, settings.SETTING_WORLDPARAMS_OPERATION_AMBER_SKY_IS_ACTIVE, setting_states.SETSTATE_ACTIVE,
 
     type.SETTING, cond.WORLD_PARAMS_LVL_1_SKELL, settings.SETTING_WORLDPARAMS_HELICOPTER_PATROULS_ARE_ACTIVE, setting_states.SETSTATE_ACTIVE,
