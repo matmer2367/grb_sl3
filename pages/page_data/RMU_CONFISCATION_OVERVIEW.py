@@ -5,6 +5,8 @@ from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, unlocking_types, weapon_states, weapon_types, weapons
 
+current_search_text = ""
+
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
@@ -31,7 +33,9 @@ class DefInputHandler(InputHandler):
         self.next_prompt_id = "RMU_CONFISCATION_OVERVIEW"
     
     def handleStringInput(self, result: UserInputResult):
-        pass
+        global current_search_text
+        current_search_text = result.result
+        self.next_prompt_id = "RMU_CONFISCATION_OVERVIEW"
     
     def on_next_prompt_id_changed(self):
         pass
@@ -55,11 +59,13 @@ def get_weapons_str():
     count = 0
     for w in functions.data_iterate_set(weapons_list, 2):
         weapon_type_name = weapon_types.data[w[0]*weapon_types.R_LENGTH+weapon_types.C_NAME]
+        weapon_name = w[1]
         weapon_cart_index = functions.data_find(localdata.weapons_confiscation_cart, localdata.WEAPONS_CONFISCATION_CART_R_LENGTH, localdata.WEAPONS_CONFISCATION_CART_C_WEAPON_INDEX, count)
-        if weapon_cart_index == -1:
-            str += f"[{count}] ({weapon_type_name.upper()}): {w[1]}\n"
-        else:
-            str += f"[{count}] ({weapon_type_name.upper()}): {w[1]}".ljust(50, ".")+f"x{localdata.weapons_confiscation_cart[weapon_cart_index+localdata.WEAPONS_CONFISCATION_CART_C_AMOUNT]}\n"
+        if current_search_text.lower() in weapon_name.lower() or current_search_text == "":
+            if weapon_cart_index == -1:
+                str += f"[{count}] ({weapon_type_name.upper()}): {weapon_name}\n"
+            else:
+                str += f"[{count}] ({weapon_type_name.upper()}): {weapon_name}".ljust(50, ".")+f"x{localdata.weapons_confiscation_cart[weapon_cart_index+localdata.WEAPONS_CONFISCATION_CART_C_AMOUNT]}\n"
 
         count += 1
     return str
@@ -84,6 +90,8 @@ msg = [
         "----------------------------------------------\n"
         "(NOTICE: SELL ALL THE ITEMS INGAME BEFORE PRESSING CONTINUE)\n"
         "TYPE IN NUMBER TO INCREASE CONFISCATING AMOUNT:\n"
+        "TYPE TEXT TO SEARCH WEAPON:\n"
+        "..............\n"
         "TYPE R TO RESET CART\n"
 ]
 
@@ -97,10 +105,11 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
             console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE,
             console_prompt.templates.PromptKeyOptionsTemplate.RESET,
-            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.TYPE_TEXT
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.StringCondition()]}
