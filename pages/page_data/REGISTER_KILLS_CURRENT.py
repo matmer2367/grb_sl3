@@ -8,7 +8,7 @@ from gamedata import scoretype_per_round_effects
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            self.next_prompt_id = ""
+            self.next_prompt_id = "REGISTER_HEADSHOTS_CURRENT"
 
     def handleOptionInput(self, result: UserInputResult):
         localdata.kills_surplus = result.result - localdata.kills_current

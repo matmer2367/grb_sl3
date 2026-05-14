@@ -3,7 +3,7 @@ from Prompt.userInput.Result import UserInputResult
 import functions
 from ..bcolors import bcolors
 import localdata
-from gamedata import unlocking_types, cosmetic_slots, cosmetic_types, cosmetics, weapons, classes, weapon_attachements, vehicles
+from gamedata import unlocking_types, cosmetic_slots, cosmetic_types, cosmetics, weapon_types, weapons, classes, weapon_attachements, vehicles
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -51,10 +51,11 @@ def recieve_weapon_usage_permissions() -> str:
     name = ""
     for val in weapons_unlocked:
         if rpointer == localdata.UNLOCKINGS_C_SLOT_ID:
+            wp_type_name = weapon_types.data[weapons.data[val*weapons.R_LENGTH+weapons.C_WEAPON_TYPE]*weapon_types.R_LENGTH+weapon_types.C_NAME]
             name = weapons.data[val*weapons.R_LENGTH+weapons.C_NAME]
         if rpointer == localdata.UNLOCKINGS_C_VALUE_ID:
             if val == True:
-                str += f"- [{name}]\n"
+                str += f"- [{wp_type_name.upper()}]: {name.upper()}\n"
 
         rpointer += 1
         if rpointer >= rlen:

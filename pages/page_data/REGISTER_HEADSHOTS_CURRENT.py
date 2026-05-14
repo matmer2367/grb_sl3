@@ -8,7 +8,7 @@ from gamedata import scoretype_per_round_effects
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            self.next_prompt_id = ""
+            self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
         localdata.headshots_surplus = result.result - localdata.headshots_current

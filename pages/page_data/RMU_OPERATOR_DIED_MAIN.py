@@ -1,17 +1,22 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import region
 
+revive_price = "MED:240"
+
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            if functions.check_score_values_price_buyable_rawstr("MED:5000"):
-                functions.subtract_from_scores_rawstr("MED:5000")
+            if functions.check_score_values_price_buyable_rawstr(revive_price):
+                functions.subtract_from_scores_rawstr(revive_price)
                 functions.set_score("AS", 0)
                 functions.set_score("BR", 0)
 
+                localdata.unlocking_scoretable = []
+                functions.load_unlocking_table()
                 functions.reset_score_preound_valid()
                 functions.reset_score_surpluses()
                 functions.compute_scores()
@@ -21,7 +26,9 @@ class DefInputHandler(InputHandler):
 
                 functions.save_localdata_to_file()
 
-                self.next_prompt_id = "RMU_MENUE"
+                REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
+                REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_MENUE"
+                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
             else:
                 localdata.kills_pivot_is_set = False
                 localdata.headshots_pivot_is_set = False
@@ -70,7 +77,7 @@ def recieve_current_spawn_location():
 #mandatory
 msg = [
     lambda:
-        f"{functions.get_score_overview_store_string()}\n"
+        f"{functions.get_score_overview_death_screen_string()}\n"
         ".................\n"
         f"Spawn region: {recieve_current_spawn_location().upper()}\n"
         "---STEPS--------------------------------------------\n"
@@ -80,9 +87,9 @@ msg = [
         "4. Sell all items in inventory\n"
         "5. Insert current kills and headshots stats\n"
         "6. Go to menue and apply all pending changes to be made\n"
-        "7. If possible use CheatEngine to reset your ammunition"
+        "7. If possible use CheatEngine to reset your ammunition\n"
         "---NOTICE-------------------------------------------\n"
-        "If you have still MED:5000 available you will pay this amount\n"
+        f"If you have still {revive_price} available you will pay this amount\n"
         "of scoretype so that you will not have to loose all your savefile\n"
         ".................\n"
         "PRESS CONTINUE"
