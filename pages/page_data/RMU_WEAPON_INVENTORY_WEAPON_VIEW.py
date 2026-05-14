@@ -1,6 +1,7 @@
 import random
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+from pages.page_data import RMU_WEAPON_INVENTORY_REMOUNT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, unlocking_types, weapon_states, weapon_supported_attachements, weapon_types, weapon_upgrade_types, weapons
@@ -14,6 +15,7 @@ OPTION_RETRIEVE = 2
 OPTION_UPGRADE_ASSAULT = 3
 OPTION_UPGRADE_ACCURACY = 4
 OPTION_UPGRADE_STEALTH = 5
+OPTION_REMOUNT = 6
 option_list = []
 permitted_buy_weapons_id = []
 permitted_usage_weapons_id = []
@@ -56,6 +58,10 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_STEALTH_LVL] += 1
                 functions.subtract_from_scores_rawstr("CNTR:800")
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+            elif option == OPTION_REMOUNT and functions.check_score_values_price_buyable_rawstr("TCH:2500,CNTR:250"):
+                RMU_WEAPON_INVENTORY_REMOUNT.weapon_to_scramble_id = localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
+                RMU_WEAPON_INVENTORY_REMOUNT.weapon_to_scramble_inv_index = weapon_inventory_index
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_REMOUNT"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -155,6 +161,11 @@ def get_options_str() -> str:
             option_list.append(OPTION_UPGRADE_STEALTH)
             count += 1
         
+        if functions.check_score_values_price_buyable_rawstr("TCH:2500,CNTR:250"):
+            str += f"[{count}] REMOUNT - BASE PRICE: (CNTR:250)\n"
+            option_list.append(OPTION_REMOUNT)
+            count += 1
+
         if get_weapon_id() not in permitted_usage_weapons_id:
             str += f"[-] RETRIVE - YOU CANNOT RETRIVE DUE TO NOT HAVING PERMISSION TO USE\n"
             count += 1
