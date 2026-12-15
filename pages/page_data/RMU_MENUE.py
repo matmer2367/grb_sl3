@@ -32,14 +32,12 @@ class DefInputHandler(InputHandler):
         if result.result == 9:
             self.next_prompt_id = "RMU_SEE_RULES"
         if result.result == 10:
-            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+            self.next_prompt_id = "RMU_OPERATOR_DIED_CONFIRM"
         if result.result == 11:
             self.next_prompt_id = "RMU_TIPPS"
         if result.result == 12:
-            self.next_prompt_id = "RMU_RANKINGS"
-        if result.result == 13:
             self.next_prompt_id = "RMU_RESET_SAVE"
-        if result.result == 14:
+        if result.result == 13:
             functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
@@ -108,7 +106,6 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),
             console_prompt.PromptNumeratedOption("[TIPPS]"),
-            console_prompt.PromptNumeratedOption("[RANKINGS]"),
             console_prompt.PromptNumeratedOption("[RESET SAVE DATA]"),
             console_prompt.PromptNumeratedOption("[EXIT GAME]")
     ],

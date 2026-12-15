@@ -1,6 +1,6 @@
 import localdata
 import random
-from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_effects, teammates, teammates_allowed_weapontypes, teammates_clothing_colors, teams, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items, weapon_types, weapons
+from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_effects, teammates, teammates_allowed_weapontypes, teammates_clothing_colors, teams, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items, weapon_types, weapons, temporary_values
 import yaml
 
 def data_iterate_index(data: list, r_len: int):
@@ -78,6 +78,21 @@ def load_score() -> None:
         dscore.append(0)                            #NUM_VALUE
         dss.append(d[i*rlen+scoretypes.C_CODE])
         dss.append(0)
+
+def sync_scores_with_scoretypes() -> None:
+    '''
+    Brings localdata.score / score_surpluses in line with scoretypes.py (same order, same length).
+    Needed so that saves written before a new score type existed get the new type with value 0.
+    '''
+    def rebuild(old: list, rlen: int) -> list:
+        old_values = {old[i*rlen]: old[i*rlen+1] for i in range(old.__len__() // rlen)}
+        res = []
+        for code in data_select_columns(scoretypes.data, scoretypes.R_LENGTH, scoretypes.C_CODE):
+            res.append(code)
+            res.append(old_values.get(code, 0))
+        return res
+    localdata.score = rebuild(localdata.score, localdata.SCORE_R_LENGTH)
+    localdata.score_surpluses = rebuild(localdata.score_surpluses, localdata.SCORE_SURPLUS_R_LENGTH)
 
 def get_score_value(type: str) -> int:
     d = localdata.score
@@ -200,6 +215,23 @@ def compute_scores():
                 values = get_score_values_types_rawstr(comp_score_required_str)
                 set_score(score_code, dscore[j*dscorerlen+scoretypes.C_LAMBDA_COMPUTATION](*values))
                 break
+
+# TEMPORARY VALUES (see gamedata/temporary_values.py) - never saved
+temp_values = {}
+
+def compute_temp_values(as_points: float, br_points: float) -> None:
+    '''Calculates all temporary values from the raw round points of AS and BR.'''
+    temp_values.clear()
+    d = temporary_values.data
+    rlen = temporary_values.R_LENGTH
+    for i in range(d.__len__() // rlen):
+        temp_values[d[i*rlen+temporary_values.C_CODE]] = d[i*rlen+temporary_values.C_LAMBDA](as_points, br_points)
+
+def get_temp_value(code: str, default: float = None) -> float:
+    return temp_values.get(code, default)
+
+def clear_temp_values() -> None:
+    temp_values.clear()
 
 def unlocking_type_is_randomize_req(type_id: int) -> bool:
     d = unlocking_types.data
@@ -541,28 +573,18 @@ def load_localdata_from_file() -> bool:
     for k in SAVE_KEYS:
         if k in data:
             setattr(localdata, k, data[k])
+    sync_scores_with_scoretypes()
     return True
 
-SAVE_ARCHIVE_DIR = "save_backups"
-
-def reset_save_data() -> str:
+def reset_save_data() -> None:
     '''
-    Resets the running game: archives the current save (timestamped copy in save_backups/),
-    deletes the active save files and resets all in-memory data to its defaults.
-    Returns the path of the archived copy ("" if there was nothing to archive).
-    After this the start screen has to be shown (it loads a fresh state).
+    Resets the running game WITHOUT any backup: deletes the save files and resets all
+    in-memory data to its defaults. Afterwards the start screen has to be shown (it loads a fresh state).
     '''
-    import os, shutil, importlib, datetime
-    archived = ""
-    save_functions_ok = save_localdata_to_file() if not localdata.skip_load else False
-    if os.path.exists(SAVE_FILE):
-        os.makedirs(SAVE_ARCHIVE_DIR, exist_ok=True)
-        archived = os.path.join(SAVE_ARCHIVE_DIR, f"save_{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.yml")
-        shutil.copy2(SAVE_FILE, archived)
+    import os, importlib
     for path in (SAVE_FILE, SAVE_BACKUP_FILE):
         if os.path.exists(path):
             os.remove(path)
     skip_load = localdata.skip_load
     importlib.reload(localdata)
     localdata.skip_load = skip_load
-    return archived

@@ -3,6 +3,7 @@ from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, unlocking_types
+from pages.page_data import RMU_SELL_SUMMARY
 
 current_search_text = ""
 
@@ -15,6 +16,7 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_SELL_RESSOURCE_MAIN"
         if result.result == "c":
             functions.add_sell_values_to_score_surpluses()
+            RMU_SELL_SUMMARY.sold_items = get_sold_items_for_summary()
             reset_sell_card()
             self.next_prompt_id = "REGISTER_KILLS_CURRENT"
 
@@ -103,6 +105,14 @@ def add_to_sell_item(item_id: int):
     elif item_id < items.data.__len__()//items.R_LENGTH:
         d.append(item_id)
         d.append(1)
+
+def get_sold_items_for_summary() -> list:
+    d = localdata.selling_cart
+    drlen = localdata.SELLING_CART_R_LENGHT
+    return [
+        (items.data[d[i*drlen+localdata.SELLING_CART_ITEM_ID]*items.R_LENGTH+items.C_NAME], d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT])
+        for i in range(d.__len__() // drlen)
+    ]
 
 def reset_sell_card():
     localdata.selling_cart.clear()

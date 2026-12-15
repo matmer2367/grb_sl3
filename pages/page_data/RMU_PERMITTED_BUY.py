@@ -2,7 +2,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import teams, unlocking_types, items, vehicles, weapons
+from gamedata import teams, unlocking_types, items, vehicles
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -40,26 +40,6 @@ def recieve_item_buy_permissions() -> str:
 
     return str
 
-def recieve_current_weapons_buy_permissions_table():
-    str = ""
-    weapons_list = functions.get_unlockings_filter(unlocking_types.WEAPON_BUY_PERMISSION)
-
-    rlen = localdata.UNLOCKINGS_R_LENGTH
-    rpointer = 0
-    
-    name = ""
-    for val in weapons_list:
-        if rpointer == localdata.UNLOCKINGS_C_SLOT_ID:
-            name = weapons.data[val*weapons.R_LENGTH+weapons.C_NAME]
-        if rpointer == localdata.UNLOCKINGS_C_VALUE_ID:
-            if val == True:
-                str += f"- [{name}]\n"
-
-        rpointer += 1
-        if rpointer >= rlen:
-            rpointer = 0
-    return str
-
 def recieve_vehicle_spawn_permissions() -> str:
     str = ""
 
@@ -88,10 +68,6 @@ msg = [
         "ITEMS BUY PERMISSIONS:\n"
         "-----------------------------\n"
         f"{recieve_item_buy_permissions()}"
-        "-----------------------------\n"
-        "WEAPON BUY PERMISSIONS:\n"
-        "-----------------------------\n"
-        f"{recieve_current_weapons_buy_permissions_table()}"
         "-----------------------------\n"
         "VEHICLE TO SPAWN PERMITTED:\n"
         "-----------------------------\n"

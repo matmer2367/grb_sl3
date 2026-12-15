@@ -60,7 +60,8 @@ try:
         ph.reset_requested_next_prompt_id()
 
         # AUTOSAVE: every time a page that is not the start screen was left (state is loaded by then)
-        if previous_prompt_id != pages.initial_page_id and current_prompt_id != pages.initial_page_id:
+        # (not after a save reset: the state is empty until the start screen loads it)
+        if previous_prompt_id not in (pages.initial_page_id, "RMU_RESET_SAVE") and current_prompt_id != pages.initial_page_id:
             autosave()
 except (KeyboardInterrupt, EOFError):
     print("\nInterrupted - saving...")
