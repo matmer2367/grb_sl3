@@ -21,7 +21,9 @@ class InputHandler:
         pass
 
 class Prompt:
-    def __init__(self, id: int, console_prompt: Cons_Prompt, input_handler: InputHandler, extra_conditions: List[Condition.InputCondition] = []):
+    def __init__(self, id: int, console_prompt: Cons_Prompt, input_handler: InputHandler, extra_conditions: List[Condition.InputCondition] = None):
+        if extra_conditions is None:
+            extra_conditions = []
         self.id = id
         self.console_prompt = console_prompt
         self.input_handler = input_handler

@@ -4,7 +4,9 @@ from .Condition import *
 from .Result import IntResult, SingularCharResult, UserInputResult
 from .resultflags import ResultFlags
 
-def recieve_user_input(conditions: List[InputCondition] = [], msg: str = ""):
+def recieve_user_input(conditions: List[InputCondition] = None, msg: str = ""):
+    if conditions is None:
+        conditions = []
     expected_chars = []
     number_range = [0,0]
     any_char_amount_input = False

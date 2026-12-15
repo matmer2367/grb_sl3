@@ -164,7 +164,8 @@ def check_score_values_price_buyable_rawstr(types: str) -> bool:
         sentence = sentence.split(":")
         type = sentence[0]
         value = int(sentence[1])
-        if get_score_value(type) < value:
+        current = get_score_value(type)
+        if current is None or current < value:
             return False
     return True
 
@@ -298,13 +299,14 @@ def get_new_teammate_random__top_color_id():
 
 def pick_teammate_id() -> int:
     '''
-    looks into localdata already assigned teammates and returns a id (index+rlen)
+    Returns the id (index in teammates.data) of a random teammate that is not yet in the team.
+    Returns -1 if every teammate is already assigned.
     '''
-    teammates_ids_cp = data_select_columns(teammates.data, teammates.R_LENGTH, teammates.C_NAME)
-    teammates_aas = localdata.current_teammates
-    for v in teammates_aas:
-        teammates_ids_cp.pop(teammates_ids_cp.index(v))
-    return random.choice(range(teammates_ids_cp.__len__()))
+    total = teammates.data.__len__() // teammates.R_LENGTH
+    free_ids = [i for i in range(total) if i not in localdata.current_teammates]
+    if free_ids.__len__() == 0:
+        return -1
+    return random.choice(free_ids)
 
 # clear unblocks array before executing, for enabling downgrading
 def unblock_unlockings():
@@ -473,62 +475,94 @@ def update_job_and_offerings() -> bool:
         return False
     return True
 
-def save_localdata_to_file():
-    data = {
-        "score": localdata.score,
-        "score_surpluses": localdata.score_surpluses,
-        "unlocking_scoretable": localdata.unlocking_scoretable,
-        "unlockings": localdata.unlockings,
-        "changed_unlockings": localdata.changed_unlockings,
-        "team_offerings": localdata.team_offerings,
-        "current_team_id": localdata.current_team_id,
-        "current_rules_text": localdata.current_rules_text,
-        "spawn_region": localdata.spawn_region,
-        "selling_cart": localdata.selling_cart,
-        "weapons_confiscation_cart": localdata.weapons_confiscation_cart,
-        "weapons_storage": localdata.weapons_storage,
-        "job_offerings": localdata.job_offerings,
-        "job_offerings_notification": localdata.job_offerings_notification,
-        "current_teammates": localdata.current_teammates,
-        "registered_outposts": localdata.registered_outposts,
-        "kills_pivot_is_set": localdata.kills_pivot_is_set,
-        "headshots_pivot_is_set": localdata.headshots_pivot_is_set,
-        "kills_pivot": localdata.kills_pivot,
-        "headshots_pivot": localdata.headshots_pivot,
-        "kills_current": localdata.kills_current,
-        "headshots_current": localdata.headshots_current,
-        "kills_surplus": localdata.kills_surplus,
-        "headshots_surplus": localdata.headshots_surplus
-    }
-    with open("save_data.yml", "w") as f:
-        yaml.safe_dump(data, f)
+SAVE_FILE = "save_data.yml"
+SAVE_BACKUP_FILE = "save_data.yml.bak"
 
-def load_localdata_from_file():
-    if localdata.skip_load:
-        return
-    with open("save_data.yml", "r") as f:
+# (localdata attribute names that are persisted)
+SAVE_KEYS = [
+    "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
+    "team_offerings", "current_team_id", "current_rules_text", "spawn_region", "selling_cart",
+    "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
+    "current_teammates", "registered_outposts", "kills_pivot_is_set", "headshots_pivot_is_set",
+    "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus"
+]
+
+def save_localdata_to_file() -> bool:
+    '''
+    Saves atomically (temp file + replace) and keeps the previous save as .bak.
+    Returns True on success. Never raises, so a failing save cannot crash the game.
+    '''
+    import os
+    try:
+        data = {k: getattr(localdata, k) for k in SAVE_KEYS}
+        tmp = SAVE_FILE + ".tmp"
+        with open(tmp, "w") as f:
+            yaml.safe_dump(data, f)
+        if os.path.exists(SAVE_FILE):
+            try:
+                os.replace(SAVE_FILE, SAVE_BACKUP_FILE)
+            except OSError:
+                pass
+        os.replace(tmp, SAVE_FILE)
+        return True
+    except Exception as e:
+        print(f"WARNING: could not save ({e})")
+        return False
+
+def _read_save_file(path: str):
+    with open(path, "r") as f:
         data = yaml.safe_load(f)
-        localdata.score = data["score"]
-        localdata.score_surpluses = data["score_surpluses"]
-        localdata.unlocking_scoretable = data["unlocking_scoretable"]
-        localdata.unlockings = data["unlockings"]
-        localdata.changed_unlockings = data["changed_unlockings"]
-        localdata.team_offerings = data["team_offerings"]
-        localdata.current_team_id = data["current_team_id"]
-        localdata.current_rules_text = data["current_rules_text"]
-        localdata.spawn_region = data["spawn_region"]
-        localdata.selling_cart = data["selling_cart"]
-        localdata.weapons_confiscation_cart = data["weapons_confiscation_cart"]
-        localdata.weapons_storage = data["weapons_storage"]
-        localdata.job_offerings = data["job_offerings"]
-        localdata.job_offerings_notification = data["job_offerings_notification"]
-        localdata.current_teammates = data["current_teammates"]
-        localdata.registered_outposts = data["registered_outposts"]
-        localdata.kills_pivot_is_set = data["kills_pivot_is_set"]
-        localdata.headshots_pivot_is_set = data["headshots_pivot_is_set"]
-        localdata.kills_pivot = data["kills_pivot"]
-        localdata.headshots_pivot = data["headshots_pivot"]
-        localdata.kills_current = data["kills_current"]
-        localdata.headshots_current = data["headshots_current"]
-        localdata.kills_surplus = data["kills_surplus"]
-        localdata.headshots_surplus = data["headshots_surplus"]
+    if not isinstance(data, dict):
+        raise ValueError("save file is empty or invalid")
+    return data
+
+def load_localdata_from_file() -> bool:
+    '''
+    Loads the save. Falls back to the .bak file if the main file is missing/corrupt.
+    Keys missing in the file keep their default value. Returns True if something was loaded.
+    '''
+    import os
+    if localdata.skip_load:
+        return False
+    data = None
+    for path in (SAVE_FILE, SAVE_BACKUP_FILE):
+        if not os.path.exists(path):
+            continue
+        try:
+            data = _read_save_file(path)
+            if path == SAVE_BACKUP_FILE:
+                print("WARNING: save_data.yml unreadable, loaded backup instead.")
+            break
+        except Exception as e:
+            print(f"WARNING: could not read {path} ({e})")
+    if data is None:
+        print("No save file found, starting with a fresh state.")
+        return False
+    for k in SAVE_KEYS:
+        if k in data:
+            setattr(localdata, k, data[k])
+    return True
+
+SAVE_ARCHIVE_DIR = "save_backups"
+
+def reset_save_data() -> str:
+    '''
+    Resets the running game: archives the current save (timestamped copy in save_backups/),
+    deletes the active save files and resets all in-memory data to its defaults.
+    Returns the path of the archived copy ("" if there was nothing to archive).
+    After this the start screen has to be shown (it loads a fresh state).
+    '''
+    import os, shutil, importlib, datetime
+    archived = ""
+    save_functions_ok = save_localdata_to_file() if not localdata.skip_load else False
+    if os.path.exists(SAVE_FILE):
+        os.makedirs(SAVE_ARCHIVE_DIR, exist_ok=True)
+        archived = os.path.join(SAVE_ARCHIVE_DIR, f"save_{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.yml")
+        shutil.copy2(SAVE_FILE, archived)
+    for path in (SAVE_FILE, SAVE_BACKUP_FILE):
+        if os.path.exists(path):
+            os.remove(path)
+    skip_load = localdata.skip_load
+    importlib.reload(localdata)
+    localdata.skip_load = skip_load
+    return archived

@@ -34,7 +34,8 @@ def get_weapon_model_name():
 def get_weapon_type_name():
     if weapon_retrieved_inventory_id == -1:
         return ""
-    type_id = weapons.data[weapon_retrieved_inventory_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE]
+    wp_id = localdata.weapons_storage[weapon_retrieved_inventory_id*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
+    type_id = weapons.data[wp_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE]
     return weapon_types.data[type_id*weapon_types.R_LENGTH+weapon_types.C_NAME]
 
 def is_weapon_cleaned() -> bool:

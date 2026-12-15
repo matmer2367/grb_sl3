@@ -80,11 +80,11 @@ data = [
     None, None, None, 1,
 
     # BR
-    "BR,CV", lambda BR,CV: BR>=10 and (BR/CV>=2 if CV>0 else True), None, 2,
-    "BR,CV", lambda BR,CV: BR>=30 and (BR/CV>=3 if CV>0 else True), None, 3,
-    "BR,CV", lambda BR,CV: BR>=50 and (BR/CV>=4 if CV>0 else True), None, 4,
-    "BR,CV", lambda BR,CV: BR>=70 and (BR/CV>=5 if CV>0 else True), None, 5,
-    "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=6 if CV>0 else True), None, 6,
+    "BR,CV", lambda BR,CV: BR>=10 and (BR/CV>=1/6 if CV>0 else True), None, 2,
+    "BR,CV", lambda BR,CV: BR>=30 and (BR/CV>=1/2 if CV>0 else True), None, 3,
+    "BR,CV", lambda BR,CV: BR>=50 and (BR/CV>=1 if CV>0 else True), None, 4,
+    "BR,CV", lambda BR,CV: BR>=70 and (BR/CV>=5/2 if CV>0 else True), None, 5,
+    "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=16/5 if CV>0 else True), None, 6,
 
     # CQC BR
     "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=1/6 if CV>0 else True), None, 7,
@@ -117,7 +117,7 @@ data = [
     "CNTR", lambda CNTR: CNTR>=15000, None, 18,
 
     # NT H MED
-    "MED", lambda MED: MED>=20000, None, 19,
+    "MED", lambda MED: MED>=2000, None, 19,
 
     # NT AS C
     "AS", lambda AS: AS>=20000, None, 20,

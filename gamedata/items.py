@@ -56,6 +56,7 @@ data = [
     "Carbon Armor Plate", item_types.RESSOURCE, "CNTR:75",
     "Reactive Armor Plate", item_types.RESSOURCE, "CNTR:125",
     "Embedded AI Core", item_types.RESSOURCE, "TCH:600",
+    "Dedicated AI Core", item_types.RESSOURCE, "TCH:1750",
     "Aluminium Armor Plate", item_types.RESSOURCE, "CNTR:500",
     "Standard Weapon Parts", item_types.RESSOURCE, "CNTR:50",
     "Improved Weapon Parts", item_types.RESSOURCE, "CNTR:70",
