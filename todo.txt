@@ -4,3 +4,11 @@ FROM GRBSL 1:
 
 FUTURE FEATURES:
 - creating a page to view all rankings and their unlocks
+
+UNLOCK CONDITION IDEAS (details to be decided while brainstorming):
+- 1. headshot/CQC players: reward a MLK threshold (PK is not saved, so it can not be used in a condition)
+- 2. low profile: inverted condition, e.g. AS <= X (AS should stay low for most jobs)
+- 3. outpost hunter: threshold on LB (resets to 0 after every report, so it only counts per report)
+- 4. medic tier: second MED threshold, e.g. for syringe mk.2 (mk.1 needs MED >= 2000)
+- 5. wealthy: threshold on CV or CNTR for expensive purchases
+- 6. world state: condition tied to active world parameters (e.g. resistance active or MLK level 3+)

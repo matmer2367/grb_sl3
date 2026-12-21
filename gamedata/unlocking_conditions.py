@@ -67,6 +67,25 @@ ECHELON_COUNTERMEASURE_UPGRADES_LEN = 2
 GOVERNMENT_AGENCY_UPGRADES_I_START = ECHELON_COUNTERMEASURE_UPGRADES_I_START+ECHELON_COUNTERMEASURE_UPGRADES_LEN
 GOVERNMENT_AGENCY_UPGRADES_LEN = 1
 
+# MLK (Mercyless Killer): makes the WORLD harder (world parameters), never touches jobs.
+# These rows are at the END of data. Do not insert rows in front of them: saved unlocking tables
+# refer to condition ids by position. (checked by the assert at the bottom)
+MLK_WORLD_LVL_1 = 46
+MLK_WORLD_LVL_2 = 47
+MLK_WORLD_LVL_3 = 48
+MLK_WORLD_LVL_4 = 49
+
+# Change muzzle (switch suppressor): team Echelon | Countermeasure AND CQC (BR) AND CNTR.
+# Also at the END (after the MLK rows), so no existing condition id moves.
+MUZZLE_SWITCH_UNLOCK = 50
+
+# ADJUST: ratio MLK/CV needed for each world level
+# (the more civil the player gets, the less MLK counts)
+MLK_WORLD_LVL_1_MIN = 0.05
+MLK_WORLD_LVL_2_MIN = 0.10
+MLK_WORLD_LVL_3_MIN = 0.20
+MLK_WORLD_LVL_4_MIN = 0.30
+
 C_REQ_SCORETYPES = 0
 C_LAMBDA_FUNC = 1
 C_REQUIRED_TEAM = 2 # Team to be part of required
@@ -169,4 +188,16 @@ data = [
 
     # Government Agency Upgrades
     "CNTR,CV", lambda CNTR,CV: CNTR/CV>=2/5 if CNTR>0 and CV>0 else False, teams.GOVERNMENT_AGENCY, 103,
+
+    # WORLD PARAMS MLK (Mercyless Killer) - keep these as the LAST rows
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_1_MIN if CV>0 else True), None, 26,
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_2_MIN if CV>0 else True), None, 27,
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_3_MIN if CV>0 else True), None, 28,
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_4_MIN if CV>0 else True), None, 29,
+
+    # CHANGE MUZZLE: Echelon | Countermeasure team AND CQC (BR) AND CNTR
+    "BR,CV,CNTR", lambda BR,CV,CNTR: BR>=100 and (BR/CV>=1/6 if CV>0 else True) and CNTR>=2500, teams.ECHELON_COUNTERMEASURE, 104,
 ]
+
+assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 5, "MLK condition ids do not match their position in data"
+assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 1, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"

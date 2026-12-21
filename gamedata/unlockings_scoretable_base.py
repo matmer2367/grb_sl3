@@ -585,14 +585,15 @@ data = [
     type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
     type.RULE_IN_TEXT, cond.BASE, 4, "You are not allowed to clean your weapons except the first time when the retrival message intructs you to do it",
     type.RULE_IN_TEXT, cond.BASE, 6, "You cannot buy any weapons without [WEAPON INVENTORY] giving you the instruction for it",
-    type.RULE_IN_TEXT, cond.BASE, 7, "You are not allowed to change the attachements of your weapons inside your inventory",
+    type.RULE_IN_TEXT, cond.BASE, 7, "You should not change the attachments of your weapons inside your inventory, unless the menus instruct you to do so",
     type.RULE_IN_TEXT, cond.BASE, 8, "Looted weapons always have the standard attachements to it, so if you want to use them and they are permitted, equip these attachements:\n"
     "- [MUZZLE]: STANDARD MUZZLE\n"
     "- [RAILS]: RAIL COVER\n"
     "- [SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT\n"
     "\t(If using DMR or Sniper without having these optics selectable, use SLX5)\n"
     "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
-    "- [MAGAZINES]: STANDARD MAGAZINE",
+    "- [MAGAZINES]: STANDARD MAGAZINE\n"
+    "If your permitted weapon cannot be fitted with these attachements, confiscate the weapon first and then retrieve it from there. When you retrieve it, the correct attachements for it are shown and set up.",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -692,6 +693,7 @@ data = [
     # POLICE SCOUT STATS
     type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_GARAGE_AT_BIWOUAC, setting_states.SETSTATE_ALL,
     type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+    type.SETTING, cond.POLICE_SCOUT_BASE, settings.SETTING_CLASS_TECHNIQUE, setting_states.SETSTATE_ALWAYS,
 
     type.COSMETIC, cond.POLICE_SCOUT_BASE, cosmetic_slots.TOP, cosmetics.TOP_CYRE_G4_COMBAT_SHIRT_ROLLED_UP,
     type.COSMETIC, cond.POLICE_SCOUT_BASE, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_OLIVE_GREEN,
@@ -838,6 +840,9 @@ data = [
     type.SETTING, cond.ECHELON_COUNTERMEASURE_UPGRADES_I_START+2, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
     type.SETTING, cond.ECHELON_COUNTERMEASURE_UPGRADES_I_START+2, settings.SETTING_CLASS_TECHNIQUE, setting_states.SETSTATE_ALWAYS,
 
+    # CHANGE MUZZLE (team Echelon | Countermeasure AND CQC AND CNTR), see unlocking_conditions.MUZZLE_SWITCH_UNLOCK
+    type.SETTING, cond.MUZZLE_SWITCH_UNLOCK, settings.SETTING_KEY_CAN_SWITCH_MUZZLE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
+
     # Government agency
     type.CLASS_TO_USE, cond.GOVERNMENT_AGENCY_BASE, None, classes.SHARPSHOOTER,
     type.COSMETIC, cond.GOVERNMENT_AGENCY_BASE, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
@@ -849,5 +854,11 @@ data = [
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MUZZLE_DMR_SUPPRESSOR, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MUZZLE_DMR_STANDARD_MUZZLE, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.MAGAZINE_DMR_STANDARD_MAGAZINE, True,
-    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.SCOPES_TA31H_SIGHT, True
+    type.WEAPON_ATTACHEMENT_PERSMISSON, cond.GOVERNMENT_AGENCY_BASE, weapon_attachements.SCOPES_TA31H_SIGHT, True,
+
+    # MLK (Mercyless Killer): the world gets harder, level by level (keep these as the LAST rows)
+    type.SETTING, cond.MLK_WORLD_LVL_1, settings.SETTING_WORLDPARAMS_HELICOPTER_PATROULS_ARE_ACTIVE, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.MLK_WORLD_LVL_2, settings.SETTING_WORLDPARAMS_AZRAEL_PATROULS_ARE_ACTIVE, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.MLK_WORLD_LVL_3, settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, setting_states.SETSTATE_ACTIVE,
+    type.SETTING, cond.MLK_WORLD_LVL_4, settings.SETTING_WORLDPARAMS_OPERATION_AMBER_SKY_IS_ACTIVE, setting_states.SETSTATE_ACTIVE
 ]
