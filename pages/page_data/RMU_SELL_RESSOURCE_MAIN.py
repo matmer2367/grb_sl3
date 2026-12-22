@@ -80,10 +80,14 @@ def get_cart_total_win_amount_str():
     return str
 
 def item_is_permitted_to_buy(item_id: int) -> bool:
+    # rows of the unlockings table are localdata.UNLOCKINGS_R_LENGTH wide (type, slot, value, order),
+    # NOT unlocking_types.R_LENGTH. Using the wrong stride made the order number of a row (e.g. 19)
+    # match as a slot id, which blocked the item with that id (Integrated Chipset = 19).
     permitted_buyables = functions.get_unlockings_filter(unlocking_types.ITEM_BUY_PERMISSION)
-    for i in functions.data_iterate_index(permitted_buyables, unlocking_types.R_LENGTH):
+    for i in functions.data_iterate_index(permitted_buyables, localdata.UNLOCKINGS_R_LENGTH):
         if permitted_buyables[i+localdata.UNLOCKINGS_C_SLOT_ID] == item_id:
-            return permitted_buyables[i+localdata.UNLOCKINGS_C_VALUE_ID]
+            return bool(permitted_buyables[i+localdata.UNLOCKINGS_C_VALUE_ID])
+    return False
 
 def add_to_sell_item(item_id: int):
     if item_is_permitted_to_buy(item_id):

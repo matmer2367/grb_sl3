@@ -491,15 +491,20 @@ def update_job_and_offerings() -> bool:
     RETURNS TRUE IF YOU ARE STILL QUALIFIED FOR THE QURRENT JOB
     '''
     dj = localdata.job_offerings
+    # ids offered before this update (job_offerings is saved, so this also holds across sessions)
+    previously_offered = set(dj[i] for i in data_iterate_index(dj, localdata.JOB_OFFERINGS_R_LENGTH))
     dj.clear()
     # Check for job offerings
     for i in data_iterate_index(teams.data, teams.R_LENGTH):
         if teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])):
-            dj.append(i//teams.R_LENGTH)
+            team_id = i//teams.R_LENGTH
+            dj.append(team_id)
             dj.append(teams.data[i+teams.C_NAME])
             dj.append(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])
             dj.append(teams.data[i+teams.C_COSMETIC_PATCH_ID_UNLOCK])
-            localdata.job_offerings_notification = True
+            # notify only for offers that were not in the previous list
+            if team_id not in previously_offered:
+                localdata.job_offerings_notification = True
     # Check if you still qualified for current job
     i = localdata.current_team_id*teams.R_LENGTH
     if not (teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA]))):
