@@ -1,5 +1,6 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+import functions
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -20,10 +21,11 @@ class DefInputHandler(InputHandler):
 #mandatory
 msg = [
     lambda:
+        f"{functions.get_score_overview_death_screen_string()}\n"
         "!!! OPERATOR DIED !!!\n"
         ".................\n"
         "ARE YOU SURE YOUR OPERATOR DIED?\n"
-        "You will pay with MED. Otherwise your savefile will be reset.\n"
+        "You will pay MED:240. Otherwise your savefile will be reset.\n"
         ".................\n"
         "ARE YOU SURE?"
 ]

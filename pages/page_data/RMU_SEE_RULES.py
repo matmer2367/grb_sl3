@@ -4,6 +4,7 @@ from ..bcolors import bcolors
 import localdata
 from utils import text_list
 from gamedata import teams
+import functions
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -20,6 +21,8 @@ class DefInputHandler(InputHandler):
         pass
 
 def recieve_current_rules_list():
+    # rebuild from the unlockings, so changes to the rule texts show up without waiting for an entry/job/death event
+    functions.update_rules_text()
     rules = localdata.current_rules_text
     drlen = localdata.RULES_TEXT_R_LENGTH
     items = [rules[i*drlen+localdata.RULES_TEXT_CONTENT] for i in range(rules.__len__() // drlen)]

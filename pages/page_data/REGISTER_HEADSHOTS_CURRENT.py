@@ -43,7 +43,11 @@ class DefInputHandler(InputHandler):
         new_br = scoretype_per_round_effects.data[5](lib_score, br_surplus)
 
         # temporary values (e.g. PK) only live during this calculation
-        functions.compute_temp_values(localdata.kills_surplus*10, localdata.headshots_surplus*10)
+        # PK = ((headshots + CQC kills) / (headshots + CQC kills + normal kills)) ^ 1.5
+        # The game counts CQC kills as kills too, so they are taken out of the normal kills.
+        counter = localdata.headshots_surplus + localdata.cqc_surplus
+        normal_kills = max(0, localdata.kills_surplus - counter)
+        functions.compute_temp_values(counter, normal_kills)
 
         # newBR is split by PK:
         #   BR  = BR  + newBR * (1 - PK)   (sloppy play: normal kills between the headshots)
@@ -62,13 +66,17 @@ class DefInputHandler(InputHandler):
         functions.reset_score_surpluses()
         functions.compute_scores()
         functions.update_job_and_offerings()
+        # teammates (and their headsets) only last for this round: clear them before unlockings are recalculated
+        had_teammates = localdata.current_teammates.__len__() > 0
+        localdata.current_teammates.clear()
         functions.unblock_unlockings()
+
+        localdata.round_number += 1
 
         fill_sell_summary(scores_before, surpluses)
         functions.clear_temp_values()
 
-        if localdata.current_teammates.__len__() > 0:
-            localdata.current_teammates.clear()
+        if had_teammates:
             RMU_SELL_SUMMARY.next_id = "RMU_NEW_TEAMMATE_NOTIFY_DEEQUIP"
         else:
             RMU_SELL_SUMMARY.next_id = "RMU_MENUE"

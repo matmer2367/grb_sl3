@@ -1,6 +1,6 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
-import localdata
+import localdata, functions
 from ..bcolors import bcolors
 from . import REGISTER_HEADSHOTS_PIVOT
 
@@ -17,7 +17,7 @@ class DefInputHandler(InputHandler):
 
         if not localdata.headshots_pivot_is_set:
             self.next_prompt_id = "REGISTER_HEADSHOTS_PIVOT"
-            REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_MENUE"
+            REGISTER_HEADSHOTS_PIVOT.next_id = functions.pivots_done_next_page()
         else:
             self.next_prompt_id = next_id
     

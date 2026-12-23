@@ -1,7 +1,7 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
-import localdata
+import localdata, functions
 from gamedata import unlocking_types, settings, setting_states, cosmetics
 
 class DefInputHandler(InputHandler):
@@ -11,8 +11,8 @@ class DefInputHandler(InputHandler):
         if result.result == "u":
             self.next_prompt_id = "RMU_SEE_SETTINGS_PENDING"
         if result.result == "m":
-            localdata.changed_unlockings.clear()
-            localdata.job_offerings_notification = False
+            # only the settings notifications are marked as read
+            functions.mark_changed_unlockings_read(unlocking_types.SETTING)
             self.next_prompt_id = "RMU_SEE_SETTINGS_PENDING"
 
     def handleOptionInput(self, result: UserInputResult):

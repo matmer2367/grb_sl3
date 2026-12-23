@@ -9,6 +9,11 @@ class DefInputHandler(InputHandler):
         if result.result == "q":
             functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
+        if result.result == "m":
+            # marks every remaining notification as read
+            localdata.changed_unlockings.clear()
+            localdata.job_offerings_notification = False
+            self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
         if result.result == 0:
@@ -34,10 +39,12 @@ class DefInputHandler(InputHandler):
         if result.result == 10:
             self.next_prompt_id = "RMU_OPERATOR_DIED_CONFIRM"
         if result.result == 11:
-            self.next_prompt_id = "RMU_TIPPS"
+            self.next_prompt_id = "RMU_STATISTICS"
         if result.result == 12:
-            self.next_prompt_id = "RMU_RESET_SAVE"
+            self.next_prompt_id = "RMU_TIPPS"
         if result.result == 13:
+            self.next_prompt_id = "RMU_RESET_SAVE"
+        if result.result == 14:
             functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
@@ -105,15 +112,17 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),
+            console_prompt.PromptNumeratedOption("[STATISTICS]"),
             console_prompt.PromptNumeratedOption("[TIPPS]"),
             console_prompt.PromptNumeratedOption("[RESET SAVE DATA]"),
             console_prompt.PromptNumeratedOption("[EXIT GAME]")
     ],
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.MARK_AS_READ
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": []}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("m")]}

@@ -5,8 +5,7 @@
 #
 # C_CODE:     short code of the value (used with functions.get_temp_value(code))
 # C_NAME:     readable name
-# C_LAMBDA:   calculation, gets the (raw) round points AS and BR
-#             (AS = kills of the round * 10, BR = headshots of the round * 10)
+# C_LAMBDA:   calculation, gets the counted kills (headshots + CQC) and the normal kills of the round (raw counts)
 
 C_CODE = 0
 C_NAME = 1
@@ -14,19 +13,20 @@ C_LAMBDA = 2
 
 R_LENGTH = C_LAMBDA+1
 
-PK_EXPONENT = 0.3  # adjust here
+PK_EXPONENT = 1.5  # adjust here
 
-def _professional_killing(AS: float, BR: float) -> float:
+def _professional_killing(counter: float, normal_kills: float) -> float:
     '''
-    PK = (BR / AS) ^ 0.3  (= BR^0.3 / AS^0.3), capped to 1
-    - only headshot kills (BR >= AS)  -> 1
-    - every normal kill lowers it, the exponent 0.3 makes the drop slow at first and
-      steeper the fewer headshots there are, converging to 0
-    - no kills at all (AS = 0) or no headshots (BR = 0) -> 0
+    PK = (counter / (counter + normal_kills)) ^ 1.5, capped to 1
+    counter = headshots + CQC kills of the round
+    - only counted kills (normal_kills = 0)  -> 1
+    - every normal kill lowers it, the higher the exponent the harder normal kills hit
+    - no counted kills -> 0
     '''
-    if AS <= 0 or BR <= 0:
+    total = counter + normal_kills
+    if counter <= 0 or total <= 0:
         return 0.0
-    return min(1.0, (BR / AS) ** PK_EXPONENT)
+    return min(1.0, (counter / total) ** PK_EXPONENT)
 
 data = [
     "PK", "Professional Killing", _professional_killing,

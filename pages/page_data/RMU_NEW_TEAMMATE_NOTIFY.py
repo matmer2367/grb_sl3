@@ -10,6 +10,8 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "y":
             localdata.current_teammates.append(next_teammate_id)
+            functions.unblock_unlockings()
+            functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"

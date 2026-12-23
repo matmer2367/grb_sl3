@@ -8,6 +8,10 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "r":
             self.next_prompt_id = "RMU_MENUE"
+        if result.result == "m":
+            # only the buy notification is marked as read, the other notifications stay
+            functions.mark_changed_unlockings_read(unlocking_types.ITEM_BUY_PERMISSION)
+            self.next_prompt_id = "RMU_PERMITTED_BUY"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -81,10 +85,11 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.RETURN
+            console_prompt.templates.PromptKeyOptionsTemplate.RETURN,
+            console_prompt.templates.PromptKeyOptionsTemplate.MARK_AS_READ
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": []}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("m")]}

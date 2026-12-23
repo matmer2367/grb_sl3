@@ -3,7 +3,7 @@ from Prompt.userInput.Result import UserInputResult
 from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import region
+from gamedata import region, teams
 
 revive_price = "MED:240"
 
@@ -26,12 +26,17 @@ class DefInputHandler(InputHandler):
 
                 functions.save_localdata_to_file()
 
+                localdata.cqc_current = 0
+                localdata.cqc_pivot_is_set = False
+                localdata.weapons_instruction_pending = True
                 REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
-                REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_MENUE"
+                REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
                 self.next_prompt_id = "REGISTER_KILLS_PIVOT"
             else:
                 localdata.kills_pivot_is_set = False
                 localdata.headshots_pivot_is_set = False
+                localdata.cqc_current = 0
+                localdata.cqc_pivot_is_set = False
                 localdata.job_offerings = []
                 localdata.job_offerings_notification = False
                 localdata.score = []
@@ -45,18 +50,22 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_confiscation_cart = []
                 localdata.weapons_storage = []
                 localdata.registered_outposts = []
+                localdata.current_team_id = teams.NO_TEAM
 
                 functions.load_score()
 
                 functions.reset_score_preound_valid()
                 functions.reset_score_surpluses()
-        
+
                 functions.load_unlocking_table()
                 functions.update_job_and_offerings()
                 functions.unblock_unlockings()
                 functions.update_rules_text()
 
                 functions.save_localdata_to_file()
+
+                localdata.weapons_instruction_pending = True
+                REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
                 self.next_prompt_id = "REGISTER_KILLS_PIVOT"
 
     def handleOptionInput(self, result: UserInputResult):
@@ -90,7 +99,7 @@ msg = [
         "7. If possible use CheatEngine to reset your ammunition\n"
         "---NOTICE-------------------------------------------\n"
         f"If you have still {revive_price} available you will pay this amount\n"
-        "of scoretype so that you will not have to loose all your savefile\n"
+        "of scoretype so that you will not have to lose all your savefile\n"
         ".................\n"
         "PRESS CONTINUE"
     ]

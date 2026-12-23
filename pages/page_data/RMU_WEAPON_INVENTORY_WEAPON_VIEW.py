@@ -167,10 +167,10 @@ def get_options_str() -> str:
             count += 1
 
         if get_weapon_id() not in permitted_usage_weapons_id:
-            str += f"[-] RETRIVE - YOU CANNOT RETRIVE DUE TO NOT HAVING PERMISSION TO USE\n"
+            str += f"[-] RETRIEVE - YOU CANNOT RETRIEVE DUE TO NOT HAVING PERMISSION TO USE\n"
             count += 1
         else:
-            str += f"[{count}] RETRIVE - (INGAME BLUEPRINT IS REQUIRED)\n"
+            str += f"[{count}] RETRIEVE - (INGAME BLUEPRINT IS REQUIRED)\n"
             count += 1
             option_list.append(OPTION_RETRIEVE)
     return str

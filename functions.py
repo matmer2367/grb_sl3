@@ -2,6 +2,10 @@ import localdata
 import random
 from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_effects, teammates, teammates_allowed_weapontypes, teammates_clothing_colors, teams, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items, weapon_types, weapons, temporary_values
 import yaml
+import os as _os
+from utils.paths import app_dir
+from utils.RessourcePrice import RessourcePrice
+from gamedata import weapon_states
 
 def data_iterate_index(data: list, r_len: int):
     '''
@@ -93,6 +97,36 @@ def sync_scores_with_scoretypes() -> None:
         return res
     localdata.score = rebuild(localdata.score, localdata.SCORE_R_LENGTH)
     localdata.score_surpluses = rebuild(localdata.score_surpluses, localdata.SCORE_SURPLUS_R_LENGTH)
+
+def sync_unlocking_scoretable_with_base() -> None:
+    '''
+    Appends rows that exist in unlockings_scoretable_base but not in a (older) saved unlocking_scoretable.
+    Randomized types are skipped so cosmetics are not re-rolled. Existing rows are never changed.
+    '''
+    ud = unlockings_scoretable_base.data
+    urlen = unlockings_scoretable_base.R_LENGTH
+    dest = localdata.unlocking_scoretable
+    drlen = localdata.UNLOCKING_SCORETABLE_R_LENGTH
+    # drop old MLK rows that are not in the base table anymore (mapping of MLK levels was changed)
+    base_rows = set()
+    for i in range(ud.__len__() // urlen):
+        base_rows.add(tuple(ud[i*urlen:i*urlen+urlen]))
+    kept = []
+    for i in range(dest.__len__() // drlen):
+        row = tuple(dest[i*drlen:i*drlen+drlen])
+        if row[1] >= unlocking_conditions.MLK_WORLD_LVL_1 and row not in base_rows:
+            continue
+        kept.extend(row)
+    dest[:] = kept
+    existing = set()
+    for i in range(dest.__len__() // drlen):
+        existing.add((dest[i*drlen], dest[i*drlen+1], dest[i*drlen+2], dest[i*drlen+3]))
+    for i in range(ud.__len__() // urlen):
+        row = (ud[i*urlen+unlockings_scoretable_base.C_UNLOCKING_TYPE], ud[i*urlen+unlockings_scoretable_base.C_UNLOCKING_CONDITION_ID],
+               ud[i*urlen+unlockings_scoretable_base.C_SLOT_ID], ud[i*urlen+unlockings_scoretable_base.C_VALUE_ID])
+        if unlocking_type_is_randomize_req(row[0]) or row in existing:
+            continue
+        dest.extend(row)
 
 def get_score_value(type: str) -> int:
     d = localdata.score
@@ -219,13 +253,13 @@ def compute_scores():
 # TEMPORARY VALUES (see gamedata/temporary_values.py) - never saved
 temp_values = {}
 
-def compute_temp_values(as_points: float, br_points: float) -> None:
-    '''Calculates all temporary values from the raw round points of AS and BR.'''
+def compute_temp_values(headshots: float, normal_kills: float) -> None:
+    '''Calculates all temporary values from the headshots and the normal kills of the round.'''
     temp_values.clear()
     d = temporary_values.data
     rlen = temporary_values.R_LENGTH
     for i in range(d.__len__() // rlen):
-        temp_values[d[i*rlen+temporary_values.C_CODE]] = d[i*rlen+temporary_values.C_LAMBDA](as_points, br_points)
+        temp_values[d[i*rlen+temporary_values.C_CODE]] = d[i*rlen+temporary_values.C_LAMBDA](headshots, normal_kills)
 
 def get_temp_value(code: str, default: float = None) -> float:
     return temp_values.get(code, default)
@@ -305,6 +339,56 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
         return team_fullfilled and lambda_fullfilled
     else:
         return team_fullfilled and lambda_fullfilled and localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] < order_num
+
+def _allowed_hdg_ids() -> list:
+    '''All handgun (HDG) weapon ids the current job allows to use.'''
+    usage = get_unlockings_filter(unlocking_types.WEAPON_USAGE_PERMISSION)
+    R = localdata.UNLOCKINGS_R_LENGTH
+    ids = []
+    for i in range(usage.__len__() // R):
+        wid = usage[i*R+localdata.UNLOCKINGS_C_SLOT_ID]
+        allowed = usage[i*R+localdata.UNLOCKINGS_C_VALUE_ID]
+        if allowed and weapons.data[wid*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] == weapon_types.HDG and wid not in ids:
+            ids.append(wid)
+    return ids
+
+def _weapon_price_total(weapon_id: int) -> int:
+    return sum(RessourcePrice(weapons.data[weapon_id*weapons.R_LENGTH+weapons.C_RESSOURCE_PRICE]).dict_pricelist.values())
+
+def get_cheapest_usable_hdg_weapon_id() -> int:
+    '''Cheapest allowed handgun of the current job (ties: lower id). -1 if the job allows none.'''
+    best_id = -1
+    best_total = None
+    for wid in _allowed_hdg_ids():
+        total = _weapon_price_total(wid)
+        if best_total is None or total < best_total or (total == best_total and wid < best_id):
+            best_id, best_total = wid, total
+    return best_id
+
+def hdg_notice_needed() -> int:
+    '''
+    Returns the id of the cheapest allowed handgun if the job notice has to be shown, else -1.
+    Shown when: an allowed handgun exists, the player has no working (not BROKEN) allowed handgun in the armory,
+    and the cheapest allowed handgun can not be afforded with the current score.
+    '''
+    wid = get_cheapest_usable_hdg_weapon_id()
+    if wid == -1:
+        return -1
+    allowed = _allowed_hdg_ids()
+    S = localdata.WEAPONS_STORAGE_R_LENGTH
+    for i in range(localdata.weapons_storage.__len__() // S):
+        owned = localdata.weapons_storage[i*S+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
+        state = localdata.weapons_storage[i*S+localdata.WEAPONS_STORAGE_C_WEAPON_STATE]
+        if owned in allowed and state != weapon_states.BROKEN:
+            return -1
+    price = weapons.data[wid*weapons.R_LENGTH+weapons.C_RESSOURCE_PRICE]
+    if check_score_values_price_buyable_rawstr(price):
+        return -1
+    return wid
+
+def pivots_done_next_page() -> str:
+    '''Page that follows the last pivot entry: the weapon instruction after a death / lost save, else the menu.'''
+    return "RMU_OPERATOR_DIED_WEAPONS" if localdata.weapons_instruction_pending else "RMU_MENUE"
 
 def get_new_teammate_random_weapon_id() -> int:
     '''
@@ -397,15 +481,53 @@ def unblock_unlockings():
             localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_VALUE_ID] = value_id
             localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] = 9999
 
-    for i in range(unlockings_before.__len__()//localdata.UNLOCKINGS_R_LENGTH):
-        order_num_before = unlockings_before[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM]
-        order_num_after = localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM]
+    # CHECK FOR TEAMMATE HEADSETS (teammate in the team = headset is unlocked with top priority)
+    for teammate_id in localdata.current_teammates:
+        unlock_type = unlocking_types.COSMETIC
+        slot_id = cosmetic_slots.HEADSET
+        value_id = teammates.data[teammate_id*teammates.R_LENGTH+teammates.C_HEADSET_COSMETIC_ID]
+        il_id = localdata.unlockings_id_list_get_id(unlock_type, slot_id)
+        unlock_index = localdata.unlockings_id_list.get(il_id)
+        if unlock_index == None:
+            localdata.unlockings_id_list[il_id] = localdata.unlockings.__len__()
+            localdata.unlockings.append(unlock_type)
+            localdata.unlockings.append(slot_id)
+            localdata.unlockings.append(value_id)
+            localdata.unlockings.append(9999)
+        else:
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_TYPE] = unlock_type
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_SLOT_ID] = slot_id
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_VALUE_ID] = value_id
+            localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] = 9999
 
-        if order_num_before != order_num_after or (unlockings_before[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID] == localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID] and unlockings_before[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID] != localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID]):
-            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_TYPE])
-            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_SLOT_ID])
-            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_VALUE_ID])
-            localdata.changed_unlockings.append(localdata.unlockings[i*localdata.UNLOCKINGS_R_LENGTH+localdata.UNLOCKINGS_C_ORDER_NUM])
+    # Changes are found by (type, slot), not by position: positions shift when rows appear or disappear.
+    # Nothing is reported on the very first calculation (no old state): otherwise everything would be "new".
+    R = localdata.UNLOCKINGS_R_LENGTH
+    C_TYPE = localdata.UNLOCKINGS_C_TYPE
+    C_SLOT = localdata.UNLOCKINGS_C_SLOT_ID
+    C_VALUE = localdata.UNLOCKINGS_C_VALUE_ID
+    C_ORDER = localdata.UNLOCKINGS_C_ORDER_NUM
+    if unlockings_before.__len__() > 0:
+        before_by_key = {}
+        for i in range(unlockings_before.__len__() // R):
+            b = i*R
+            before_by_key[(unlockings_before[b+C_TYPE], unlockings_before[b+C_SLOT])] = (unlockings_before[b+C_VALUE], unlockings_before[b+C_ORDER])
+        for i in range(localdata.unlockings.__len__() // R):
+            a = i*R
+            key = (localdata.unlockings[a+C_TYPE], localdata.unlockings[a+C_SLOT])
+            value_after = localdata.unlockings[a+C_VALUE]
+            order_after = localdata.unlockings[a+C_ORDER]
+            if key in before_by_key:
+                value_before, order_before = before_by_key[key]
+                if value_before == value_after and order_before == order_after:
+                    continue
+            # a buy permission that got blocked is no news (the buy notification is for newly buyable items)
+            if key[0] == unlocking_types.ITEM_BUY_PERMISSION and value_after == False:
+                continue
+            localdata.changed_unlockings.append(localdata.unlockings[a+C_TYPE])
+            localdata.changed_unlockings.append(localdata.unlockings[a+C_SLOT])
+            localdata.changed_unlockings.append(value_after)
+            localdata.changed_unlockings.append(order_after)
 
 def convert_sell_scorepoints_str_list(input: str, multiplier: int) -> list:
     res = []
@@ -473,6 +595,17 @@ def get_changed_unlockings_type_filter(type_id: int) -> list:
                 res.append(d[i*drlen+j])
     return res
 
+def mark_changed_unlockings_read(type_id: int) -> None:
+    '''Removes only the changed entries of this one type (e.g. the buy notification). All other entries stay.'''
+    d = localdata.changed_unlockings
+    drlen = localdata.CHANGED_UNLOCKINGS_R_LENGTH
+    kept = []
+    for i in range(d.__len__() // drlen):
+        row = d[i*drlen:i*drlen+drlen]
+        if row[localdata.CHANGED_UNLOCKINGS_C_TYPE] != type_id:
+            kept.extend(row)
+    d[:] = kept
+
 def get_changed_unlockings_type_filters(*type_ids: int) -> list:
     d = localdata.changed_unlockings
     drlen = localdata.CHANGED_UNLOCKINGS_R_LENGTH
@@ -512,8 +645,8 @@ def update_job_and_offerings() -> bool:
         return False
     return True
 
-SAVE_FILE = "save_data.yml"
-SAVE_BACKUP_FILE = "save_data.yml.bak"
+SAVE_FILE = _os.path.join(app_dir(), "save_data.yml")
+SAVE_BACKUP_FILE = _os.path.join(app_dir(), "save_data.yml.bak")
 
 # (localdata attribute names that are persisted)
 SAVE_KEYS = [
@@ -521,7 +654,8 @@ SAVE_KEYS = [
     "team_offerings", "current_team_id", "current_rules_text", "spawn_region", "selling_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "kills_pivot_is_set", "headshots_pivot_is_set",
-    "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus"
+    "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
+    "cosmetic_id_version", "round_number"
 ]
 
 def save_localdata_to_file() -> bool:
@@ -553,6 +687,26 @@ def _read_save_file(path: str):
         raise ValueError("save file is empty or invalid")
     return data
 
+def migrate_cosmetic_ids_to_current_version() -> None:
+    '''
+    Version 1 -> 2: HEADSET_REVISION_COMCENTER2 was inserted at ID 329, every cosmetic ID >= 329 moved by +1.
+    Shifts the stored cosmetic values (not the slots, conditions or orders) of the saved tables.
+    '''
+    shift_from = cosmetics.HEADSET_REVISION_COMCENTER2
+    cosmetic_types = (unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK)
+
+    def shift_values(d: list, rlen: int, c_type: int, c_value: int) -> None:
+        for i in range(d.__len__() // rlen):
+            if d[i*rlen+c_type] in cosmetic_types and d[i*rlen+c_value] >= shift_from:
+                d[i*rlen+c_value] += 1
+
+    shift_values(localdata.unlocking_scoretable, localdata.UNLOCKING_SCORETABLE_R_LENGTH,
+                 localdata.UNLOCKING_SCORETABLE_C_TYPE, localdata.UNLOCKING_SCORETABLE_C_VALUE_ID)
+    shift_values(localdata.unlockings, localdata.UNLOCKINGS_R_LENGTH,
+                 localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_VALUE_ID)
+    shift_values(localdata.changed_unlockings, localdata.CHANGED_UNLOCKINGS_R_LENGTH,
+                 localdata.CHANGED_UNLOCKINGS_C_TYPE, localdata.CHANGED_UNLOCKINGS_C_VALUE_ID)
+
 def load_localdata_from_file() -> bool:
     '''
     Loads the save. Falls back to the .bak file if the main file is missing/corrupt.
@@ -578,7 +732,12 @@ def load_localdata_from_file() -> bool:
     for k in SAVE_KEYS:
         if k in data:
             setattr(localdata, k, data[k])
+    # must run before the sync: rows appended by the sync already use the new IDs
+    if data.get("cosmetic_id_version", 1) < localdata.COSMETIC_ID_VERSION:
+        migrate_cosmetic_ids_to_current_version()
+        localdata.cosmetic_id_version = localdata.COSMETIC_ID_VERSION
     sync_scores_with_scoretypes()
+    sync_unlocking_scoretable_with_base()
     return True
 
 def reset_save_data() -> None:

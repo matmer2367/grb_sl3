@@ -26,7 +26,7 @@ def get_teammate_name():
 msg = [
     lambda:
         "BEFORE CONTINUING:\n"
-        f"Your teamember [{get_teammate_name().upper()}] is no longer available due to his end of duty.\n"
+        f"Your teammate [{get_teammate_name().upper()}] is no longer available due to his end of duty.\n"
         f"1. Deselect all Teamembers in the lobby menue before continuing\n"
     ]
 

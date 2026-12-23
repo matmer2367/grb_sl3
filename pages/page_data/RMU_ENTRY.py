@@ -4,7 +4,7 @@ from gamedata import scoretypes
 import functions
 import localdata
 from ..bcolors import bcolors
-from . import REGISTER_KILLS_PIVOT
+from . import REGISTER_KILLS_PIVOT, REGISTER_CQC_PIVOT
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -18,7 +18,11 @@ class DefInputHandler(InputHandler):
             functions.update_rules_text()
             functions.load_localdata_from_file()
             if not localdata.kills_pivot_is_set:
+                localdata.weapons_instruction_pending = True
                 self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+            elif not localdata.cqc_pivot_is_set:
+                REGISTER_CQC_PIVOT.next_id = functions.pivots_done_next_page()
+                self.next_prompt_id = "REGISTER_CQC_PIVOT"
             else:
                 self.next_prompt_id = "RMU_MENUE"
         
@@ -31,7 +35,11 @@ class DefInputHandler(InputHandler):
             functions.update_rules_text()
 
             if not localdata.kills_pivot_is_set:
+                localdata.weapons_instruction_pending = True
                 self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+            elif not localdata.cqc_pivot_is_set:
+                REGISTER_CQC_PIVOT.next_id = functions.pivots_done_next_page()
+                self.next_prompt_id = "REGISTER_CQC_PIVOT"
             else:
                 self.next_prompt_id = "RMU_MENUE"
 

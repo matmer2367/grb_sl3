@@ -4,7 +4,7 @@ C_SCORE_VALUE = 1
 R_LENGTH = C_SCORE_VALUE+1
 
 data = [
-	"patrouling soldiers", 50,
+	"patrolling soldiers", 50,
 	"stationed soldiers", 100, #PER CLEARED STATIONED SOLDIERS, YOU CAN KILL 5 SOLDIERS
 	"sam base", 40,
 	"checkpoint", 50,

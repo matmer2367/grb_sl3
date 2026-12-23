@@ -3,6 +3,7 @@ from Prompt.userInput.Result import UserInputResult
 import functions
 from ..bcolors import bcolors
 import localdata
+from pages.page_data import RMU_JOB_HDG_NOTICE
 from gamedata import teams
 
 class DefInputHandler(InputHandler):
@@ -11,6 +12,10 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "h":
             self.next_prompt_id = "RMU_JOB_OFFERINGS_REQUIREMENTS_VIEW"
+        if result.result == "m":
+            # only the job offerings notification is marked as read
+            localdata.job_offerings_notification = False
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == "r":
             localdata.current_team_id = teams.NO_TEAM
             localdata.job_offerings_notification = False
@@ -26,7 +31,12 @@ class DefInputHandler(InputHandler):
             functions.update_job_and_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
-            self.next_prompt_id = "RMU_MENUE"
+            wid = functions.hdg_notice_needed()
+            if wid != -1:
+                RMU_JOB_HDG_NOTICE.weapon_id = wid
+                self.next_prompt_id = "RMU_JOB_HDG_NOTICE"
+            else:
+                self.next_prompt_id = "RMU_MENUE"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -41,10 +51,15 @@ def recieve_current_job_offerings_options():
         str += f"[{i//localdata.JOB_OFFERINGS_R_LENGTH}] {name}\n"
     return str
 
+def get_offerings_text() -> str:
+    if localdata.job_offerings.__len__() == 0:
+        return "NO JOBS ARE BEING OFFERED RIGHT NOW\n"
+    return recieve_current_job_offerings_options()
+
 #mandatory
 msg = [
     lambda:
-        f"{recieve_current_job_offerings_options()}\n"
+        f"{get_offerings_text()}\n"
         "[h]: SEE JOB REQUIREMENTS LIST"
     ]
 
@@ -57,10 +72,11 @@ pr = console_prompt.Cons_Prompt(
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT_JOB,
-            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_OPTION
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_OPTION,
+            console_prompt.templates.PromptKeyOptionsTemplate.MARK_AS_READ
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("h")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("h"), userInput.CharCondition("m")]}

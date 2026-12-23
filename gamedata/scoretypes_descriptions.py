@@ -10,30 +10,33 @@ C_USED_FOR = 2
 R_LENGTH = C_USED_FOR+1
 
 data = [
-    "AS",   "Kills since the last report (10 points per kill). Your Liberation is subtracted: AS - LB/2 (nothing if LB is more than 2x the AS).",
+    "AS",   "Every kill since the last report (10 points per kill). Killing without headshots (e.g. shooting legs) gives ONLY AS. CQC kills count as kills too. Your Liberation is subtracted: AS - LB/2 (nothing if LB is more than 2x the AS).",
             "Job requirements. Keep it LOW for most jobs, high for the spy agency.",
 
     "TCH",  "Selling items.",
-            "Shop prices and job requirements.",
+            "Shop prices, job requirements, unlocks (see U in TIPPS).",
 
     "CV",   "Computed automatically from TCH, CNTR, MED and CL (weighted average). Cannot be earned directly.",
             "Overall rank value for job requirements.",
 
     "CNTR", "Selling items.",
-            "Shop prices and job requirements.",
+            "Shop prices, job requirements, unlocks (see U in TIPPS).",
 
-    "BR",   "Headshot kills since the last report (10 points per headshot), plus a Liberation bonus: BR + LB*50/BR. The gain of a round is weighted by (1 - PK), so normal kills instead of headshots make the gain count more.",
-            "Job requirements. Keep it LOW for most jobs.",
+    "BR",   "Brutal killing: headshots since the last report (10 points per headshot), plus a Liberation bonus: BR + LB*50/BR. It hits hardest when you mix headshots with normal kills. Only the part (1 - PK) of the gain counts as BR, PK = ((Headshots + CQC kills) / (Headshots + CQC kills + normal kills))^1.5 (1 = only headshots and CQC kills).",
+            "Job requirements. Lower is better: keep it LOW for most jobs.",
+
+    "PK",   "Professional Killing: only a temporary value of the score calculation (not saved, not shown). PK = ((Headshots + CQC kills) / (Headshots + CQC kills + normal kills))^1.5 from the round, max 1. Only headshots and CQC kills = 1, none of them = 0, every normal kill lowers it.",
+            "Splits the BR gain of the round: (1 - PK) stays BR, PK becomes MLK.",
 
     "MED",  "Selling items.",
-            "Revive price when your operator died (MED:240). Job requirements.",
+            "Revive price when your operator died (MED:240). Job requirements. Unlocks (see U in TIPPS).",
 
     "CL",   "Selling items.",
-            "Shop prices and job requirements.",
+            "Shop prices, job requirements, unlocks (see U in TIPPS).",
 
     "LB",   "Reporting cleared outposts. Resets to 0 after every kills/headshots report.",
             "Changes how much AS and BR you get from kills and headshots. At 700 a teammate can join.",
 
-    "MLK",  "The part of the BR gain of a round that is not counted as BR: weighted by PK, so almost only headshots give MLK instead of BR.",
-            "Not used yet.",
+    "MLK",  "Mercyless Killer: you only kill with headshots and CQC kills (each CQC kill gives 10 MLK directly). The part PK of the BR gain becomes MLK instead of BR, so the closer you get to headshots only, the more MLK and the less BR.",
+            "Makes the WORLD harder, never your jobs. In this order: helicopter patrols, Azrael patrols, enemy drones, Operation Amber Sky. Only MLK/CV counts: the more civil you are, the less MLK matters.",
 ]

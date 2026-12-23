@@ -7,7 +7,7 @@ from utils import text_list
 
 # Sections of this page. Each entry: (feature, condition id, requirement as text).
 # The requirement texts are written from gamedata/unlocking_conditions.py (the lambdas can not be read back).
-# The UNLOCKS column is generated from gamedata/unlockings_scoretable_base.py, the MET column from functions.unlock_condition_is_met.
+# The UNLOCKS column is generated from gamedata/unlockings_scoretable_base.py.
 SECTIONS = [
     ("KEYS & HUD", [
         ("grab enemies, close combat", uc.CQC_BR, "BR >= 100 and BR/CV >= 1/6 (CV = 0 is ok)"),
@@ -16,8 +16,12 @@ SECTIONS = [
         ("use drone", uc.NT_DRONE_UNLOCK, "TCH > 150 and TCH/CV >= 1/20"),
         ("switch muzzle (while aiming)", uc.MUZZLE_SWITCH_UNLOCK,
          "team Echelon | Countermeasure active and BR >= 100 and BR/CV >= 1/6 and CNTR >= 2500"),
+        ("minimap detection cloud", uc.TECH_ENGINEERS_CLOUD_UNLOCK,
+         "team Rebellion | Engineers active and TCH >= 7500 and TCH/CV >= 49/20 and AS > 0"),
         ("minimap", uc.NT_MINIMAP_UNLOCK, "TCH >= 500 and TCH/CV >= 3/5"),
         ("detection gauge", uc.NT_DETECTION_WARNING_UNLOCK, "TCH >= 150 and TCH/CV >= 6/5"),
+        ("ammo loss on reload OFF", uc.AMMO_LOSS_OFF_UNLOCK,
+         f"CV >= {uc.AMMO_LOSS_OFF_CV_MIN} and MLK >= {uc.AMMO_LOSS_OFF_MLK_MIN}"),
         ("class technique (base)", uc.NT_AS_C1, "AS >= 20000"),
         ("class technique: Police | Scout", uc.POLICE_SCOUT_BASE, "team Police | Scout active, no score needed"),
         ("class technique: Rebellion | Assault", uc.REBELLION_ASSAULT_UPGRADES_I_START+4,
@@ -117,14 +121,9 @@ def build_section_text(index: int) -> str:
     title, entries = SECTIONS[index]
     rows = []
     for feature, cond_id, requirement in entries:
-        # the page text is also built at import time, before the save is loaded: then the scores are missing
-        try:
-            met = "YES" if functions.unlock_condition_is_met(cond_id, None) else "NO"
-        except TypeError:
-            met = "?"
         only = CLASS_TECHNIQUE_SETTINGS if feature.startswith("class technique") else None
-        rows.append([feature, requirement, describe_unlocks(cond_id, only), met])
-    return text_list.format_table(["FEATURE", "REQUIREMENT", "UNLOCKS", "MET"], rows, [20, 26, 24, 4], title=title)
+        rows.append([feature, requirement, describe_unlocks(cond_id, only)])
+    return text_list.format_table(["FEATURE", "REQUIREMENT", "UNLOCKS"], rows, [20, 28, 28], title=title)
 
 def build_unlocks_text() -> str:
     values = "  ".join(f"{code}:{functions.get_score_value(code)}" for code in SHOWN_SCORES)

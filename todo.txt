@@ -5,10 +5,26 @@ FROM GRBSL 1:
 FUTURE FEATURES:
 - creating a page to view all rankings and their unlocks
 
-UNLOCK CONDITION IDEAS (details to be decided while brainstorming):
-- 1. headshot/CQC players: reward a MLK threshold (PK is not saved, so it can not be used in a condition)
-- 2. low profile: inverted condition, e.g. AS <= X (AS should stay low for most jobs)
-- 3. outpost hunter: threshold on LB (resets to 0 after every report, so it only counts per report)
-- 4. medic tier: second MED threshold, e.g. for syringe mk.2 (mk.1 needs MED >= 2000)
-- 5. wealthy: threshold on CV or CNTR for expensive purchases
-- 6. world state: condition tied to active world parameters (e.g. resistance active or MLK level 3+)
+UNLOCK CONDITION REQUIREMENTS (brainstorming, nothing implemented yet):
+- R1: only with a counterweight, nothing may stay earned forever; no purely absolute threshold as the main condition
+- R2: ideas 2, 3, 5, 6 are dropped
+- R3: idea 1 needs a second condition for the currently living player (MLK and CV are constant after death)
+- R4: idea 4 (medic) is expanded
+- R5: rewards and penalties are concrete, with names from the code
+- R6: division by zero: for a reward "not met", for a penalty "no penalty"
+- R7: brainstorming only, no project changes
+
+IDEA 1: headshot/CQC players
+- condition: MLK/CV >= 0.40 AND BR/AS <= 0.2, guard AS > 0
+- BR/AS covers only the current life (AS and BR reset to 0 on death, MLK and CV do not)
+- guard AS > 0: no reward right after death
+- caveat: LB bonus flows into BR and shifts the ratio a little
+- reward: facial paint FACIAL_PAINT, a colour not yet tied to a BR tier (check first)
+- penalty: none
+
+IDEA 4: medic (expanded), counterweight CV (MED weighted 4 of 4.8, pure medic ~1.2)
+- stage 1, MED/CV >= 0.5: buy permission items.BANDAGE
+- stage 2, MED/CV >= 0.8: buy permission items.SYRINGE_MK2, revive price MED:240 -> MED:180
+- stage 3, MED/CV >= 1.0: revive price MED:120
+- penalty, MED/CV < 0.3: revive price MED:360
+- open: revive price is hardcoded (RMU_OPERATOR_DIED_MAIN.py:8), needs a new mechanism; penalty order must be above the rewards (104)

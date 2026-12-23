@@ -79,8 +79,25 @@ MLK_WORLD_LVL_4 = 49
 # Also at the END (after the MLK rows), so no existing condition id moves.
 MUZZLE_SWITCH_UNLOCK = 50
 
+# Technology cloud (minimap detection cloud): team Rebellion | Engineers AND TCH >= 7500 AND TCH/CV >= 49/20.
+# Guard AS > 0: no reward right after a death (AS is reset). Appended after MUZZLE_SWITCH_UNLOCK.
+TECH_ENGINEERS_CLOUD_UNLOCK = 51
+
+# Ammo loss on reload OFF (upgrade): no ammo lost when reloading once CV and MLK are both high enough.
+# Appended after TECH_ENGINEERS_CLOUD_UNLOCK, so no existing condition id moves.
+AMMO_LOSS_OFF_UNLOCK = 52
+AMMO_LOSS_OFF_CV_MIN = 1000   # PLACEHOLDER: CV threshold, tune here
+AMMO_LOSS_OFF_MLK_MIN = 300   # PLACEHOLDER: MLK threshold, tune here
+
 # ADJUST: ratio MLK/CV needed for each world level
 # (the more civil the player gets, the less MLK counts)
+# Heal upgrades (one per job). Team-bound: only checked while that team is the current job, so
+# syringes and original regen can never be active at the same time. Appended at the END (ids 53-56).
+POLICE_SYRINGE_HEAL_UNLOCK = 53               # Police | Scout: syringes heal injuries
+TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK = 54       # Team Echelon: original health regeneration
+COUNTERMEASURE_PARTIAL_REGEN_UNLOCK = 55      # Echelon | Countermeasure: partial health regeneration
+REBELLION_PARTIAL_REGEN_UNLOCK = 56           # Rebellion | Assault: partial health regeneration
+
 MLK_WORLD_LVL_1_MIN = 0.05
 MLK_WORLD_LVL_2_MIN = 0.10
 MLK_WORLD_LVL_3_MIN = 0.20
@@ -197,7 +214,29 @@ data = [
 
     # CHANGE MUZZLE: Echelon | Countermeasure team AND CQC (BR) AND CNTR
     "BR,CV,CNTR", lambda BR,CV,CNTR: BR>=100 and (BR/CV>=1/6 if CV>0 else True) and CNTR>=2500, teams.ECHELON_COUNTERMEASURE, 104,
+
+    # TECH ENGINEERS CLOUD: Rebellion | Engineers team AND TCH >= 7500 AND TCH/CV >= 49/20 AND AS > 0
+    "TCH,CV,AS", lambda TCH,CV,AS: TCH>=7500 and CV>0 and AS>0 and TCH/CV>=49/20, teams.SCOUT_ENGINEERS, 105,
+
+    # AMMO LOSS OFF: CV and MLK both above their thresholds. Order 30 overrides the base ON state.
+    "CV,MLK", lambda CV,MLK: CV>=AMMO_LOSS_OFF_CV_MIN and MLK>=AMMO_LOSS_OFF_MLK_MIN, None, 30,
+
+    # HEAL UPGRADES: each one only while its team is the current job (order 101 > base 0)
+    # Police | Scout: MED >= 1200 AND MED/(MLK+BR) >= 2
+    "MED,MLK,BR", lambda MED,MLK,BR: MED>=1200 and (MED/(MLK+BR)>=2 if (MLK+BR)>0 else True), teams.POLICE_SCOUT, 101,
+    # Team Echelon: MED >= 1000 AND AS >= 800 AND MLK >= 300 AND MLK/BR >= 1
+    "MED,AS,MLK,BR", lambda MED,AS,MLK,BR: MED>=1000 and AS>=800 and MLK>=300 and (MLK/BR>=1 if BR>0 else True), teams.TEAM_ECHELON, 101,
+    # Echelon | Countermeasure: CV > 0 AND CV/BR >= 5
+    "CV,BR", lambda CV,BR: CV>0 and (CV/BR>=5 if BR>0 else True), teams.ECHELON_COUNTERMEASURE, 101,
+    # Rebellion | Assault: CV >= 1000 AND CV/BR >= 2
+    "CV,BR", lambda CV,BR: CV>=1000 and (CV/BR>=2 if BR>0 else True), teams.REBELLION_ASSAULT, 101,
 ]
 
-assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 5, "MLK condition ids do not match their position in data"
-assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 1, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
+assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 11, "MLK condition ids do not match their position in data"
+assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 7, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
+assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 6, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
+assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 5, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
+assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 4, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
+assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 3, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
+assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 2, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 1, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"

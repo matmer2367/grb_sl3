@@ -39,7 +39,7 @@ msg = [
         "ENTERED OUTPOST INFO:\n"
         f"REGION: [{get_outpost_name().upper()}]\n"
         f"NAME: {RMU_OUTPOST_REGISTER_2.registered_outpost_name.upper()}\n"
-        "......................................................................\n"
+        "..............................................\n"
         f"ADDITIONAL NOTES: {RMU_OUTPOST_REGISTER_3.registered_additional_notes}"
 ]
 

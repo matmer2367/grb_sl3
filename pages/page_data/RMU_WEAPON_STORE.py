@@ -4,9 +4,11 @@ from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, unlocking_types, weapon_states, weapon_types, weapons
+from utils import weapon_list
 from . import RMU_WEAPON_INVENTORY_WEAPON_VIEW
 
 weapon_store_list = []
+current_search_text = ""
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -27,10 +29,12 @@ class DefInputHandler(InputHandler):
             localdata.weapons_storage.append(0)
             localdata.weapons_storage.append(0)
             self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
-    
+
     def handleStringInput(self, result: UserInputResult):
-        pass
-    
+        global current_search_text
+        current_search_text = result.result
+        self.next_prompt_id = "RMU_WEAPON_STORE"
+
     def on_next_prompt_id_changed(self):
         pass
 
@@ -45,22 +49,28 @@ def update_weapon_store_list():
         weapon_store_list.append(weapon_id)
 
 def get_weapons_store_list() -> str:
-    str = ""
-    count = 0
-    for wp_i in weapon_store_list:
+    str_out = ""
+    for i, wp_i in enumerate(weapon_store_list):
+        # i is the real list index, the selection in handleOptionInput relies on it
+        if not weapon_list.matches_search(wp_i, current_search_text):
+            continue
         ressource_price = weapons.data[wp_i*weapons.R_LENGTH+weapons.C_RESSOURCE_PRICE]
-        str += f"[{count}] {weapons.data[wp_i*weapons.R_LENGTH+weapons.C_NAME]}".ljust(40)+f"({ressource_price})\n"
-        count += 1
-    return str
+        str_out += f"[{i:>2}] {weapon_list.get_type_name(wp_i):<4} {weapon_list.get_name(wp_i):<24} ({ressource_price})\n"
+    if str_out == "":
+        str_out = "NO WEAPON MATCHES THE SEARCH\n"
+    return str_out
 
 #mandatory
 msg = [
     lambda:
         f"{functions.get_score_overview_store_string()}\n"
-        f"WEAPONS: (PERMITTED)\n"
+        f"WEAPONS: (PERMITTED)  TYPE  NAME                     PRICE\n"
         "----------------------------------------------\n"
         f"{get_weapons_store_list()}"
         "----------------------------------------------\n"
+        "TYPE TEXT TO SEARCH WEAPON (NAME OR TYPE):\n"
+        f"{weapon_list.search_field_str(current_search_text)}\n"
+        "(EMPTY TEXT CLEARS THE SEARCH)\n"
         "TYPE IN NUMBER TO SELECT WEAPON:"
 ]
 
@@ -72,10 +82,11 @@ pr = console_prompt.Cons_Prompt(
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.RETURN,
-            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.TYPE_TEXT
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.StringCondition()]}
