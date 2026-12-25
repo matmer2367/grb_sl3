@@ -67,6 +67,62 @@ ECHELON_COUNTERMEASURE_UPGRADES_LEN = 2
 GOVERNMENT_AGENCY_UPGRADES_I_START = ECHELON_COUNTERMEASURE_UPGRADES_I_START+ECHELON_COUNTERMEASURE_UPGRADES_LEN
 GOVERNMENT_AGENCY_UPGRADES_LEN = 1
 
+# MLK (Mercyless Killer): makes the WORLD harder (world parameters), never touches jobs.
+# These rows are at the END of data. Do not insert rows in front of them: saved unlocking tables
+# refer to condition ids by position. (checked by the assert at the bottom)
+MLK_WORLD_LVL_1 = 46
+MLK_WORLD_LVL_2 = 47
+MLK_WORLD_LVL_3 = 48
+MLK_WORLD_LVL_4 = 49
+
+# Change muzzle (switch suppressor): team Echelon | Countermeasure AND CQC (BR) AND CNTR.
+# Also at the END (after the MLK rows), so no existing condition id moves.
+MUZZLE_SWITCH_UNLOCK = 50
+
+# Technology cloud (minimap detection cloud): team Rebellion | Engineers AND TCH >= 7500 AND TCH/CV >= 49/20.
+# Guard AS > 0: no reward right after a death (AS is reset). Appended after MUZZLE_SWITCH_UNLOCK.
+TECH_ENGINEERS_CLOUD_UNLOCK = 51
+
+# Ammo loss on reload OFF (upgrade): no ammo lost when reloading once CV and MLK are both high enough.
+# Appended after TECH_ENGINEERS_CLOUD_UNLOCK, so no existing condition id moves.
+AMMO_LOSS_OFF_UNLOCK = 52
+AMMO_LOSS_OFF_CV_MIN = 1000   # PLACEHOLDER: CV threshold, tune here
+AMMO_LOSS_OFF_MLK_MIN = 300   # PLACEHOLDER: MLK threshold, tune here
+
+# ADJUST: ratio MLK/CV needed for each world level
+# (the more civil the player gets, the less MLK counts)
+# Heal upgrades (one per job). Team-bound: only checked while that team is the current job, so
+# syringes and original regen can never be active at the same time. Appended at the END (ids 53-56).
+POLICE_SYRINGE_HEAL_UNLOCK = 53               # Police | Scout: syringes heal injuries
+TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK = 54       # Team Echelon: original health regeneration
+COUNTERMEASURE_PARTIAL_REGEN_UNLOCK = 55      # Echelon | Countermeasure: partial health regeneration
+REBELLION_PARTIAL_REGEN_UNLOCK = 56           # Rebellion | Assault: partial health regeneration
+
+# Squad phase (see gamedata/squads.py): bound to the CURRENT SQUAD like the team rows are bound to the team.
+# Appended at the END (ids 57-60), so no existing condition id moves. Order 100 beats the base (0).
+SQUAD_SHADOW_CELL = 57
+SQUAD_GHOST_COURIERS = 58
+SQUAD_SILENT_ARCHIVE = 59
+SQUAD_NIGHT_HARVEST = 60
+REQUIRED_SQUAD = {   # condition id -> squad id (gamedata/squads.py), checked in functions.unlock_condition_is_met
+    SQUAD_SHADOW_CELL: 0,
+    SQUAD_GHOST_COURIERS: 1,
+    SQUAD_SILENT_ARCHIVE: 2,
+    SQUAD_NIGHT_HARVEST: 3,
+}
+
+# Squad phase, easier melee keys (ids 61-62): active in the squad phase only. Both hang on BR.
+# Close combat is always a knife fight (brutal) and grab enemies only works together with it, so both keys
+# always come together and share the same BR threshold.
+SQUAD_CLOSE_COMBAT_UNLOCK = 61     # BR >= 100
+SQUAD_GRAB_ENEMIES_UNLOCK = 62     # BR >= 100
+SQUAD_PHASE_ONLY = [SQUAD_CLOSE_COMBAT_UNLOCK, SQUAD_GRAB_ENEMIES_UNLOCK]
+
+MLK_WORLD_LVL_1_MIN = 0.05
+MLK_WORLD_LVL_2_MIN = 0.10
+MLK_WORLD_LVL_3_MIN = 0.20
+MLK_WORLD_LVL_4_MIN = 0.30
+
 C_REQ_SCORETYPES = 0
 C_LAMBDA_FUNC = 1
 C_REQUIRED_TEAM = 2 # Team to be part of required
@@ -80,11 +136,11 @@ data = [
     None, None, None, 1,
 
     # BR
-    "BR,CV", lambda BR,CV: BR>=10 and (BR/CV>=2 if CV>0 else True), None, 2,
-    "BR,CV", lambda BR,CV: BR>=30 and (BR/CV>=3 if CV>0 else True), None, 3,
-    "BR,CV", lambda BR,CV: BR>=50 and (BR/CV>=4 if CV>0 else True), None, 4,
-    "BR,CV", lambda BR,CV: BR>=70 and (BR/CV>=5 if CV>0 else True), None, 5,
-    "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=6 if CV>0 else True), None, 6,
+    "BR,CV", lambda BR,CV: BR>=10 and (BR/CV>=1/6 if CV>0 else True), None, 2,
+    "BR,CV", lambda BR,CV: BR>=30 and (BR/CV>=1/2 if CV>0 else True), None, 3,
+    "BR,CV", lambda BR,CV: BR>=50 and (BR/CV>=1 if CV>0 else True), None, 4,
+    "BR,CV", lambda BR,CV: BR>=70 and (BR/CV>=5/2 if CV>0 else True), None, 5,
+    "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=16/5 if CV>0 else True), None, 6,
 
     # CQC BR
     "BR,CV", lambda BR,CV: BR>=100 and (BR/CV>=1/6 if CV>0 else True), None, 7,
@@ -117,7 +173,7 @@ data = [
     "CNTR", lambda CNTR: CNTR>=15000, None, 18,
 
     # NT H MED
-    "MED", lambda MED: MED>=20000, None, 19,
+    "MED", lambda MED: MED>=2000, None, 19,
 
     # NT AS C
     "AS", lambda AS: AS>=20000, None, 20,
@@ -169,4 +225,51 @@ data = [
 
     # Government Agency Upgrades
     "CNTR,CV", lambda CNTR,CV: CNTR/CV>=2/5 if CNTR>0 and CV>0 else False, teams.GOVERNMENT_AGENCY, 103,
+
+    # WORLD PARAMS MLK (Mercyless Killer) - keep these as the LAST rows
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_1_MIN if CV>0 else True), None, 26,
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_2_MIN if CV>0 else True), None, 27,
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_3_MIN if CV>0 else True), None, 28,
+    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_4_MIN if CV>0 else True), None, 29,
+
+    # CHANGE MUZZLE: Echelon | Countermeasure team AND CQC (BR) AND CNTR
+    "BR,CV,CNTR", lambda BR,CV,CNTR: BR>=100 and (BR/CV>=1/6 if CV>0 else True) and CNTR>=2500, teams.ECHELON_COUNTERMEASURE, 104,
+
+    # TECH ENGINEERS CLOUD: Rebellion | Engineers team AND TCH >= 7500 AND TCH/CV >= 49/20 AND AS > 0
+    "TCH,CV,AS", lambda TCH,CV,AS: TCH>=7500 and CV>0 and AS>0 and TCH/CV>=49/20, teams.SCOUT_ENGINEERS, 105,
+
+    # AMMO LOSS OFF: CV and MLK both above their thresholds. Order 30 overrides the base ON state.
+    "CV,MLK", lambda CV,MLK: CV>=AMMO_LOSS_OFF_CV_MIN and MLK>=AMMO_LOSS_OFF_MLK_MIN, None, 30,
+
+    # HEAL UPGRADES: each one only while its team is the current job (order 101 > base 0)
+    # Police | Scout: MED >= 1200 AND MED/(MLK+BR) >= 2
+    "MED,MLK,BR", lambda MED,MLK,BR: MED>=1200 and (MED/(MLK+BR)>=2 if (MLK+BR)>0 else True), teams.POLICE_SCOUT, 101,
+    # Team Echelon: MED >= 1000 AND AS >= 800 AND MLK >= 300 AND MLK/BR >= 1
+    "MED,AS,MLK,BR", lambda MED,AS,MLK,BR: MED>=1000 and AS>=800 and MLK>=300 and (MLK/BR>=1 if BR>0 else True), teams.TEAM_ECHELON, 101,
+    # Echelon | Countermeasure: CV > 0 AND CV/BR >= 5
+    "CV,BR", lambda CV,BR: CV>0 and (CV/BR>=5 if BR>0 else True), teams.ECHELON_COUNTERMEASURE, 101,
+    # Rebellion | Assault: CV >= 1000 AND CV/BR >= 2
+    "CV,BR", lambda CV,BR: CV>=1000 and (CV/BR>=2 if BR>0 else True), teams.REBELLION_ASSAULT, 101,
+
+    # SQUADS (squad phase): only active while that squad is the current squad
+    None, None, None, 100,
+    None, None, None, 100,
+    None, None, None, 100,
+    None, None, None, 100,
+
+    # SQUAD PHASE MELEE KEYS (easier than CQC_BR, squad phase only)
+    "BR", lambda BR: BR>=100, None, 7,   # close combat
+    "BR", lambda BR: BR>=100, None, 7,   # grab enemies
 ]
+
+assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 17, "MLK condition ids do not match their position in data"
+assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 13, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
+assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 12, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
+assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 11, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
+assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 10, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
+assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 9, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
+assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 8, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 7, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert SQUAD_NIGHT_HARVEST == data.__len__() // R_LENGTH - 3, "SQUAD condition ids do not match their position in data"
+assert SQUAD_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 2, "SQUAD_CLOSE_COMBAT_UNLOCK id does not match its position in data"
+assert SQUAD_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 1, "SQUAD_GRAB_ENEMIES_UNLOCK id does not match its position in data"

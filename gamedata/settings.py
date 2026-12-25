@@ -73,6 +73,11 @@ SETTING_TEAMMATES_SYNC_SHOT_WEAPON_DISPLAY = 55
 SETTING_SHOP_AT_BIWOUAC = 56
 SETTING_GARAGE_AT_BIWOUAC = 57
 
+# gameplay tab (always fixed, see rule in unlockings_scoretable_base)
+SETTING_GEAR_LEVEL = 58
+SETTING_DIFFICULTY_ENEMIES = 59
+SETTING_EXPLORATION_MODE = 60
+
 
 #TODO: CREATE OWN TABLE FOR TEAMMATES MANAGEMENT AND NUMBERS
 #SETTING_TEAMMATES_NUMBER = 47
@@ -156,4 +161,8 @@ data = [
     
     "shop at bivouac", settings_menue_register.TACTICAL_TEAMMATES_AND_BIWAK, "social & bivouacs",
     "garage at bivouac", settings_menue_register.TACTICAL_TEAMMATES_AND_BIWAK, "social & bivouacs",
+
+    "gear level", settings_menue_register.GAMEPLAY, "gameplay",
+    "difficulty - enemies", settings_menue_register.GAMEPLAY, "gameplay",
+    "exploration mode", settings_menue_register.GAMEPLAY, "gameplay",
 ]

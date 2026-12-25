@@ -2,6 +2,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata
+import functions
 from gamedata import unlocking_types, settings, setting_states, cosmetics
 
 class DefInputHandler(InputHandler):
@@ -43,6 +44,7 @@ msg = [
     lambda:
         f"{recieve_current_settings_table()}"
         ".....\n"
+        f"{functions.get_inherited_rewards_line()}"
         "PRESS U TO SEE UPDATES"
     ]
 

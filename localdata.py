@@ -38,6 +38,11 @@ CHANGED_UNLOCKINGS_C_VALUE_ID = 2
 CHANGED_UNLOCKINGS_C_ORDER_NUM = 3
 CHANGED_UNLOCKINGS_R_LENGTH = CHANGED_UNLOCKINGS_C_ORDER_NUM+1
 changed_unlockings = [] # List of all unlockings that have been changed or upgraded
+# Version of the cosmetic IDs stored in the save. Bump when IDs in cosmetics.py are shifted.
+# 1: before HEADSET_REVISION_COMCENTER2 (IDs >= 329 are +1 in version 2)
+# Fresh games start at the current version, old saves without the key are migrated on load.
+COSMETIC_ID_VERSION = 2
+cosmetic_id_version = COSMETIC_ID_VERSION
 
 TEAM_OFFERINGS_NAME = 0
 TEAM_OFFERINGS_R_LENGTH = TEAM_OFFERINGS_NAME+1
@@ -95,5 +100,28 @@ headshots_pivot = 0
 kills_current = 0
 headshots_current = 0
 
+# CQC kills (close combat) as last reported total, see REGISTER_CQC_CURRENT
+cqc_current = 0
+cqc_pivot = 0
+cqc_pivot_is_set = False
+# True while the pivots are entered after a death / lost save: the weapon instruction page follows them (not saved)
+weapons_instruction_pending = False
+# CQC kills of the current report (not saved; set by REGISTER_CQC_CURRENT, used by REGISTER_HEADSHOTS_CURRENT)
+cqc_surplus = 0
+
+# number of reported rounds (every finished headshots report); used by the item statistics
+round_number = 0
+
 kills_surplus = 0
 headshots_surplus = 0
+
+# SQUAD PHASE (after the Skell Tech raid, see gamedata/squads.py)
+squad_hint_seen = False       # the early hint story about the squads was shown (once per life)
+teammate_setups = {}            # teammate id -> [weapon id, top color id] (fixed when he joins, shown again in the menu)
+cover_reports = 0              # reports without a raid chance left (bought with LAY LOW / COVER TRACKS)
+captures = 0                   # times captured by Skell Tech while no squad knew the player (3rd = real death)
+teams_destroyed = False        # True after a Skell Tech raid without squad: all old teams/jobs are gone until death
+inherited_conditions = []      # team-bound reward conditions of the last team, kept active in the squad phase
+squad_phase = False        # True once the player joined the underground squads
+squads_alive = []            # ids of the squads that still exist (squads of dead players are deleted)
+current_squad_id = -1        # -1 = no squad chosen yet

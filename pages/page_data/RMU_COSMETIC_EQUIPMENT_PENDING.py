@@ -1,7 +1,7 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
-import localdata
+import localdata, functions
 from gamedata import unlocking_types, cosmetic_slots, cosmetic_types, cosmetics
 
 class DefInputHandler(InputHandler):
@@ -11,8 +11,10 @@ class DefInputHandler(InputHandler):
         if result.result == "r":
             self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_MAIN"
         if result.result == "m":
-            localdata.changed_unlockings.clear()
-            localdata.job_offerings_notification = False
+            # only the cosmetic notifications are marked as read
+            functions.mark_changed_unlockings_read(unlocking_types.COSMETIC)
+            functions.mark_changed_unlockings_read(unlocking_types.COSMETIC_RANDOM_PER_UNLOCK)
+            functions.mark_changed_unlockings_read(unlocking_types.COSMETIC_RANDOM_PERMA)
             self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_PENDING"
 
     def handleOptionInput(self, result: UserInputResult):
@@ -32,7 +34,7 @@ def recieve_current_cosmetics_pending_table():
 
     for i in range(dsize):
         type = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_TYPE]
-        if type != unlocking_types.COSMETIC:
+        if type not in (unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK):
             continue
         slot_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_SLOT_ID]
         value_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_VALUE_ID]

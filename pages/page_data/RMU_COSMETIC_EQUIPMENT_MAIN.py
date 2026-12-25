@@ -29,7 +29,7 @@ def recieve_current_cosmetics_table():
 
     for i in range(dsize):
         type = d[i*drlen+localdata.UNLOCKINGS_C_TYPE]
-        if type != unlocking_types.COSMETIC:
+        if type not in (unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK):
             continue
         slot_id = d[i*drlen+localdata.UNLOCKINGS_C_SLOT_ID]
         value_id = d[i*drlen+localdata.UNLOCKINGS_C_VALUE_ID]

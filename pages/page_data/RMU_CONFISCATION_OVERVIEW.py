@@ -4,6 +4,7 @@ from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, unlocking_types, weapon_states, weapon_types, weapons
+from utils import weapon_list
 
 current_search_text = ""
 
@@ -54,21 +55,20 @@ def add_weapons_to_storage():
             localdata.weapons_storage.append(0)
 
 def get_weapons_str():
-    str = ""
-    weapons_list = functions.data_select_columns(weapons.data, weapons.R_LENGTH, weapons.C_WEAPON_TYPE, weapons.C_NAME)
-    count = 0
-    for w in functions.data_iterate_set(weapons_list, 2):
-        weapon_type_name = weapon_types.data[w[0]*weapon_types.R_LENGTH+weapon_types.C_NAME]
-        weapon_name = w[1]
-        weapon_cart_index = functions.data_find(localdata.weapons_confiscation_cart, localdata.WEAPONS_CONFISCATION_CART_R_LENGTH, localdata.WEAPONS_CONFISCATION_CART_C_WEAPON_INDEX, count)
-        if current_search_text.lower() in weapon_name.lower() or current_search_text == "":
-            if weapon_cart_index == -1:
-                str += f"[{count}] ({weapon_type_name.upper()}): {weapon_name}\n"
-            else:
-                str += f"[{count}] ({weapon_type_name.upper()}): {weapon_name}".ljust(50, ".")+f"x{localdata.weapons_confiscation_cart[weapon_cart_index+localdata.WEAPONS_CONFISCATION_CART_C_AMOUNT]}\n"
-
-        count += 1
-    return str
+    str_out = ""
+    # wp_id is the index in weapons.data, the selection in handleOptionInput relies on it
+    for wp_id in range(weapons.data.__len__() // weapons.R_LENGTH):
+        if not weapon_list.matches_search(wp_id, current_search_text):
+            continue
+        line = f"[{wp_id:>2}] {weapon_list.get_type_name(wp_id):<4} {weapon_list.get_name(wp_id):<24}"
+        weapon_cart_index = functions.data_find(localdata.weapons_confiscation_cart, localdata.WEAPONS_CONFISCATION_CART_R_LENGTH, localdata.WEAPONS_CONFISCATION_CART_C_WEAPON_INDEX, wp_id)
+        if weapon_cart_index == -1:
+            str_out += line + "\n"
+        else:
+            str_out += line.ljust(50, ".")+f"x{localdata.weapons_confiscation_cart[weapon_cart_index+localdata.WEAPONS_CONFISCATION_CART_C_AMOUNT]}\n"
+    if str_out == "":
+        str_out = "NO WEAPON MATCHES THE SEARCH\n"
+    return str_out
 
 def get_cart_str():
     str = "CURRENT CART:\n"
@@ -88,10 +88,11 @@ msg = [
         "----------------------------------------------\n"
         f"{get_cart_str()}"
         "----------------------------------------------\n"
-        "(NOTICE: SELL ALL THE ITEMS INGAME BEFORE PRESSING CONTINUE)\n"
+        f"{bcolors.YELLOW}(NOTICE: SELL ALL THE ITEMS INGAME BEFORE PRESSING CONTINUE){bcolors.ENDC}\n"
         "TYPE IN NUMBER TO INCREASE CONFISCATING AMOUNT:\n"
-        "TYPE TEXT TO SEARCH WEAPON:\n"
-        "..............\n"
+        "TYPE TEXT TO SEARCH WEAPON (NAME OR TYPE):\n"
+        f"{weapon_list.search_field_str(current_search_text)}\n"
+        "(EMPTY TEXT CLEARS THE SEARCH)\n"
         "TYPE R TO RESET CART\n"
 ]
 

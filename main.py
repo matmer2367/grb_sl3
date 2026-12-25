@@ -4,6 +4,7 @@ import gamedata
 import pages
 import sys
 import localdata
+import functions
 
 last_prompt_id = -1
 current_prompt_id = ""
@@ -36,17 +37,33 @@ if sys.argv.__len__() > 1:
 
 
 
-while True:
-    # Quit if prompot id is Quit
-    if current_prompt_id == "quit":
-        break
-    
-    # Updates String Message
-    if current_prompt_id in prompt_string_messages.keys():
-        prompts_list[current_prompt_id].console_prompt.update_message_text(prompt_string_messages[current_prompt_id]())
-    
-    ph.set_current_prompt(prompts_list[current_prompt_id])
-    ph.run_current_prompt()
-    last_prompt_id = current_prompt_id
-    current_prompt_id = ph.read_requested_next_prompt_id()
-    ph.reset_requested_next_prompt_id()
+def autosave():
+    # Never overwrite the save with a fresh state when loading was skipped
+    if not localdata.skip_load:
+        functions.save_localdata_to_file()
+
+try:
+    while True:
+        # Quit if prompot id is Quit
+        if current_prompt_id == "quit":
+            break
+
+        # Updates String Message
+        if current_prompt_id in prompt_string_messages.keys():
+            prompts_list[current_prompt_id].console_prompt.update_message_text(prompt_string_messages[current_prompt_id]())
+
+        ph.set_current_prompt(prompts_list[current_prompt_id])
+        ph.run_current_prompt()
+        previous_prompt_id = current_prompt_id
+        last_prompt_id = current_prompt_id
+        current_prompt_id = ph.read_requested_next_prompt_id()
+        ph.reset_requested_next_prompt_id()
+
+        # AUTOSAVE: every time a page that is not the start screen was left (state is loaded by then)
+        # (not after a save reset: the state is empty until the start screen loads it)
+        if previous_prompt_id not in (pages.initial_page_id, "RMU_RESET_SAVE") and current_prompt_id != pages.initial_page_id:
+            autosave()
+except (KeyboardInterrupt, EOFError):
+    print("\nInterrupted - saving...")
+    if last_prompt_id != pages.initial_page_id and last_prompt_id != -1:
+        autosave()

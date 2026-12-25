@@ -1,7 +1,7 @@
 from .bcolors import bcolors
 
 class PromptNumeratedOption:
-    def __init__(self, label: str, index_color = bcolors.WHITE):
+    def __init__(self, label: str, index_color = None):
         self.label = label
         self.index_color = index_color
 

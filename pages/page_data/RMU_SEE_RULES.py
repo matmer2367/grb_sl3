@@ -2,7 +2,9 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata
+from utils import text_list
 from gamedata import teams
+import functions
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -11,23 +13,20 @@ class DefInputHandler(InputHandler):
 
     def handleOptionInput(self, result: UserInputResult):
         pass
-    
+
     def handleStringInput(self, result: UserInputResult):
         pass
-    
+
     def on_next_prompt_id_changed(self):
         pass
 
 def recieve_current_rules_list():
-    str = ""
-    dscore = localdata.current_rules_text
+    # rebuild from the unlockings, so changes to the rule texts show up without waiting for an entry/job/death event
+    functions.update_rules_text()
+    rules = localdata.current_rules_text
     drlen = localdata.RULES_TEXT_R_LENGTH
-    dsize = dscore.__len__() // drlen
-
-    for i in range(dsize):
-        content = dscore[i*drlen+localdata.RULES_TEXT_CONTENT]
-        str += f"- {content}\n"
-    return str
+    items = [rules[i*drlen+localdata.RULES_TEXT_CONTENT] for i in range(rules.__len__() // drlen)]
+    return text_list.format_list("ACTIVE RULES", items, "NO ACTIVE RULES")
 
 #mandatory
 msg = [

@@ -1,12 +1,15 @@
+from . import cosmetics
+
 FURY = 0
 FIXIT = 1
 VASILY = 2
 
 C_NAME = 0
-R_LENGTH = C_NAME+1
+C_HEADSET_COSMETIC_ID = 1
+R_LENGTH = C_HEADSET_COSMETIC_ID+1
 
 data = [
-	"fury",
-	"fixit",
-	"vasily",
+	"fury", cosmetics.HEADSET_REVISION_COMCENTER2,
+	"fixit", cosmetics.HEADSET_REVISION_COMCENTER2,
+	"vasily", cosmetics.HEADSET_REVISION_COMCENTER2,
 ]

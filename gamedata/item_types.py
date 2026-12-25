@@ -7,5 +7,5 @@ R_LENGTH = C_NAME+1
 
 data = [
     "ressource",
-    "gadged"
+    "gadget"
 ]

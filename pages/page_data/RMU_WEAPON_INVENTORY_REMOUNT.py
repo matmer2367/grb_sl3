@@ -28,7 +28,7 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_storage[weapon_to_scramble_inv_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID] = wp_id
                 if functions.check_score_values_price_buyable_rawstr("CL:80"):
                     functions.subtract_from_scores_rawstr("CL:80")
-                localdata.weapons_storage[weapon_to_scramble_inv_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_STATE] = weapon_states.CLEAN
+                    localdata.weapons_storage[weapon_to_scramble_inv_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_STATE] = weapon_states.CLEAN
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
             else:
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_REMOUNT"

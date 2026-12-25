@@ -3,7 +3,8 @@ from Prompt.userInput.Result import UserInputResult
 import functions
 from ..bcolors import bcolors
 import localdata
-from gamedata import teams
+from pages.page_data import RMU_JOB_HDG_NOTICE
+from gamedata import teams, squads
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -11,6 +12,14 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "h":
             self.next_prompt_id = "RMU_JOB_OFFERINGS_REQUIREMENTS_VIEW"
+        if result.result == "l":
+            # delays the Skell Tech raid (keeps the teams hidden longer)
+            functions.buy_raid_cover(squads.LAY_LOW_PRICE, squads.LAY_LOW_REPORTS)
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
+        if result.result == "m":
+            # only the job offerings notification is marked as read
+            localdata.job_offerings_notification = False
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == "r":
             localdata.current_team_id = teams.NO_TEAM
             localdata.job_offerings_notification = False
@@ -26,7 +35,12 @@ class DefInputHandler(InputHandler):
             functions.update_job_and_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
-            self.next_prompt_id = "RMU_MENUE"
+            wid = functions.hdg_notice_needed()
+            if wid != -1:
+                RMU_JOB_HDG_NOTICE.weapon_id = wid
+                self.next_prompt_id = "RMU_JOB_HDG_NOTICE"
+            else:
+                self.next_prompt_id = "RMU_MENUE"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -41,11 +55,25 @@ def recieve_current_job_offerings_options():
         str += f"[{i//localdata.JOB_OFFERINGS_R_LENGTH}] {name}\n"
     return str
 
+def get_lay_low_text() -> str:
+    if not functions.raid_can_be_delayed():
+        return ""
+    text = f"[l]: LAY LOW ({squads.LAY_LOW_PRICE}): Skell Tech is less likely to find the teams for {squads.LAY_LOW_REPORTS} reports\n"
+    if localdata.cover_reports > 0:
+        text += f"    (you are covered for {localdata.cover_reports} more report(s))\n"
+    return text
+
+def get_offerings_text() -> str:
+    if localdata.job_offerings.__len__() == 0:
+        return "NO JOBS ARE BEING OFFERED RIGHT NOW\n"
+    return recieve_current_job_offerings_options()
+
 #mandatory
 msg = [
     lambda:
-        f"{recieve_current_job_offerings_options()}\n"
-        "[h]: SEE JOB REQUIREMENTS LIST"
+        f"{get_offerings_text()}\n"
+        "[h]: SEE JOB REQUIREMENTS LIST\n"
+        f"{get_lay_low_text()}"
     ]
 
 message = msg[0]
@@ -57,10 +85,11 @@ pr = console_prompt.Cons_Prompt(
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT_JOB,
-            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_OPTION
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_OPTION,
+            console_prompt.templates.PromptKeyOptionsTemplate.MARK_AS_READ
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("h")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("h"), userInput.CharCondition("m"), userInput.CharCondition("l")]}

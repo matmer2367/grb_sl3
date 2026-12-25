@@ -9,6 +9,9 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
             self.next_prompt_id = "RMU_MENUE"
+        if result.result == "t":
+            functions.reroll_teammate_weapon(RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id)
+            self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -19,23 +22,44 @@ class DefInputHandler(InputHandler):
     def on_next_prompt_id_changed(self):
         pass
 
+def get_intro() -> str:
+    if localdata.squad_phase:
+        return (f"[{get_teammate_name().upper()}] JOINS YOUR SQUAD AS PERMANENT PARTNER.\n"
+                "He stays with you until your squad is wiped out.\n")
+    return ""
+
+def get_weapon_name() -> str:
+    wid = functions.get_teammate_setup(RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id)[0]
+    if wid == -1:
+        return "NONE ALLOWED (HE GOES WITHOUT A PRIMARY WEAPON)"
+    return weapons.data[wid*weapons.R_LENGTH+weapons.C_NAME].upper()
+
+def get_color_step() -> str:
+    if localdata.squad_phase:
+        return "Set his [TOP COLOR] to match your squad (any color, same as the rest of the team)"
+    color = cosmetic_color.data[functions.get_teammate_setup(RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id)[1]*cosmetic_color.R_LENGTH+cosmetic_color.C_NAME]
+    return f"change his [TOP COLOR] to {color}"
+
+def get_attachment_text() -> str:
+    wid = functions.get_teammate_setup(RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id)[0]
+    return "".join(f"- {l}\n" for l in functions.get_weapon_attachment_lines(wid))
+
 def get_teammate_name():
     return teammates.data[RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id*teammates.R_LENGTH+teammates.C_NAME]
 
 #mandatory
 msg = [
     lambda:
+        f"{get_intro()}"
         "STEPS:\n"
         f"1. Activate Teammate [{get_teammate_name().upper()}] in the lobby\n"
         "2. Copy your apperance to his\n"
-        f"3. change his [TOP COLOR] to {cosmetic_color.data[functions.get_new_teammate_random__top_color_id()*cosmetic_color.R_LENGTH+cosmetic_color.C_NAME]}\n"
-        f"4. Give him the weapon [{weapons.data[functions.get_new_teammate_random_weapon_id()*weapons.R_LENGTH+weapons.C_NAME].upper()}] and change the attachments to:\n"
-        "- [MUZZLE]: STANDARD MUZZLE\n"
-        "- [RAILS]: RAIL COVER\n"
-        "- [SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT\n"
-        "\t(If using DMR or Sniper without having these optics selectable, use SLX5)\n"
-        "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
-        "- [MAGAZINES]: STANDARD MAGAZINE\n",
+        f"3. {get_color_step()}\n"
+        f"4. Give him the weapon [{get_weapon_name()}] and change the attachments to:\n"
+        f"{get_attachment_text()}"
+        "......\n"
+        "Can't get this weapon (no blueprint and not buyable in the shop)?\n"
+        "Check that in the game yourself and press [t] to roll another weapon.",
         
     ]
 
@@ -46,7 +70,8 @@ pr = console_prompt.Cons_Prompt(
     "RMU-2040 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE
+            console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE,
+            console_prompt.templates.PromptKeyOptionsTemplate.ROTATE
     ]
 )
 

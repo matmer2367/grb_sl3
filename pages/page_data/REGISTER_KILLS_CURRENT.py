@@ -17,7 +17,7 @@ class DefInputHandler(InputHandler):
         lib_score = functions.get_score_value("LB")
         as_surplus = localdata.kills_surplus*10
         functions.add_score_surplus("AS", scoretype_per_round_effects.data[2](lib_score, as_surplus))
-        self.next_prompt_id = "REGISTER_HEADSHOTS_CURRENT"
+        self.next_prompt_id = "REGISTER_CQC_CURRENT"
     
     def handleStringInput(self, result: UserInputResult):
         pass

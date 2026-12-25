@@ -1,4 +1,3 @@
-import timer
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import gamedata

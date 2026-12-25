@@ -6,6 +6,7 @@ BRUTALITY = 4
 MEDIC = 5
 CLOTH = 6
 LIBERATION = 7
+MERCYLESS_KILLER = 8
 
 C_NAME = 0
 C_CODE = 1
@@ -24,5 +25,6 @@ data = [
     "Brutality", "BR", False, False, None, None,
     "Medic", "MED", False, False, None, None,
     "Cloth", "CL", False, False, None, None,
-    "Liberation", "LB", True, False, None, None
+    "Liberation", "LB", True, False, None, None,
+    "Mercyless Killer", "MLK", False, False, None, None
 ]

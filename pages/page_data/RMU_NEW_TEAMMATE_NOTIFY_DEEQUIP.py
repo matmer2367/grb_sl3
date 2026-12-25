@@ -8,7 +8,7 @@ from gamedata import base_types, cosmetic_color, teammates, weapons
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = functions.next_page_after_round("RMU_MENUE")
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -26,7 +26,7 @@ def get_teammate_name():
 msg = [
     lambda:
         "BEFORE CONTINUING:\n"
-        f"Your teamember [{get_teammate_name().upper()}] is no longer available due to his end of duty.\n"
+        f"Your teammate [{get_teammate_name().upper()}] is no longer available due to his end of duty.\n"
         f"1. Deselect all Teamembers in the lobby menue before continuing\n"
     ]
 

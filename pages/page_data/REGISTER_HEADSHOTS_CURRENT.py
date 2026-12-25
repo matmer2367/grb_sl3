@@ -3,7 +3,31 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import localdata, functions
 from ..bcolors import bcolors
-from gamedata import scoretype_per_round_effects
+from gamedata import scoretype_per_round_effects, scoretypes
+from pages.page_data import RMU_SELL_SUMMARY
+
+def get_scores_dict() -> dict:
+    return dict(zip(localdata.score[::2], localdata.score[1::2]))
+
+def fill_sell_summary(scores_before: dict, surpluses: dict):
+    """Earned = surplus for per-round scores (they are reset), otherwise the change of the total"""
+    per_round = {}
+    d = scoretypes.data
+    for i in range(d.__len__() // scoretypes.R_LENGTH):
+        per_round[d[i*scoretypes.R_LENGTH+scoretypes.C_CODE]] = d[i*scoretypes.R_LENGTH+scoretypes.C_PER_ROUND_VALID]
+
+    scores_after = get_scores_dict()
+    earned = []
+    for code, after in scores_after.items():
+        if per_round.get(code):
+            value = surpluses.get(code, 0)
+        else:
+            value = after - scores_before.get(code, 0)
+        earned.append((code, value, after))
+
+    RMU_SELL_SUMMARY.earned = earned
+    RMU_SELL_SUMMARY.kills_gained = localdata.kills_surplus
+    RMU_SELL_SUMMARY.headshots_gained = localdata.headshots_surplus
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -16,7 +40,25 @@ class DefInputHandler(InputHandler):
 
         lib_score = functions.get_score_value("LB")
         br_surplus = localdata.headshots_surplus*10
-        functions.add_score_surplus("BR", scoretype_per_round_effects.data[5](lib_score, br_surplus))
+        new_br = scoretype_per_round_effects.data[5](lib_score, br_surplus)
+
+        # temporary values (e.g. PK) only live during this calculation
+        # PK = ((headshots + CQC kills) / (headshots + CQC kills + normal kills)) ^ 1.5
+        # The game counts CQC kills as kills too, so they are taken out of the normal kills.
+        counter = localdata.headshots_surplus + localdata.cqc_surplus
+        normal_kills = max(0, localdata.kills_surplus - counter)
+        functions.compute_temp_values(counter, normal_kills)
+
+        # newBR is split by PK:
+        #   BR  = BR  + newBR * (1 - PK)   (sloppy play: normal kills between the headshots)
+        #   MLK = MLK + newBR * PK         (almost only headshots)
+        pk = functions.get_temp_value("PK", 0)
+        functions.add_score_surplus("BR", new_br * (1 - pk))
+        functions.add_score_surplus("MLK", new_br * pk)
+
+        # remember the state for the sell summary
+        scores_before = get_scores_dict()
+        surpluses = dict(zip(localdata.score_surpluses[::2], localdata.score_surpluses[1::2]))
 
         #finalize
         functions.reset_score_preound_valid()
@@ -24,13 +66,23 @@ class DefInputHandler(InputHandler):
         functions.reset_score_surpluses()
         functions.compute_scores()
         functions.update_job_and_offerings()
+        # teammates (and their headsets) only last for this round: clear them before unlockings are recalculated
+        # (in the squad phase the teammate is a permanent friend of the squad and stays)
+        had_teammates = localdata.current_teammates.__len__() > 0 and not localdata.squad_phase
+        if not localdata.squad_phase:
+            localdata.current_teammates.clear()
         functions.unblock_unlockings()
 
-        if localdata.current_teammates.__len__() > 0:
-            localdata.current_teammates.clear()
-            self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_DEEQUIP"
+        localdata.round_number += 1
+
+        fill_sell_summary(scores_before, surpluses)
+        functions.clear_temp_values()
+
+        if had_teammates:
+            RMU_SELL_SUMMARY.next_id = "RMU_NEW_TEAMMATE_NOTIFY_DEEQUIP"
         else:
-            self.next_prompt_id = "RMU_MENUE"
+            RMU_SELL_SUMMARY.next_id = "RMU_MENUE"
+        self.next_prompt_id = "RMU_SELL_SUMMARY"
 
         functions.save_localdata_to_file()
 

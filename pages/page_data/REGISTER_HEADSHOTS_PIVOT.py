@@ -3,6 +3,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import localdata
 from ..bcolors import bcolors
+from . import REGISTER_CQC_PIVOT
 
 next_id = ""
 
@@ -14,7 +15,11 @@ class DefInputHandler(InputHandler):
         localdata.headshots_pivot = result.result
         localdata.headshots_current = result.result
         localdata.headshots_pivot_is_set = True
-        self.next_prompt_id = next_id
+        if not localdata.cqc_pivot_is_set:
+            REGISTER_CQC_PIVOT.next_id = next_id
+            self.next_prompt_id = "REGISTER_CQC_PIVOT"
+        else:
+            self.next_prompt_id = next_id
     
     def handleStringInput(self, result: UserInputResult):
         pass
