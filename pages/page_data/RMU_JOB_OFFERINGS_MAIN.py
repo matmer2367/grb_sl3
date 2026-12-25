@@ -4,7 +4,7 @@ import functions
 from ..bcolors import bcolors
 import localdata
 from pages.page_data import RMU_JOB_HDG_NOTICE
-from gamedata import teams
+from gamedata import teams, squads
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -12,6 +12,10 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "h":
             self.next_prompt_id = "RMU_JOB_OFFERINGS_REQUIREMENTS_VIEW"
+        if result.result == "l":
+            # delays the Skell Tech raid (keeps the teams hidden longer)
+            functions.buy_raid_cover(squads.LAY_LOW_PRICE, squads.LAY_LOW_REPORTS)
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == "m":
             # only the job offerings notification is marked as read
             localdata.job_offerings_notification = False
@@ -51,6 +55,14 @@ def recieve_current_job_offerings_options():
         str += f"[{i//localdata.JOB_OFFERINGS_R_LENGTH}] {name}\n"
     return str
 
+def get_lay_low_text() -> str:
+    if not functions.raid_can_be_delayed():
+        return ""
+    text = f"[l]: LAY LOW ({squads.LAY_LOW_PRICE}): Skell Tech is less likely to find the teams for {squads.LAY_LOW_REPORTS} reports\n"
+    if localdata.cover_reports > 0:
+        text += f"    (you are covered for {localdata.cover_reports} more report(s))\n"
+    return text
+
 def get_offerings_text() -> str:
     if localdata.job_offerings.__len__() == 0:
         return "NO JOBS ARE BEING OFFERED RIGHT NOW\n"
@@ -60,7 +72,8 @@ def get_offerings_text() -> str:
 msg = [
     lambda:
         f"{get_offerings_text()}\n"
-        "[h]: SEE JOB REQUIREMENTS LIST"
+        "[h]: SEE JOB REQUIREMENTS LIST\n"
+        f"{get_lay_low_text()}"
     ]
 
 message = msg[0]
@@ -79,4 +92,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("h"), userInput.CharCondition("m")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("h"), userInput.CharCondition("m"), userInput.CharCondition("l")]}

@@ -98,6 +98,26 @@ TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK = 54       # Team Echelon: original health re
 COUNTERMEASURE_PARTIAL_REGEN_UNLOCK = 55      # Echelon | Countermeasure: partial health regeneration
 REBELLION_PARTIAL_REGEN_UNLOCK = 56           # Rebellion | Assault: partial health regeneration
 
+# Squad phase (see gamedata/squads.py): bound to the CURRENT SQUAD like the team rows are bound to the team.
+# Appended at the END (ids 57-60), so no existing condition id moves. Order 100 beats the base (0).
+SQUAD_SHADOW_CELL = 57
+SQUAD_GHOST_COURIERS = 58
+SQUAD_SILENT_ARCHIVE = 59
+SQUAD_NIGHT_HARVEST = 60
+REQUIRED_SQUAD = {   # condition id -> squad id (gamedata/squads.py), checked in functions.unlock_condition_is_met
+    SQUAD_SHADOW_CELL: 0,
+    SQUAD_GHOST_COURIERS: 1,
+    SQUAD_SILENT_ARCHIVE: 2,
+    SQUAD_NIGHT_HARVEST: 3,
+}
+
+# Squad phase, easier melee keys (ids 61-62): active in the squad phase only. Both hang on BR.
+# Close combat is always a knife fight (brutal) and grab enemies only works together with it, so both keys
+# always come together and share the same BR threshold.
+SQUAD_CLOSE_COMBAT_UNLOCK = 61     # BR >= 100
+SQUAD_GRAB_ENEMIES_UNLOCK = 62     # BR >= 100
+SQUAD_PHASE_ONLY = [SQUAD_CLOSE_COMBAT_UNLOCK, SQUAD_GRAB_ENEMIES_UNLOCK]
+
 MLK_WORLD_LVL_1_MIN = 0.05
 MLK_WORLD_LVL_2_MIN = 0.10
 MLK_WORLD_LVL_3_MIN = 0.20
@@ -230,13 +250,26 @@ data = [
     "CV,BR", lambda CV,BR: CV>0 and (CV/BR>=5 if BR>0 else True), teams.ECHELON_COUNTERMEASURE, 101,
     # Rebellion | Assault: CV >= 1000 AND CV/BR >= 2
     "CV,BR", lambda CV,BR: CV>=1000 and (CV/BR>=2 if BR>0 else True), teams.REBELLION_ASSAULT, 101,
+
+    # SQUADS (squad phase): only active while that squad is the current squad
+    None, None, None, 100,
+    None, None, None, 100,
+    None, None, None, 100,
+    None, None, None, 100,
+
+    # SQUAD PHASE MELEE KEYS (easier than CQC_BR, squad phase only)
+    "BR", lambda BR: BR>=100, None, 7,   # close combat
+    "BR", lambda BR: BR>=100, None, 7,   # grab enemies
 ]
 
-assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 11, "MLK condition ids do not match their position in data"
-assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 7, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
-assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 6, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
-assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 5, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
-assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 4, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
-assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 3, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
-assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 2, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
-assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 1, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 17, "MLK condition ids do not match their position in data"
+assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 13, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
+assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 12, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
+assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 11, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
+assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 10, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
+assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 9, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
+assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 8, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 7, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert SQUAD_NIGHT_HARVEST == data.__len__() // R_LENGTH - 3, "SQUAD condition ids do not match their position in data"
+assert SQUAD_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 2, "SQUAD_CLOSE_COMBAT_UNLOCK id does not match its position in data"
+assert SQUAD_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 1, "SQUAD_GRAB_ENEMIES_UNLOCK id does not match its position in data"

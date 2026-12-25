@@ -38,26 +38,26 @@ class DefInputHandler(InputHandler):
                 functions.subtract_from_scores_rawstr("CNTR:40,CL:20")
                 next_state = weapon_states.CLEAN if random.random() > 0.5 else weapon_states.DIRTY
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_STATE] = next_state
-                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
             elif option == OPTION_CLEAN and functions.check_score_values_price_buyable_rawstr("CL:80"):
                 functions.subtract_from_scores_rawstr("CL:80")
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_STATE] = weapon_states.CLEAN
-                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
             elif option == OPTION_RETRIEVE:
                 RMU_WEAPON_INVENTORY_WEAPON_RETRIVE.weapon_retrieved_inventory_id = weapon_inventory_index
                 self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_RETRIVE"
             elif option == OPTION_UPGRADE_ASSAULT and functions.check_score_values_price_buyable_rawstr("CNTR:650"):
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ASSAULT_LVL] += 1
                 functions.subtract_from_scores_rawstr("CNTR:650")
-                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
             elif option == OPTION_UPGRADE_ACCURACY and functions.check_score_values_price_buyable_rawstr("CNTR:750"):
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_ACCURACY_LVL] += 1
                 functions.subtract_from_scores_rawstr("CNTR:750")
-                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
             elif option == OPTION_UPGRADE_STEALTH and functions.check_score_values_price_buyable_rawstr("CNTR:800"):
                 localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_STEALTH_LVL] += 1
                 functions.subtract_from_scores_rawstr("CNTR:800")
-                self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+                self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
             elif option == OPTION_REMOUNT and functions.check_score_values_price_buyable_rawstr("TCH:2500,CNTR:250"):
                 RMU_WEAPON_INVENTORY_REMOUNT.weapon_to_scramble_id = localdata.weapons_storage[weapon_inventory_index*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
                 RMU_WEAPON_INVENTORY_REMOUNT.weapon_to_scramble_inv_index = weapon_inventory_index

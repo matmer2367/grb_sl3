@@ -67,8 +67,10 @@ class DefInputHandler(InputHandler):
         functions.compute_scores()
         functions.update_job_and_offerings()
         # teammates (and their headsets) only last for this round: clear them before unlockings are recalculated
-        had_teammates = localdata.current_teammates.__len__() > 0
-        localdata.current_teammates.clear()
+        # (in the squad phase the teammate is a permanent friend of the squad and stays)
+        had_teammates = localdata.current_teammates.__len__() > 0 and not localdata.squad_phase
+        if not localdata.squad_phase:
+            localdata.current_teammates.clear()
         functions.unblock_unlockings()
 
         localdata.round_number += 1

@@ -2,7 +2,8 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import teams, unlocking_types
+from pages.page_data import RMU_NEW_TEAMMATE_NOTIFY
+from gamedata import teams, teammates, unlocking_types
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -33,18 +34,30 @@ class DefInputHandler(InputHandler):
         if result.result == 7:
             self.next_prompt_id = "RMU_OUTPOST_OVERVIEW"
         if result.result == 8:
-            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
+            if localdata.squad_phase:
+                self.next_prompt_id = "RMU_SQUAD_SELECT"
+            elif localdata.teams_destroyed:
+                # no jobs to choose from: only the explanation
+                self.next_prompt_id = "RMU_JOB_OFFERINGS_REQUIREMENTS_VIEW"
+            else:
+                self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == 9:
-            self.next_prompt_id = "RMU_SEE_RULES"
+            if localdata.current_teammates:
+                RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id = localdata.current_teammates[0]
+                self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
+            else:
+                self.next_prompt_id = "RMU_MENUE"
         if result.result == 10:
-            self.next_prompt_id = "RMU_OPERATOR_DIED_CONFIRM"
+            self.next_prompt_id = "RMU_SEE_RULES"
         if result.result == 11:
-            self.next_prompt_id = "RMU_STATISTICS"
+            self.next_prompt_id = "RMU_OPERATOR_DIED_CONFIRM"
         if result.result == 12:
-            self.next_prompt_id = "RMU_TIPPS"
+            self.next_prompt_id = "RMU_STATISTICS"
         if result.result == 13:
-            self.next_prompt_id = "RMU_RESET_SAVE"
+            self.next_prompt_id = "RMU_TIPPS"
         if result.result == 14:
+            self.next_prompt_id = "RMU_RESET_SAVE"
+        if result.result == 15:
             functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
     
@@ -53,6 +66,24 @@ class DefInputHandler(InputHandler):
     
     def on_next_prompt_id_changed(self):
         pass
+
+def get_current_team_name() -> str:
+    if localdata.squad_phase:
+        if localdata.current_squad_id == -1:
+            return "NO SQUAD (CHOOSE ONE IN [JOBS OFFERINGS])"
+        return functions.squad_name(localdata.current_squad_id).upper()
+    if localdata.teams_destroyed:
+        return "NO TEAM (WIPED OUT BY SKELL TECH)"
+    return teams.data[localdata.current_team_id*teams.R_LENGTH+teams.C_NAME].upper()
+
+def get_current_teammate_line() -> str:
+    if not localdata.current_teammates:
+        if localdata.squad_phase:
+            return ""  # silent: without a squad there is no partner, nothing to report
+        return "TEAMMATE: NONE\n"
+    names = ", ".join(teammates.data[i*teammates.R_LENGTH+teammates.C_NAME].upper() for i in localdata.current_teammates)
+    kind = "PERMANENT, STAYS WITH THE SQUAD" if localdata.squad_phase else "UNTIL YOUR NEXT REPORT"
+    return f"TEAMMATE: [{names}] ({kind})\n"
 
 def recieve_current_score_table():
     str = ""
@@ -68,7 +99,7 @@ def recieve_current_score_table():
 
 def get_updates():
     str = ""
-    if functions.get_changed_unlockings_type_filters(unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK).__len__() > 0:
+    if functions.get_changed_unlockings_type_filters(unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK).__len__() > 0:
         str += "- You have pending cosmetic changes to adapt\n"
     if functions.get_changed_unlockings_type_filter(unlocking_types.SETTING).__len__() > 0:
         str += "- You have pending changes to make for settings\n"
@@ -82,15 +113,40 @@ def get_updates():
         str += "- You have to use a new class now\n"
     if localdata.job_offerings_notification:
         str += "- You have new job offerings\n"
+    if localdata.teams_destroyed and not localdata.squad_phase and functions.squad_phase_is_reachable():
+        str += "- Rumours about you are spreading among the secret organisations. After your next report someone will contact you\n"
     
     return str
+
+JOBS_OPTION_INDEX = 8
+TEAMMATE_OPTION_INDEX = 9
+
+def update_jobs_option_label() -> str:
+    '''Called on every display of the menu (via the message lambda): the label follows the game state.'''
+    if localdata.squad_phase:
+        label = "[SQUADS]"
+    elif localdata.teams_destroyed:
+        label = "[ORGANISATIONS]"
+    else:
+        label = "[JOBS OFFERINGS]"
+    if "pr" in globals():  # message() is also called once while pr is being built
+        pr.options[JOBS_OPTION_INDEX].label = label
+        if localdata.current_teammates:
+            name = teammates.data[localdata.current_teammates[0]*teammates.R_LENGTH+teammates.C_NAME].upper()
+            pr.options[TEAMMATE_OPTION_INDEX].label = f"[TEAMMATE: {name}]"
+        else:
+            pr.options[TEAMMATE_OPTION_INDEX].label = "[TEAMMATE: NONE]"
+    return ""
 
 #mandatory
 msg = [
     lambda:
+        f"{update_jobs_option_label()}"
         f"{recieve_current_score_table()}"
         "......\n"
-        f"CURRENT TEAM: [{teams.data[localdata.current_team_id*teams.R_LENGTH+teams.C_NAME].upper()}]\n"
+        f"CURRENT {'SQUAD' if localdata.squad_phase else 'TEAM'}: [{get_current_team_name()}]\n"
+        f"{get_current_teammate_line()}"
+        f"{functions.get_inherited_rewards_line()}"
         f"{get_updates()}"
     ]
 
@@ -110,6 +166,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.PromptNumeratedOption("[REPORT CLEARANCE]"),
             console_prompt.PromptNumeratedOption("[OUTPOSTS]"),
             console_prompt.PromptNumeratedOption("[JOBS OFFERINGS]"),
+            console_prompt.PromptNumeratedOption("[TEAMMATE: NONE]"),
             console_prompt.PromptNumeratedOption("[SEE RULES]"),
             console_prompt.PromptNumeratedOption("[MY OPERATOR DIED]"),
             console_prompt.PromptNumeratedOption("[STATISTICS]"),

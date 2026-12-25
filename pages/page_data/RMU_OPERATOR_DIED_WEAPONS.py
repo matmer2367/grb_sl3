@@ -1,14 +1,13 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from gamedata import weapons
-from pages.page_data.RMU_JOB_HDG_NOTICE import STANDARD_ATTACHMENTS
 import functions, localdata
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
             localdata.weapons_instruction_pending = False
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = "RMU_SQUAD_SELECT" if (localdata.squad_phase and localdata.current_squad_id == -1) else "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -27,7 +26,7 @@ def _kept_hdg_name() -> str:
     return weapons.data[wid*weapons.R_LENGTH+weapons.C_NAME].upper()
 
 def _attachments_text() -> str:
-    return "".join(f"   - {line}\n" for line in STANDARD_ATTACHMENTS)
+    return "".join(f"   - {line}\n" for line in functions.get_weapon_attachment_lines(functions.get_cheapest_usable_hdg_weapon_id()))
 
 #mandatory
 msg = [

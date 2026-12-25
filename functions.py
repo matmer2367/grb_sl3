@@ -5,7 +5,7 @@ import yaml
 import os as _os
 from utils.paths import app_dir
 from utils.RessourcePrice import RessourcePrice
-from gamedata import weapon_states
+from gamedata import weapon_states, squads, weapon_attachement_types, weapon_attachements, weapon_supported_attachements, weapon_upgrade_types
 
 def data_iterate_index(data: list, r_len: int):
     '''
@@ -324,6 +324,32 @@ def load_unlocking_table():
         else:
             dest_d.append(ud[i*urlen+unlockings_scoretable_base.C_VALUE_ID])
 
+def reload_unlocking_table_keep_identity() -> None:
+    '''Rebuilds the unlocking table (new base rows, changed conditions) but keeps the permanent random cosmetics
+    (face, eye color, hair, facial hair, hair color) the player already has, so the character does not change.'''
+    ud = unlockings_scoretable_base.data
+    urlen = unlockings_scoretable_base.R_LENGTH
+    to_type = unlocking_types_conversion_at_load.data[unlocking_types_conversion_at_load.C_CONVERSION_TYPE_TO]
+    old = localdata.unlocking_scoretable
+    drlen = localdata.UNLOCKING_SCORETABLE_R_LENGTH
+    # (condition id, slot id) of the permanent random rows -> current value
+    kept = {}
+    for i in range(ud.__len__() // urlen):
+        if ud[i*urlen+unlockings_scoretable_base.C_UNLOCKING_TYPE] != unlocking_types.COSMETIC_RANDOM_PERMA:
+            continue
+        key = (ud[i*urlen+unlockings_scoretable_base.C_UNLOCKING_CONDITION_ID], ud[i*urlen+unlockings_scoretable_base.C_SLOT_ID])
+        for j in range(old.__len__() // drlen):
+            if old[j*drlen] == to_type and (old[j*drlen+1], old[j*drlen+2]) == key:
+                kept[key] = old[j*drlen+3]
+                break
+    localdata.unlocking_scoretable = []
+    load_unlocking_table()
+    new = localdata.unlocking_scoretable
+    for j in range(new.__len__() // drlen):
+        key = (new[j*drlen+1], new[j*drlen+2])
+        if new[j*drlen] == to_type and key in kept and kept[key] is not None:
+            new[j*drlen+3] = kept[key]
+
 def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     ucd = unlocking_conditions.data
     ucrlen = unlocking_conditions.R_LENGTH
@@ -334,6 +360,15 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     order_num = ucd[cond_id*ucrlen+unlocking_conditions.C_ORDER_NUM]
 
     team_fullfilled = req_team == localdata.current_team_id if req_team is not None else True
+    # squad rows are only active while that squad is the current squad of the squad phase
+    req_squad = unlocking_conditions.REQUIRED_SQUAD.get(cond_id)
+    if req_squad is not None:
+        team_fullfilled = localdata.squad_phase and req_squad == localdata.current_squad_id
+    if cond_id in unlocking_conditions.SQUAD_PHASE_ONLY:
+        team_fullfilled = localdata.squad_phase
+    # rewards earned with the last team stay active in the squad phase (as long as their score condition holds)
+    if localdata.squad_phase and cond_id in localdata.inherited_conditions:
+        team_fullfilled = True
     lambda_fullfilled = lambda_func(*get_score_values_types_rawstr(req_scoretypes_str)) if req_scoretypes_str is not None else True
     if unlock_index == None:
         return team_fullfilled and lambda_fullfilled
@@ -403,6 +438,8 @@ def get_new_teammate_random_weapon_id() -> int:
     allowed_weapon_types_teammates = data_select_columns(teammates_allowed_weapontypes.data, teammates_allowed_weapontypes.R_LENGTH, teammates_allowed_weapontypes.C_TYPE_ID)
     res = []
     for wp_id in allowed_weapons:
+        if wp_id in TEAMMATE_EXCLUDED_WEAPON_IDS or wp_id in teammate_rejected_weapons:
+            continue
         if weapons.data[wp_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] in allowed_weapon_types_teammates:
             res.append(wp_id)
     if res.__len__() == 0:
@@ -410,8 +447,40 @@ def get_new_teammate_random_weapon_id() -> int:
     else:
         return random.choice(res)
 
+# not part of the squads/teammates (the plain MP5 is used instead)
+TEAMMATE_EXCLUDED_WEAPON_IDS = [weapons.SMG_MP5_SHD]
+# weapons the player reported as not obtainable (no blueprint / not buyable in the game's shop) for the current roll
+teammate_rejected_weapons = set()
+
+def get_teammate_weapon_id_with_fallback() -> int:
+    '''Teammates always get a primary weapon: allowed one if possible, else any weapon of their types (never HDG).'''
+    wid = get_new_teammate_random_weapon_id()
+    if wid != -1:
+        return wid
+    types = data_select_columns(teammates_allowed_weapontypes.data, teammates_allowed_weapontypes.R_LENGTH, teammates_allowed_weapontypes.C_TYPE_ID)
+    total = weapons.data.__len__() // weapons.R_LENGTH
+    candidates = [i for i in range(total) if weapons.data[i*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] in types and i not in TEAMMATE_EXCLUDED_WEAPON_IDS]
+    return random.choice([i for i in candidates if i not in teammate_rejected_weapons] or candidates)
+
 def get_new_teammate_random__top_color_id():
     return random.choice(teammates_clothing_colors.data)
+
+def roll_teammate_setup(teammate_id: int) -> None:
+    '''Fixes weapon and top color of a joining teammate, so the instructions stay the same when shown again.'''
+    teammate_rejected_weapons.clear()
+    localdata.teammate_setups[teammate_id] = [get_teammate_weapon_id_with_fallback(), get_new_teammate_random__top_color_id()]
+
+def reroll_teammate_weapon(teammate_id: int) -> None:
+    '''The player can not get the shown weapon: the weapon is rolled again (other random weapon, never HDG).'''
+    setup = get_teammate_setup(teammate_id)
+    teammate_rejected_weapons.add(setup[0])
+    setup[0] = get_teammate_weapon_id_with_fallback()
+    save_localdata_to_file()
+
+def get_teammate_setup(teammate_id: int) -> list:
+    if teammate_id not in localdata.teammate_setups or localdata.teammate_setups[teammate_id][0] in [-1] + TEAMMATE_EXCLUDED_WEAPON_IDS:
+        roll_teammate_setup(teammate_id)
+    return localdata.teammate_setups[teammate_id]
 
 def pick_teammate_id() -> int:
     '''
@@ -435,6 +504,8 @@ def unblock_unlockings():
         unlockings_before.append(val) #makes copy of old array
     localdata.unlockings.clear()
     localdata.unlockings_id_list.clear()
+    # unread changes stay: a recalculation must not swallow notifications the player has not seen yet
+    pending_before = list(localdata.changed_unlockings)
     localdata.changed_unlockings.clear()
 
     for i in range(udbsize):
@@ -507,6 +578,8 @@ def unblock_unlockings():
     C_SLOT = localdata.UNLOCKINGS_C_SLOT_ID
     C_VALUE = localdata.UNLOCKINGS_C_VALUE_ID
     C_ORDER = localdata.UNLOCKINGS_C_ORDER_NUM
+    new_changes = {}
+    LINE_TYPES = (unlocking_types.SETTING, unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK)
     if unlockings_before.__len__() > 0:
         before_by_key = {}
         for i in range(unlockings_before.__len__() // R):
@@ -519,15 +592,27 @@ def unblock_unlockings():
             order_after = localdata.unlockings[a+C_ORDER]
             if key in before_by_key:
                 value_before, order_before = before_by_key[key]
-                if value_before == value_after and order_before == order_after:
-                    continue
+                if value_before == value_after and (order_before == order_after or key[0] in LINE_TYPES):
+                    continue  # for displayed lines only the value counts (an order change alone changes no line)
             # a buy permission that got blocked is no news (the buy notification is for newly buyable items)
             if key[0] == unlocking_types.ITEM_BUY_PERMISSION and value_after == False:
                 continue
-            localdata.changed_unlockings.append(localdata.unlockings[a+C_TYPE])
-            localdata.changed_unlockings.append(localdata.unlockings[a+C_SLOT])
-            localdata.changed_unlockings.append(value_after)
-            localdata.changed_unlockings.append(order_after)
+            new_changes[key] = (value_after, order_after)
+
+    # merge: old unread changes + new ones (the newest value of a line wins)
+    merged = {}
+    for i in range(pending_before.__len__() // R):
+        b = i*R
+        merged[(pending_before[b+C_TYPE], pending_before[b+C_SLOT])] = (pending_before[b+C_VALUE], pending_before[b+C_ORDER])
+    merged.update(new_changes)
+    current = {}
+    for i in range(localdata.unlockings.__len__() // R):
+        a = i*R
+        current[(localdata.unlockings[a+C_TYPE], localdata.unlockings[a+C_SLOT])] = (localdata.unlockings[a+C_VALUE], localdata.unlockings[a+C_ORDER])
+    for key, (c_value, c_order) in merged.items():
+        if key in current:
+            c_value, c_order = current[key]  # always show the line as it is now
+        localdata.changed_unlockings.extend([key[0], key[1], c_value, c_order])
 
 def convert_sell_scorepoints_str_list(input: str, multiplier: int) -> list:
     res = []
@@ -623,6 +708,11 @@ def update_job_and_offerings() -> bool:
     '''
     RETURNS TRUE IF YOU ARE STILL QUALIFIED FOR THE QURRENT JOB
     '''
+    if localdata.squad_phase or localdata.teams_destroyed:
+        # the old jobs are gone in the squad phase (squads are handled by RMU_SQUAD_SELECT) and after a raid without squad
+        localdata.job_offerings.clear()
+        localdata.current_team_id = teams.NO_TEAM
+        return True
     dj = localdata.job_offerings
     # ids offered before this update (job_offerings is saved, so this also holds across sessions)
     previously_offered = set(dj[i] for i in data_iterate_index(dj, localdata.JOB_OFFERINGS_R_LENGTH))
@@ -645,6 +735,161 @@ def update_job_and_offerings() -> bool:
         return False
     return True
 
+# SQUAD PHASE (see gamedata/squads.py)
+def squad_condition_is_met(squad_id: int) -> bool:
+    i = squad_id*squads.R_LENGTH
+    return bool(squads.data[i+squads.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(squads.data[i+squads.C_REQUIRED_SCORETYPES])))
+
+def squad_name(squad_id: int) -> str:
+    return squads.data[squad_id*squads.R_LENGTH+squads.C_NAME]
+
+def get_joinable_squad_ids() -> list:
+    '''Alive squads whose requirement is met. If none of the alive squads qualifies, all alive squads are open
+    (otherwise a surviving player could get stuck after a death reset the per-life scores).'''
+    alive = list(localdata.squads_alive)
+    met = [sid for sid in alive if squad_condition_is_met(sid)]
+    return met if (met or not localdata.squad_phase) else alive
+
+def squad_phase_is_reachable() -> bool:
+    '''High MLK or AS and at least one squad whose requirement is met.'''
+    high = max(get_score_value("MLK") or 0, get_score_value("AS") or 0) >= squads.HIGH_SCORE_THRESHOLD
+    return high and any(squad_condition_is_met(i) for i in range(squads.data.__len__() // squads.R_LENGTH))
+
+def raid_can_be_delayed() -> bool:
+    '''Delaying only makes sense before the raid happened.'''
+    return not localdata.teams_destroyed and not localdata.squad_phase
+
+def raid_chance() -> float:
+    '''Quiet players (low BR) are found less often than loud ones.'''
+    br = min(max(get_score_value("BR") or 0, 0), squads.BR_LOUD)
+    return squads.RAID_CHANCE_QUIET + (squads.RAID_CHANCE - squads.RAID_CHANCE_QUIET) * br / squads.BR_LOUD
+
+def buy_raid_cover(price: str, reports: int) -> bool:
+    '''Pays the price and delays the raid for the next reports. False if it is not possible (or not affordable).'''
+    if not raid_can_be_delayed() or not check_score_values_price_buyable_rawstr(price):
+        return False
+    subtract_from_scores_rawstr(price)
+    localdata.cover_reports = min(localdata.cover_reports + reports, squads.MAX_COVER_REPORTS)
+    save_localdata_to_file()
+    return True
+
+def skell_raid_roll(consume_cover: bool = True) -> bool:
+    '''Skell Tech raid: triggered once CV, MLK or AS is high enough (see squads.py). Never in the squad phase.
+    Bought cover (LAY LOW / COVER TRACKS) blocks the raid for some reports.'''
+    if localdata.squad_phase or localdata.teams_destroyed:
+        # the raid happens only once; after it a squad contacts the player (see squad_contact_due)
+        return False
+    top = max((get_score_value("CV") or 0), (get_score_value("MLK") or 0), (get_score_value("AS") or 0))
+    if top < squads.RAID_SCORE_THRESHOLD:
+        return False
+    if localdata.cover_reports > 0:
+        if consume_cover:
+            localdata.cover_reports -= 1
+        return False
+    return random.random() < raid_chance()
+
+def squad_contact_due() -> bool:
+    '''After the raid without squad: as soon as a squad would take the player in, it contacts him (no dice).'''
+    return localdata.teams_destroyed and not localdata.squad_phase and squad_phase_is_reachable()
+
+def squad_hint_roll() -> bool:
+    '''Chance for the story how the player hears about the squads (after the raid, once per life, MLK is enough).'''
+    if not localdata.teams_destroyed or localdata.squad_phase or localdata.squad_hint_seen:
+        return False
+    if (get_score_value("MLK") or 0) < squads.HINT_MLK_THRESHOLD:
+        return False
+    return random.random() < squads.HINT_CHANCE
+
+def next_page_after_round(default: str, consume_cover: bool = True) -> str:
+    '''Page after a report / game start: the raid page if the raid happens, the squad contact if it is due, otherwise the default.'''
+    if default == "RMU_MENUE":
+        if squad_contact_due():
+            from pages.page_data import RMU_SKELL_RAID
+            RMU_SKELL_RAID.step = RMU_SKELL_RAID.CONTACT_STEP   # skips the raid story, goes on with the squads
+            return "RMU_SKELL_RAID"
+        if skell_raid_roll(consume_cover):
+            return "RMU_SKELL_RAID"
+        if squad_hint_roll():
+            return "RMU_SQUAD_HINT"
+    return default
+
+def start_page_after_load() -> str:
+    '''Page after the game start: squad choice if a squad is missing, else maybe the raid, else the menu.'''
+    if localdata.squad_phase and localdata.current_squad_id == -1:
+        return "RMU_SQUAD_SELECT"
+    return next_page_after_round("RMU_MENUE", consume_cover=False)
+
+def reroll_player_skin() -> None:
+    '''New random skin: the random cosmetics are drawn again, the changes are reported as pending cosmetics.'''
+    localdata.unlocking_scoretable = []
+    load_unlocking_table()
+    unblock_unlockings()
+    save_localdata_to_file()
+
+def remember_team_rewards() -> None:
+    '''Remembers the team-bound reward conditions (upgrades, no team bases) of the current team for the squad phase.'''
+    team = localdata.current_team_id
+    if team == teams.NO_TEAM:
+        return
+    ucd = unlocking_conditions.data
+    L = unlocking_conditions.R_LENGTH
+    ids = []
+    for c in range(ucd.__len__() // L):
+        if ucd[c*L+unlocking_conditions.C_REQUIRED_TEAM] == team and ucd[c*L+unlocking_conditions.C_LAMBDA_FUNC] is not None:
+            ids.append(c)
+    localdata.inherited_conditions = ids
+
+def get_inherited_rewards_line() -> str:
+    '''Squad phase: one line telling that rewards of the last team are still active (empty if there are none).'''
+    ids = localdata.inherited_conditions
+    if not localdata.squad_phase or not ids:
+        return ""
+    ucd = unlocking_conditions.data
+    L = unlocking_conditions.R_LENGTH
+    team = ucd[ids[0]*L+unlocking_conditions.C_REQUIRED_TEAM]
+    name = teams.data[team*teams.R_LENGTH+teams.C_NAME].upper()
+    active = sum(1 for c in ids if unlock_condition_is_met(c, None))
+    return f"INHERITED FROM [{name}]: {active} OF {ids.__len__()} REWARDS ACTIVE\n"
+
+def dissolve_team_after_raid() -> None:
+    '''Raid without squad: the group the player worked for was arrested, the current team is gone.'''
+    localdata.teams_destroyed = True
+    remember_team_rewards()
+    localdata.current_team_id = teams.NO_TEAM
+    localdata.current_teammates.clear()
+    update_job_and_offerings()
+    unblock_unlockings()
+    update_rules_text()
+    save_localdata_to_file()
+
+def start_squad_phase() -> None:
+    localdata.squad_phase = True
+    remember_team_rewards()
+    localdata.squads_alive = list(range(squads.data.__len__() // squads.R_LENGTH))
+    localdata.current_squad_id = -1
+    localdata.current_team_id = teams.NO_TEAM
+    localdata.current_teammates.clear()
+    update_job_and_offerings()
+    unblock_unlockings()
+    update_rules_text()
+    save_localdata_to_file()
+
+def join_squad(squad_id: int) -> None:
+    localdata.current_squad_id = squad_id
+    # permafriend: stays with the player (not removed after a round)
+    localdata.current_teammates[:] = [squads.data[squad_id*squads.R_LENGTH+squads.C_TEAMMATE_ID]]
+    roll_teammate_setup(localdata.current_teammates[0])
+    unblock_unlockings()
+    update_rules_text()
+    save_localdata_to_file()
+
+def squad_destroyed() -> None:
+    '''The player died in the squad phase: Skell Tech wipes out the squad.'''
+    if localdata.current_squad_id in localdata.squads_alive:
+        localdata.squads_alive.remove(localdata.current_squad_id)
+    localdata.current_squad_id = -1
+    localdata.current_teammates.clear()
+
 SAVE_FILE = _os.path.join(app_dir(), "save_data.yml")
 SAVE_BACKUP_FILE = _os.path.join(app_dir(), "save_data.yml.bak")
 
@@ -655,7 +900,8 @@ SAVE_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
-    "cosmetic_id_version", "round_number"
+    "cosmetic_id_version", "round_number",
+    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions"
 ]
 
 def save_localdata_to_file() -> bool:
@@ -752,3 +998,35 @@ def reset_save_data() -> None:
     skip_load = localdata.skip_load
     importlib.reload(localdata)
     localdata.skip_load = skip_load
+
+
+STANDARD_ATTACHMENT_LINES = [
+    "[MUZZLE]: STANDARD MUZZLE",
+    "[RAILS]: RAIL COVER",
+    "[SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT",
+    "[UNDERBARRELS]: UNDERBARREL RAIL",
+    "[MAGAZINES]: STANDARD MAGAZINE",
+]
+
+def get_weapon_attachment_lines(weapon_id: int, assault_lvl: int = 0, accuracy_lvl: int = 0, stealth_lvl: int = 0) -> list:
+    '''
+    Attachments the player has to equip for a weapon with the given upgrade levels
+    (same result as the retrieve screen in the weapon inventory; 0/0/0 = fresh weapon).
+    Weapons without attachment data get the standard attachments.
+    '''
+    rows = data_filter(weapon_supported_attachements.data, weapon_supported_attachements.R_LENGTH, weapon_supported_attachements.C_WEAPON_ID, weapon_id) if weapon_id >= 0 else []
+    if rows.__len__() == 0:
+        return list(STANDARD_ATTACHMENT_LINES)
+    levels = {weapon_upgrade_types.ASSAULT: assault_lvl, weapon_upgrade_types.ACCURACY: accuracy_lvl, weapon_upgrade_types.STEALTH: stealth_lvl}
+    best = {}  # attachement type id -> (order, attachement id)
+    for v in data_iterate_set(rows, weapon_supported_attachements.R_LENGTH):
+        at_type = v[weapon_supported_attachements.C_ATTACHEMENT_TYPE]
+        order = v[weapon_supported_attachements.C_UPGRADE_ORDER_NUM]
+        if levels.get(v[weapon_supported_attachements.C_UPGRADE_TYPE], 0) >= v[weapon_supported_attachements.C_UPGRADE_LVL_TO_REACH] and best.get(at_type, (-1,))[0] < order:
+            best[at_type] = (order, v[weapon_supported_attachements.C_ATTACHEMENT_ID])
+    lines = []
+    for at_type in sorted(best):
+        tname = weapon_attachement_types.data[at_type*weapon_attachement_types.R_LENGTH+weapon_attachement_types.C_NAME]
+        aname = weapon_attachements.data[best[at_type][1]*weapon_attachements.R_LENGTH+weapon_attachements.C_NAME]
+        lines.append(f"[{tname.upper()}]: {aname.upper()}")
+    return lines

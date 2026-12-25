@@ -114,3 +114,14 @@ round_number = 0
 
 kills_surplus = 0
 headshots_surplus = 0
+
+# SQUAD PHASE (after the Skell Tech raid, see gamedata/squads.py)
+squad_hint_seen = False       # the early hint story about the squads was shown (once per life)
+teammate_setups = {}            # teammate id -> [weapon id, top color id] (fixed when he joins, shown again in the menu)
+cover_reports = 0              # reports without a raid chance left (bought with LAY LOW / COVER TRACKS)
+captures = 0                   # times captured by Skell Tech while no squad knew the player (3rd = real death)
+teams_destroyed = False        # True after a Skell Tech raid without squad: all old teams/jobs are gone until death
+inherited_conditions = []      # team-bound reward conditions of the last team, kept active in the squad phase
+squad_phase = False        # True once the player joined the underground squads
+squads_alive = []            # ids of the squads that still exist (squads of dead players are deleted)
+current_squad_id = -1        # -1 = no squad chosen yet

@@ -8,7 +8,7 @@ from gamedata import base_types, cosmetic_color, teammates, weapons
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = functions.next_page_after_round("RMU_MENUE")
 
     def handleOptionInput(self, result: UserInputResult):
         pass

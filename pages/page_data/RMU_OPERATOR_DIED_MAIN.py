@@ -3,20 +3,40 @@ from Prompt.userInput.Result import UserInputResult
 from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import region, teams
+from gamedata import region, teams, teammates
+from pages.page_data import RMU_CAPTURED
 
 revive_price = "MED:240"
+MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the next death is the real one
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            if functions.check_score_values_price_buyable_rawstr(revive_price):
-                functions.subtract_from_scores_rawstr(revive_price)
+            # squad phase: Skell Tech wipes out the squad of the player. Without squads left the game is over.
+            squad_game_over = False
+            if localdata.squad_phase:
+                functions.squad_destroyed()
+                squad_game_over = localdata.squads_alive.__len__() == 0
+            # in the squad phase the save is only lost when no squad is left (the revive price is paid if affordable)
+            # no squad yet (nobody knows the player after the raid): if he can pay, he is captured and survives with
+            # the same identity (no new random cosmetics), at most MAX_CAPTURES times. Then it is the real death.
+            no_squad = localdata.teams_destroyed and not localdata.squad_phase
+            final_capture = no_squad and localdata.captures >= MAX_CAPTURES
+            captured = no_squad and not final_capture and functions.check_score_values_price_buyable_rawstr(revive_price)
+            payable = functions.check_score_values_price_buyable_rawstr(revive_price)
+            if not squad_game_over and (localdata.squad_phase or (payable and not final_capture)):
+                if functions.check_score_values_price_buyable_rawstr(revive_price):
+                    functions.subtract_from_scores_rawstr(revive_price)
                 functions.set_score("AS", 0)
                 functions.set_score("BR", 0)
 
-                localdata.unlocking_scoretable = []
-                functions.load_unlocking_table()
+                if captured:
+                    localdata.captures += 1
+                    RMU_CAPTURED.variant = localdata.captures - 1
+                if not captured:
+                    # a reload draws the random cosmetics again (= new person); a captured player keeps his identity
+                    localdata.unlocking_scoretable = []
+                    functions.load_unlocking_table()
                 functions.reset_score_preound_valid()
                 functions.reset_score_surpluses()
                 functions.compute_scores()
@@ -31,7 +51,7 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_instruction_pending = True
                 REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
                 REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
-                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+                self.next_prompt_id = "RMU_CAPTURED" if captured else "REGISTER_KILLS_PIVOT"
             else:
                 localdata.kills_pivot_is_set = False
                 localdata.headshots_pivot_is_set = False
@@ -51,6 +71,14 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_storage = []
                 localdata.registered_outposts = []
                 localdata.current_team_id = teams.NO_TEAM
+                localdata.squad_phase = False
+                localdata.inherited_conditions = []
+                localdata.teams_destroyed = False
+                localdata.captures = 0
+                localdata.cover_reports = 0
+                localdata.squad_hint_seen = False
+                localdata.squads_alive = []
+                localdata.current_squad_id = -1
 
                 functions.load_score()
 
@@ -66,7 +94,11 @@ class DefInputHandler(InputHandler):
 
                 localdata.weapons_instruction_pending = True
                 REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
-                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+                if final_capture:
+                    RMU_CAPTURED.variant = MAX_CAPTURES
+                    self.next_prompt_id = "RMU_CAPTURED"
+                else:
+                    self.next_prompt_id = "REGISTER_KILLS_PIVOT"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -76,6 +108,20 @@ class DefInputHandler(InputHandler):
     
     def on_next_prompt_id_changed(self):
         pass
+
+def no_squad_notice() -> str:
+    if not localdata.teams_destroyed or localdata.squad_phase:
+        return ""
+    left = MAX_CAPTURES - localdata.captures
+    if left > 0:
+        return f"NO SQUAD YET: if you can pay, you survive as a prisoner and keep your identity ({left} time(s) left). Otherwise a new person begins.\n"
+    return "NO SQUAD YET: Skell Tech will not let you go again. This death is final, a new person begins.\n"
+
+def squad_loss_notice() -> str:
+    if not localdata.squad_phase or not localdata.current_teammates:
+        return ""
+    names = ", ".join(teammates.data[i*teammates.R_LENGTH+teammates.C_NAME].upper() for i in localdata.current_teammates)
+    return f"Your partner {names} falls with the squad. You lose him and have to choose a new squad.\n"
 
 def recieve_current_spawn_location():
     region_id = localdata.spawn_region
@@ -97,6 +143,9 @@ msg = [
         "5. Insert current kills and headshots stats\n"
         "6. Go to menue and apply all pending changes to be made\n"
         "7. If possible use CheatEngine to reset your ammunition\n"
+        f"{'SQUAD PHASE: Skell Tech wipes out your squad. Choose from the remaining squads afterwards.' + chr(10) if localdata.squad_phase else ''}"
+        f"{squad_loss_notice()}"
+        f"{no_squad_notice()}"
         "---NOTICE-------------------------------------------\n"
         f"If you have still {revive_price} available you will pay this amount\n"
         "of scoretype so that you will not have to lose all your savefile\n"

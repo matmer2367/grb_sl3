@@ -24,12 +24,11 @@ class DefInputHandler(InputHandler):
                 REGISTER_CQC_PIVOT.next_id = functions.pivots_done_next_page()
                 self.next_prompt_id = "REGISTER_CQC_PIVOT"
             else:
-                self.next_prompt_id = "RMU_MENUE"
+                self.next_prompt_id = functions.start_page_after_load()
         
         if result.result == "r":
             functions.load_localdata_from_file()
-            localdata.unlocking_scoretable = []
-            functions.load_unlocking_table()
+            functions.reload_unlocking_table_keep_identity()
             functions.update_job_and_offerings()
             functions.unblock_unlockings()
             functions.update_rules_text()
@@ -41,7 +40,7 @@ class DefInputHandler(InputHandler):
                 REGISTER_CQC_PIVOT.next_id = functions.pivots_done_next_page()
                 self.next_prompt_id = "REGISTER_CQC_PIVOT"
             else:
-                self.next_prompt_id = "RMU_MENUE"
+                self.next_prompt_id = functions.start_page_after_load()
 
     def handleOptionInput(self, result: UserInputResult):
         pass

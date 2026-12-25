@@ -6,16 +6,6 @@ import functions
 # set by RMU_JOB_OFFERINGS_MAIN before this page is shown
 weapon_id = -1
 
-# standard attachments of looted weapons, same as rule 8 in gamedata/unlockings_scoretable_base.py
-# (the DMR/sniper hint of rule 8 is left out, it does not apply to handguns)
-STANDARD_ATTACHMENTS = [
-    "[MUZZLE]: STANDARD MUZZLE",
-    "[RAILS]: RAIL COVER",
-    "[SCOPES]: BUILT-IN IRONSIGHT / FOLDING IRONSIGHT",
-    "[UNDERBARRELS]: UNDERBARREL RAIL",
-    "[MAGAZINES]: STANDARD MAGAZINE",
-]
-
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
@@ -36,7 +26,7 @@ def weapon_name() -> str:
     return weapons.data[weapon_id*weapons.R_LENGTH+weapons.C_NAME].upper()
 
 def attachments_text() -> str:
-    return "".join(f"- {line}\n" for line in STANDARD_ATTACHMENTS)
+    return "".join(f"- {line}\n" for line in functions.get_weapon_attachment_lines(weapon_id))
 
 #mandatory
 msg = [

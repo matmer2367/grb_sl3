@@ -1,7 +1,9 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from utils import text_list
-from gamedata import scoretypes
+import functions
+from gamedata import scoretypes, squads
+import localdata
 
 # Filled by the sell page / the headshots page right before this screen is shown
 sold_items = []     # [(item name, amount)]
@@ -13,7 +15,11 @@ next_id = "RMU_MENUE"
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            self.next_prompt_id = next_id
+            self.next_prompt_id = functions.next_page_after_round(next_id)
+        if result.result == "v":
+            # cover the tracks of this report: the raid cannot happen after it
+            functions.buy_raid_cover(squads.COVER_TRACKS_PRICE, squads.COVER_TRACKS_REPORTS)
+            self.next_prompt_id = "RMU_SELL_SUMMARY"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -51,7 +57,12 @@ def get_summary_str() -> str:
     for code, value, total in shown:
         sign = "+" if value > 0 else ""
         text += f"  {score_name(code)} [{code}]".ljust(32, ".") + f"{sign}{value}".rjust(8) + f"   (TOTAL: {total})\n"
-    return text + bar
+    if functions.raid_can_be_delayed():
+        text += f"\n[v] COVER TRACKS ({squads.COVER_TRACKS_PRICE}): no chance of being found after this report"
+        if localdata.cover_reports > 0:
+            text += f"\n    (you are covered for {localdata.cover_reports} more report(s))"
+        text += "\n" + bar
+    return text + bar if not functions.raid_can_be_delayed() else text
 
 #mandatory
 msg = [
@@ -71,4 +82,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": []}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("v")]}

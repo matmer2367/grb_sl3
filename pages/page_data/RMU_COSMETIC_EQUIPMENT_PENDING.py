@@ -14,6 +14,7 @@ class DefInputHandler(InputHandler):
             # only the cosmetic notifications are marked as read
             functions.mark_changed_unlockings_read(unlocking_types.COSMETIC)
             functions.mark_changed_unlockings_read(unlocking_types.COSMETIC_RANDOM_PER_UNLOCK)
+            functions.mark_changed_unlockings_read(unlocking_types.COSMETIC_RANDOM_PERMA)
             self.next_prompt_id = "RMU_COSMETIC_EQUIPMENT_PENDING"
 
     def handleOptionInput(self, result: UserInputResult):
@@ -33,7 +34,7 @@ def recieve_current_cosmetics_pending_table():
 
     for i in range(dsize):
         type = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_TYPE]
-        if type != unlocking_types.COSMETIC:
+        if type not in (unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK):
             continue
         slot_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_SLOT_ID]
         value_id = d[i*drlen+localdata.CHANGED_UNLOCKINGS_C_VALUE_ID]
