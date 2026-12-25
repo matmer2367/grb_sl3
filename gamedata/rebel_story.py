@@ -12,8 +12,8 @@ def pronouns(gender_text: str, prefix: str = "") -> dict:
 def pick_variant(variants: list) -> list:
     return random.choice(variants)
 
-def fill(paragraphs: list, rebel_gender: str, operative_gender: str = "MALE") -> list:
-    p = {**pronouns(rebel_gender), **pronouns(operative_gender, "op_")}
+def fill(paragraphs: list, rebel_gender: str, operative_gender: str = "MALE", squad_name: str = "") -> list:
+    p = {**pronouns(rebel_gender), **pronouns(operative_gender, "op_"), "squad_name": squad_name.upper()}
     return [t.format(**p) for t in paragraphs]
 
 HUNTED = [
@@ -50,7 +50,7 @@ NETWORK = [
         "A small cell of locals, hidden among the settlements, has watched {him} for weeks.\n"
         "They do not trust the soldier. But they trust the civilian who frees their people.",
         "They give {him} what the resistance can spare: a drone for scouting and night vision from a stolen Skell Tech crate.\n"
-        "And a lead: somewhere a captured operative is held, one who still remembers the other side."
+        "And a lead: a Skell Tech depot that feeds half the island, guarded badly because nobody believes civilians would dare."
     ],
     [
         "One of the freed prisoners presses a folded note into {his} hand and says nothing.\n"
@@ -58,7 +58,7 @@ NETWORK = [
         "There is a table, a candle and six tired faces. A teacher, a mechanic, a nurse.\n"
         "They ask {him} one question: why did {he} turn {his} back on Skell Tech? {He} answers honestly.",
         "They share what they have: a drone rescued from a wreck and night vision from a stolen crate.\n"
-        "And a lead: somewhere a captured operative is held, one who still remembers the other side."
+        "And a lead: a Skell Tech depot that feeds half the island, guarded badly because nobody believes civilians would dare."
     ],
     [
         "Every outpost {he} frees leaves a trace of gratitude. Bread on a doorstep,\n"
@@ -66,42 +66,54 @@ NETWORK = [
         "Then a woman steps out of a doorway and says {his} name, the real one.\n"
         "She leads {him} through a cellar to a room where the resistance has waited for someone like {him}.",
         "They give {him} a drone for scouting and night vision, taken from Skell Tech's own stores.\n"
-        "And a lead: somewhere a captured operative is held, one who still remembers the other side."
+        "And a lead: a Skell Tech depot that feeds half the island, guarded badly because nobody believes civilians would dare."
     ],
 ]
 
 FINALE = [
     [
-        "The lead was true. In a Skell Tech facility a person is held that everyone calls the operative.\n"
-        "The cell, the rebel and the plan {he} built for weeks: tonight it all comes together.",
-        "The gates open from inside, a signal at the right second, a door that was not locked well enough.\n"
-        "In a cold cell sits a soldier who has been used as a weapon for far too long.",
-        "Two persons stand face to face, and both understand. One was the weapon, the other the one it forgot.\n"
-        "They leave together, through a tunnel the resistance dug, with Skell Tech behind them.",
-        "THE OPERATIVE IS FREE.\n"
-        "The resistance gives {op_him} a gift for the road: medicine and materials.\n"
-        "Now you decide who plays on."
+        "The plan is finished. The cell, the farmers, the baker and the teacher: everyone has a task.\n"
+        "Tonight the depot that starved the villages falls.",
+        "{He} leads the way through a drainage ditch. No shot is fired until the gate is already open.\n"
+        "The guards find out too late that the civilians have learned how to fight.",
+        "The haul is bigger than the cell can carry. They load what the villages need\n"
+        "and leave the rest in a hidden cache for anyone who fights Skell Tech.",
+        "THE DEPOT IS TAKEN. The people eat again.\n"
+        "The cell does not disband. Around the fire they give themselves a name:\n"
+        "{squad_name}."
     ],
     [
-        "The night is chosen. The cell cuts the power to the east wing for ninety seconds,\n"
-        "the time {he} needs to cross the yard {he} has studied for weeks from a rooftop.",
-        "Behind a steel door {he} finds the operative, thin and silent, with {op_his} eyes on the floor.\n"
-        "Then {op_he} looks up: tired, wary, but awake.",
-        "No words are needed. The operative was trained to obey, the rebel learned to refuse.\n"
-        "Together they run through a drainage tunnel while the alarm starts far behind them.",
-        "THE OPERATIVE IS FREE.\n"
-        "At the exit the cell waits with a crate of medicine and materials for {op_him}.\n"
-        "Now you decide who plays on."
+        "The cell has waited for this night for weeks. A cut fence, a looped camera, a lorry with the wrong plates.\n"
+        "{He} sits in the front seat and does not look back.",
+        "Inside, the shelves are full of what the villages were denied: grain, bandages, tools.\n"
+        "An old farmer touches a sack of flour as if it might disappear.",
+        "The lorry is full long before the shelves are empty. What remains goes into a cache in the woods,\n"
+        "marked with a chalk sign that only fighters against Skell Tech can read.",
+        "THE DEPOT IS TAKEN. The people eat again.\n"
+        "The cell does not disband. Around the fire they give themselves a name:\n"
+        "{squad_name}."
     ],
     [
         "The rebel has no army, only a plan, a few friends and the patience of someone who has already lost everything once.\n"
-        "Tonight {he} spends all of it.",
-        "A delivery truck, a forged pass, a guard who looks the other way for a price.\n"
-        "Inside, {he} finds the operative strapped to a chair, and {op_he} knows {him} before {he} speaks.",
-        "\"They told me you were a traitor,\" says the operative. \"They told me the same about you,\" says the rebel.\n"
-        "They leave through the loading dock, past an empty guard post, into the dark.",
-        "THE OPERATIVE IS FREE.\n"
-        "The resistance gives {op_him} a gift for the road: medicine and materials.\n"
-        "Now you decide who plays on."
+        "Tonight {he} spends all of it on a single door.",
+        "A forged work order, a guard who looks the other way, a night shift that goes home early.\n"
+        "By dawn the depot is empty and the doors stand open.",
+        "Every family in the valley gets a sack. The rest is hidden under a barn floor,\n"
+        "with a note: for whoever keeps fighting.",
+        "THE DEPOT IS TAKEN. The people eat again.\n"
+        "The cell does not disband. Around the fire they give themselves a name:\n"
+        "{squad_name}."
     ],
 ]
+
+# Motive: shown when switching to the civilian. He has no mission, only a reason (he knows nothing about the acts ahead).
+MOTIVE = (
+    "WHY THE CIVILIAN?\n"
+    "Skell Tech took the will out of him. Then something broke the spell, and he woke up\n"
+    "between the people he had been told to ignore: hungry settlements, empty shelves,\n"
+    "neighbours who stopped speaking out loud.\n"
+    "He has no orders, no squad, no plan. Only a debt to the ones who hid him\n"
+    "and the feeling that someone has to do something.\n"
+    "YOU CAN fight for them on your own terms. Free what is held, take what is theirs,\n"
+    "stay alive. Nobody tells you how far this goes. Perhaps it ends somewhere.\n"
+)

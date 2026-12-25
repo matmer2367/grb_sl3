@@ -4,31 +4,49 @@ import random
 import functions
 import localdata
 from gamedata import rebel_story
+from . import RMU_REGION_ASK, RMU_TELEPORT_NOTICE
 
-# Act 3: the rebel frees the squad operative. The player decides who plays on.
+# Act 3: the rebel takes the depot and founds a new squad. Afterwards he is retired and the operative is played again.
 step = 0
 
 VARIANT = random.randrange(len(rebel_story.FINALE))
+SPEC = None   # the squad that is founded (generated once per finale, so the story can name it)
+
+def spec() -> dict:
+    global SPEC
+    if SPEC is None:
+        SPEC = functions.generate_squad()
+    return SPEC
+
+def retire_and_return() -> str:
+    '''After the region is known: the rebel is retired, the operative continues.'''
+    functions.rebel_retire()
+    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+    return "RMU_TELEPORT_NOTICE"
 
 def story() -> list:
     '''The paragraphs of the chosen variant, with the genders filled in.'''
     op_gender = functions.current_person_gender_text((localdata.rebel_stash or {}).get("unlocking_scoretable"))
-    return rebel_story.fill(rebel_story.FINALE[VARIANT], functions.current_person_gender_text(), op_gender)
+    return rebel_story.fill(rebel_story.FINALE[VARIANT], functions.current_person_gender_text(), op_gender, spec()["name"])
 
-END_TEXT = (
-    "THE OPERATIVE RECEIVES MED +400, CL +200, CNTR +200, TCH +200."
-)
+def end_text() -> str:
+    return (f"A NEW SQUAD IS FOUNDED: {spec()['name'].upper()}.\n"
+            f"JOIN REQUIREMENT: {', '.join(f'{c}:{t}' for c, t in zip(spec()['codes'], spec()['thr']))}\n"
+            "THE REBEL IS NOT PLAYED ANY MORE. YOU CONTINUE WITH THE SQUAD OPERATIVE.")
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
-        global step, VARIANT
+        global step, VARIANT, SPEC
         if result.result != "c":
             return
         if step >= len(story()) - 1:
             step = 0
             VARIANT = random.randrange(len(rebel_story.FINALE))
-            functions.rebel_finale_apply()
-            self.next_prompt_id = "RMU_REBEL_SWITCH"
+            functions.rebel_finale_apply(spec())
+            SPEC = None
+            RMU_REGION_ASK.title = "BACK TO THE SQUAD OPERATIVE"
+            RMU_REGION_ASK.on_done = retire_and_return
+            self.next_prompt_id = "RMU_REGION_ASK"
         else:
             step += 1
             self.next_prompt_id = "RMU_REBEL_FINALE"
@@ -49,7 +67,7 @@ msg = [
         "......\n"
         f"{story()[step]}\n"
         "......\n"
-        + (END_TEXT + "\n" if step == len(story()) - 1 else "")
+        + (end_text() + "\n" if step == len(story()) - 1 else "")
         + f"({step+1}/{len(story())})"
     ]
 

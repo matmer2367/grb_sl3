@@ -1,11 +1,15 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import functions
+from . import RMU_REGION_ASK
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "y":
-            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+            # first ask where the player is, the death screen then tells him where to teleport
+            RMU_REGION_ASK.title = "RESPAWN"
+            RMU_REGION_ASK.on_done = lambda: "RMU_OPERATOR_DIED_MAIN"
+            self.next_prompt_id = "RMU_REGION_ASK"
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"
 

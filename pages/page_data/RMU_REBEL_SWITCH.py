@@ -1,22 +1,30 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import localdata, functions
-from . import REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT
+from gamedata import rebel_story
+from . import REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT, RMU_REGION_ASK, RMU_TELEPORT_NOTICE
+
+def do_switch() -> str:
+    new_person = functions.switch_character()
+    if new_person:
+        # a new person starts like after a death: kills/headshots are entered first, then the weapons
+        localdata.weapons_instruction_pending = True
+        REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
+        REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
+        RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
+    else:
+        RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+    return "RMU_TELEPORT_NOTICE"
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"
         elif result.result == "y":
-            new_person = functions.switch_character()
-            if new_person:
-                # a new person starts like after a death: kills/headshots are entered first, then the weapons
-                localdata.weapons_instruction_pending = True
-                REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
-                REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
-                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
-            else:
-                self.next_prompt_id = "RMU_MENUE"
+            # first ask where the player is, then switch and tell him where to teleport
+            RMU_REGION_ASK.title = "SWITCH CHARACTER"
+            RMU_REGION_ASK.on_done = do_switch
+            self.next_prompt_id = "RMU_REGION_ASK"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -54,6 +62,8 @@ def role_text() -> str:
             f"{gender_text}"
             "- close combat and grab enemies are allowed from the start (no BR penalty)\n"
             "- no Skell Tech raid, no squads: the civilian fights on his own\n"
+            "-----------------------------\n"
+            f"{rebel_story.MOTIVE}"
         )
     return (
         "ROLE: SQUAD OPERATIVE\n"

@@ -50,3 +50,29 @@ data = [
     "night harvest", "AS,MLK", lambda AS,MLK: AS>=600 or MLK>=1000, "AS:600 OR MLK:1000",
     "Strike fast at night and vanish before the first alarm is raised.", teammates.FURY,
 ]
+
+BASE_ROWS = len(data) // R_LENGTH           # rows of the fixed squads; generated squads are appended behind them
+
+# Generated squads (founded at the finale of the rebel). Parameters are saved as plain data (localdata.generated_squads).
+GEN_ADJECTIVES = ["iron", "pale", "quiet", "broken", "hollow", "silver", "last", "red", "salt", "cold", "wild", "grey"]
+GEN_NOUNS = ["lantern", "crows", "harbor", "orchard", "wolves", "compass", "bridge", "embers", "thorn", "tide", "foxes", "anvil"]
+GEN_CODES = ["AS", "TCH", "CV", "CNTR", "MED", "CL", "MLK"]
+GEN_THRESHOLDS = (300, 900, 50)   # min, max, step of the required score
+GEN_LORE = [
+    "Founded by a cell of former civilians. They know every cellar and back road of the island.",
+    "Born from a night of bread and bandages. Small, stubborn and hard to find.",
+    "Villagers, mechanics and a few deserters. Skell Tech never learned their name.",
+    "They started with a cut fence and a chalk mark. Now they strike where nobody expects them.",
+]
+
+def build_row(spec: dict) -> list:
+    thr = list(spec["thr"])
+    codes = list(spec["codes"])
+    return [spec["name"], ",".join(codes), (lambda *v, thr=thr: all(x >= t for x, t in zip(v, thr))),
+            ",".join(f"{c}:{t}" for c, t in zip(codes, thr)), spec["lore"], spec["teammate"]]
+
+def register_generated(specs: list) -> None:
+    '''Makes data contain exactly the fixed squads plus the given generated ones (ids = row index).'''
+    del data[BASE_ROWS*R_LENGTH:]
+    for spec in specs:
+        data.extend(build_row(spec))

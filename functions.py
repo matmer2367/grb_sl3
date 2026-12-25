@@ -830,7 +830,7 @@ def rebel_chance() -> float:
 
 def rebel_roll() -> bool:
     '''The awakening of the civilian (once). Only while the squad operative is played.'''
-    if localdata.rebel_unlocked or localdata.rebel_active:
+    if localdata.rebel_unlocked or localdata.rebel_active or localdata.rebel_retired:
         return False
     if random.random() < rebel_chance():
         localdata.rebel_unlocked = True
@@ -873,25 +873,84 @@ def rebel_network_apply() -> None:
     update_rules_text()
     save_localdata_to_file()
 
-def rebel_finale_apply() -> None:
-    '''Act 3: the operative is freed. His frozen scores get a gift. The player may switch afterwards.'''
-    localdata.rebel_act = 3
+def generate_squad() -> dict:
+    '''A new, procedurally generated squad (random name, requirement, partner and lore). Not yet registered.'''
+    taken = {squads.data[i*squads.R_LENGTH+squads.C_NAME] for i in range(len(squads.data)//squads.R_LENGTH)}
+    for _ in range(100):
+        name = f"{random.choice(squads.GEN_ADJECTIVES)} {random.choice(squads.GEN_NOUNS)}"
+        if name not in taken:
+            break
+    lo, hi, step = squads.GEN_THRESHOLDS
+    codes = random.sample(squads.GEN_CODES, random.choice([1, 2]))
+    return {
+        "name": name,
+        "codes": codes,
+        "thr": [random.randrange(lo, hi + 1, step) for _ in codes],
+        "lore": random.choice(squads.GEN_LORE),
+        "teammate": random.randrange(len(teammates.data) // teammates.R_LENGTH),
+    }
+
+def register_generated_squads() -> None:
+    squads.register_generated(localdata.generated_squads)
+
+def found_generated_squad(spec: dict | None = None) -> str:
+    '''Founds a new squad: it exists for every operative that has (or will get) a squad phase. Returns its name.'''
+    spec = spec or generate_squad()
+    localdata.generated_squads.append(spec)
+    register_generated_squads()
+    sid = len(squads.data) // squads.R_LENGTH - 1
+    # the operative that is not played right now is in the stash
     st = localdata.rebel_stash
-    if st and st.get("score"):
-        d = st["score"]
-        r = localdata.SCORE_R_LENGTH
-        for i in range(d.__len__() // r):
-            code = d[i*r+localdata.SCORE_C_TYPE_CODE]
-            if code in rebel.FINALE_OPERATIVE_GIFT:
-                d[i*r+localdata.SCORE_C_NUM_VALUE] += rebel.FINALE_OPERATIVE_GIFT[code]
+    if localdata.rebel_active and st and st.get("squad_phase"):
+        st.setdefault("squads_alive", []).append(sid)
+    elif not localdata.rebel_active and localdata.squad_phase:
+        localdata.squads_alive.append(sid)
     save_localdata_to_file()
+    return spec["name"]
+
+def rebel_finale_apply(spec: dict | None = None) -> str:
+    '''Act 3: the rebel founds a new squad. Returns its name. The rebel is retired afterwards (rebel_retire).'''
+    localdata.rebel_act = 3
+    return found_generated_squad(spec)
+
+def _base_cosmetic_rows(t: list):
+    R = localdata.UNLOCKING_SCORETABLE_R_LENGTH
+    for i in range(0, len(t), R):
+        if t[i] == unlocking_types.COSMETIC and t[i+1] == unlocking_conditions.BASE:
+            yield i
+
+def inherit_rebel_look() -> bool:
+    '''The person joining the squad the rebel founded IS the rebel: he takes over the saved look (once).'''
+    saved = dict(localdata.rebel_inherited_look)
+    if not saved:
+        return False
+    t = localdata.unlocking_scoretable
+    for i in _base_cosmetic_rows(t):
+        if t[i+2] in saved:
+            t[i+3] = saved[t[i+2]]
+    localdata.rebel_inherited_look = []
+    return True
+
+def rebel_retire() -> bool:
+    '''The rebel is not played any more: back to the operative (call while the rebel is active). Returns True if switched.'''
+    if not localdata.rebel_active:
+        return False
+    # the look of the rebel (he is played now) is kept for the next new squad person
+    localdata.rebel_inherited_look = [[localdata.unlocking_scoretable[i+2], localdata.unlocking_scoretable[i+3]]
+                                      for i in _base_cosmetic_rows(localdata.unlocking_scoretable)]
+    switch_character()
+    localdata.rebel_stash = {}
+    localdata.rebel_unlocked = False
+    localdata.rebel_retired = True
+    save_localdata_to_file()
+    return True
 
 # state that belongs to one character (everything else, like the round number, is shared)
 PERSONA_KEYS = [
     "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
     "team_offerings", "current_team_id", "current_rules_text", "selling_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
-    "current_teammates", "registered_outposts", "kills_pivot_is_set", "headshots_pivot_is_set",
+    "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus",
     "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen",
@@ -900,6 +959,7 @@ PERSONA_KEYS = [
 
 def _fresh_persona() -> None:
     '''Empty state of a new person (same reset as after a real death).'''
+    localdata.bivouac_region = -1
     for k in ("job_offerings", "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
               "team_offerings", "current_rules_text", "selling_cart", "current_teammates",
               "weapons_confiscation_cart", "weapons_storage", "registered_outposts", "squads_alive",
@@ -954,11 +1014,27 @@ def current_person_gender_text(table=None) -> str:
             return "FEMALE" if t[i+3] == cosmetics.GENDER_FEMALE else "MALE"
     return "MALE"
 
+def teleport_target() -> int:
+    '''Region id of the bivouac the current person has to be teleported to: the bivouac where he was left when the
+    player switched away, otherwise his spawn region.'''
+    return localdata.bivouac_region if localdata.bivouac_region >= 0 else localdata.spawn_region
+
+def teleport_text() -> str:
+    from gamedata import region
+    rid = teleport_target()
+    rname = region.data[rid*region.R_LENGTH+region.C_NAME].upper()
+    if localdata.current_region == rid:
+        return f"You already stand in region {rname}: use a bivouac there."
+    return f"Teleport to a bivouac in region {rname}."
+
 def switch_character() -> bool:
     '''Swaps the played character (squad operative <-> rebel civilian). Returns True if a NEW person was created
     (the kill pivots must be entered), False if a saved character continues.
     Cosmetics/settings that differ from the left person show up as pending changes in the updates pages.'''
     import copy
+    # the person we leave stays at a bivouac in the region the player is in right now
+    if localdata.current_region >= 0:
+        localdata.bivouac_region = localdata.current_region
     old_stash = localdata.rebel_stash
     new_persona = bool(not old_stash)
     current = {k: copy.deepcopy(getattr(localdata, k)) for k in PERSONA_KEYS}
@@ -1107,6 +1183,8 @@ def start_squad_phase() -> None:
 
 def join_squad(squad_id: int) -> None:
     localdata.current_squad_id = squad_id
+    if squad_id >= squads.BASE_ROWS and localdata.rebel_inherited_look:
+        inherit_rebel_look()  # the founder of this squad: the player recognizes the rebel he played before
     # permafriend: stays with the player (not removed after a round)
     localdata.current_teammates[:] = [squads.data[squad_id*squads.R_LENGTH+squads.C_TEAMMATE_ID]]
     roll_teammate_setup(localdata.current_teammates[0])
@@ -1129,11 +1207,11 @@ SAVE_KEYS = [
     "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
     "team_offerings", "current_team_id", "current_rules_text", "spawn_region", "selling_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
-    "current_teammates", "registered_outposts", "kills_pivot_is_set", "headshots_pivot_is_set",
+    "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous"
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region"
 ]
 
 def save_localdata_to_file() -> bool:
@@ -1214,6 +1292,7 @@ def load_localdata_from_file() -> bool:
     if data.get("cosmetic_id_version", 1) < localdata.COSMETIC_ID_VERSION:
         migrate_cosmetic_ids_to_current_version()
         localdata.cosmetic_id_version = localdata.COSMETIC_ID_VERSION
+    register_generated_squads()
     sync_scores_with_scoretypes()
     sync_unlocking_scoretable_with_base()
     return True
@@ -1230,6 +1309,7 @@ def reset_save_data() -> None:
     skip_load = localdata.skip_load
     importlib.reload(localdata)
     localdata.skip_load = skip_load
+    register_generated_squads()
 
 
 STANDARD_ATTACHMENT_LINES = [

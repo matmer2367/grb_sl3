@@ -21,14 +21,13 @@ NETWORK_MLK_FULL = 500
 NETWORK_MLK_NEAR = 700
 NETWORK_CHANCE_START = 0.10
 NETWORK_CHANCE_MAX = 0.5
-# act 3 "The Finale": LB high; the operative is freed
+# act 3 "The Finale": LB high; the rebel takes the depot and founds a new squad, then he is retired
 FINALE_LB_THRESHOLD = 700
 FINALE_LB_FULL = 1200
 FINALE_LB_NEAR = 1800
 FINALE_CHANCE_START = 0.10
 FINALE_CHANCE_MAX = 0.5
-# gift for the freed operative (added to his frozen scores)
-FINALE_OPERATIVE_GIFT = {"MED": 400, "CL": 200, "CNTR": 200, "TCH": 200}
+# gift for the operative after the meeting (added to his frozen scores)
 
 # the rebel starts in one of the two regions with the settlements of the people (region ids: INFINITY, NEW_STIRLING)
 from gamedata import region as _region

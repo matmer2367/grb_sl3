@@ -55,6 +55,8 @@ RULES_TEXT_R_LENGTH = RULES_TEXT_CONTENT+1
 current_rules_text = []
 
 spawn_region = region.SINKING_COUNTRY
+bivouac_region = -1   # per person: region of the bivouac where he was left when the player switched away (-1 = none)
+current_region = -1   # where the player stands right now (asked before a character switch / respawn), shared by both persons
 
 SELLING_CART_ITEM_ID = 0
 SELLING_CART_ITEM_AMOUNT = 1
@@ -126,9 +128,12 @@ inherited_conditions = []      # team-bound reward conditions of the last team, 
 squad_phase = False        # True once the player joined the underground squads
 squads_alive = []            # ids of the squads that still exist (squads of dead players are deleted)
 current_squad_id = -1        # -1 = no squad chosen yet
+generated_squads = []        # squads founded at the rebel finale (shared by both persons, see squads.build_row)
 
 # REBEL CIVILIAN (second character, see gamedata/rebel.py)
 rebel_unlocked = False       # the awakening event happened (switching is possible from now on)
+rebel_inherited_look = []    # [slot, value] pairs: the look of the retired rebel, taken over once by the next new squad person
+rebel_retired = False        # the rebel finished his story: he is not played any more
 rebel_active = False         # True while the rebel is played
 rebel_act = 0                # story progress of the current rebel (0 none, 1 hunted, 2 network, 3 finale); reset with his death
 rebel_stash = {}             # saved state of the character that is currently NOT played (functions.PERSONA_KEYS)

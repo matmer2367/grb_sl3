@@ -58,8 +58,8 @@ class DefInputHandler(InputHandler):
                 if all_dead:
                     RMU_FINAL_REPORT.stats = {
                         "rounds": localdata.round_number, "captures": localdata.captures,
-                        "rebel": localdata.rebel_active or bool(localdata.rebel_stash) or localdata.rebel_unlocked,
-                        "rebel_act": localdata.rebel_act if localdata.rebel_active else (localdata.rebel_stash or {}).get("rebel_act", 0),
+                        "rebel": localdata.rebel_active or bool(localdata.rebel_stash) or localdata.rebel_unlocked or localdata.rebel_retired,
+                        "rebel_act": 3 if localdata.rebel_retired else (localdata.rebel_act if localdata.rebel_active else (localdata.rebel_stash or {}).get("rebel_act", 0)),
                         "squads": localdata.squad_phase or localdata.teams_destroyed,
                     }
                 localdata.kills_pivot_is_set = False
@@ -79,6 +79,7 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_confiscation_cart = []
                 localdata.weapons_storage = []
                 localdata.registered_outposts = []
+                localdata.bivouac_region = -1
                 localdata.current_team_id = teams.NO_TEAM
                 localdata.squad_phase = False
                 localdata.inherited_conditions = []
@@ -112,6 +113,10 @@ class DefInputHandler(InputHandler):
                 if all_dead:
                     localdata.rebel_stash = {}
                     localdata.rebel_active = False
+                    localdata.rebel_retired = False
+                    localdata.generated_squads = []
+                    localdata.rebel_inherited_look = []
+                    functions.register_generated_squads()
                     functions.save_localdata_to_file()
                     RMU_FINAL_REPORT.next_id = after
                     self.next_prompt_id = "RMU_FINAL_REPORT"
@@ -161,7 +166,7 @@ msg = [
         ".................\n"
         f"Spawn region: {recieve_current_spawn_location().upper()}\n"
         "---STEPS--------------------------------------------\n"
-        "1. Teleport to Biwak in the region\n"
+        f"1. {functions.teleport_text()}\n"
         "2. Go to inventory and check for any intel grenades and throw them away\n"
         "3. Open Biwak tent\n"
         "4. Sell all items in inventory\n"

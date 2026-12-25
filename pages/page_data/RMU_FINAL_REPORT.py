@@ -12,7 +12,7 @@ def rebel_line() -> str:
         0: "The civilian was never hunted. He simply disappeared.\n",
         1: "The civilian was hunted by Skell Tech, and he did not escape twice.\n",
         2: "The civilian had found a cell of the resistance. It lost him.\n",
-        3: "The civilian freed the operative once. Nobody freed him.\n",
+        3: "The civilian took a depot from Skell Tech once and founded a squad. It carries on without him.\n",
     }
     return lines.get(stats["rebel_act"], "")
 
