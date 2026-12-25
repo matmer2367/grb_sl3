@@ -10,6 +10,8 @@ class DefInputHandler(InputHandler):
         if result.result == "q":
             functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
+        if result.result == "w" and localdata.rebel_unlocked:
+            self.next_prompt_id = "RMU_REBEL_SWITCH"
         if result.result == "m":
             # marks every remaining notification as read
             localdata.changed_unlockings.clear()
@@ -136,7 +138,19 @@ def update_jobs_option_label() -> str:
             pr.options[TEAMMATE_OPTION_INDEX].label = f"[TEAMMATE: {name}]"
         else:
             pr.options[TEAMMATE_OPTION_INDEX].label = "[TEAMMATE: NONE]"
+        switch_key_visible = any(k.key == "W" for k in pr.key_options)
+        if localdata.rebel_unlocked and not switch_key_visible:
+            pr.key_options.append(SWITCH_KEY)
+        elif not localdata.rebel_unlocked and switch_key_visible:
+            pr.key_options[:] = [k for k in pr.key_options if k.key != "W"]
     return ""
+
+def get_character_line() -> str:
+    if not localdata.rebel_unlocked:
+        return ""
+    return f"CHARACTER: {'REBEL (CIVILIAN)' if localdata.rebel_active else 'SQUAD OPERATIVE'}  ([w] to switch)\n"
+
+SWITCH_KEY = console_prompt.PromptKeyOption(30, "W", "SWITCH CHARACTER")
 
 #mandatory
 msg = [
@@ -144,6 +158,7 @@ msg = [
         f"{update_jobs_option_label()}"
         f"{recieve_current_score_table()}"
         "......\n"
+        f"{get_character_line()}"
         f"CURRENT {'SQUAD' if localdata.squad_phase else 'TEAM'}: [{get_current_team_name()}]\n"
         f"{get_current_teammate_line()}"
         f"{functions.get_inherited_rewards_line()}"
@@ -182,4 +197,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("m")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("m"), userInput.CharCondition("w")]}

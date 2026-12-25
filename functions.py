@@ -5,7 +5,7 @@ import yaml
 import os as _os
 from utils.paths import app_dir
 from utils.RessourcePrice import RessourcePrice
-from gamedata import weapon_states, squads, weapon_attachement_types, weapon_attachements, weapon_supported_attachements, weapon_upgrade_types
+from gamedata import rebel, weapon_states, squads, weapon_attachement_types, weapon_attachements, weapon_supported_attachements, weapon_upgrade_types
 
 def data_iterate_index(data: list, r_len: int):
     '''
@@ -126,6 +126,9 @@ def sync_unlocking_scoretable_with_base() -> None:
                ud[i*urlen+unlockings_scoretable_base.C_SLOT_ID], ud[i*urlen+unlockings_scoretable_base.C_VALUE_ID])
         if unlocking_type_is_randomize_req(row[0]) or row in existing:
             continue
+        if row[0] == unlocking_types.COSMETIC and row[2] == cosmetic_slots.GENDER and \
+                any(r[0] == row[0] and r[2] == row[2] for r in (dest[k*drlen:k*drlen+drlen] for k in range(dest.__len__() // drlen))):
+            continue  # the gender of a person (e.g. the female rebel) is never overwritten by the base row
         dest.extend(row)
 
 def get_score_value(type: str) -> int:
@@ -366,6 +369,10 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
         team_fullfilled = localdata.squad_phase and req_squad == localdata.current_squad_id
     if cond_id in unlocking_conditions.SQUAD_PHASE_ONLY:
         team_fullfilled = localdata.squad_phase
+    if cond_id in unlocking_conditions.REBEL_ONLY:
+        team_fullfilled = localdata.rebel_active
+    if cond_id in unlocking_conditions.REBEL_NETWORK_ONLY:
+        team_fullfilled = localdata.rebel_active and localdata.rebel_act >= 2
     # rewards earned with the last team stay active in the squad phase (as long as their score condition holds)
     if localdata.squad_phase and cond_id in localdata.inherited_conditions:
         team_fullfilled = True
@@ -776,7 +783,7 @@ def buy_raid_cover(price: str, reports: int) -> bool:
 def skell_raid_roll(consume_cover: bool = True) -> bool:
     '''Skell Tech raid: triggered once CV, MLK or AS is high enough (see squads.py). Never in the squad phase.
     Bought cover (LAY LOW / COVER TRACKS) blocks the raid for some reports.'''
-    if localdata.squad_phase or localdata.teams_destroyed:
+    if localdata.rebel_active or localdata.squad_phase or localdata.teams_destroyed:
         # the raid happens only once; after it a squad contacts the player (see squad_contact_due)
         return False
     top = max((get_score_value("CV") or 0), (get_score_value("MLK") or 0), (get_score_value("AS") or 0))
@@ -790,15 +797,195 @@ def skell_raid_roll(consume_cover: bool = True) -> bool:
 
 def squad_contact_due() -> bool:
     '''After the raid without squad: as soon as a squad would take the player in, it contacts him (no dice).'''
-    return localdata.teams_destroyed and not localdata.squad_phase and squad_phase_is_reachable()
+    return not localdata.rebel_active and localdata.teams_destroyed and not localdata.squad_phase and squad_phase_is_reachable()
 
 def squad_hint_roll() -> bool:
     '''Chance for the story how the player hears about the squads (after the raid, once per life, MLK is enough).'''
-    if not localdata.teams_destroyed or localdata.squad_phase or localdata.squad_hint_seen:
+    if localdata.rebel_active or not localdata.teams_destroyed or localdata.squad_phase or localdata.squad_hint_seen:
         return False
     if (get_score_value("MLK") or 0) < squads.HINT_MLK_THRESHOLD:
         return False
     return random.random() < squads.HINT_CHANCE
+
+def rebel_chance() -> float:
+    '''5 % at CV 1000, rising linearly to 50 % at CV 3000.'''
+    cv = get_score_value("CV") or 0
+    if cv < rebel.REBEL_CV_THRESHOLD:
+        return 0.0
+    span = rebel.REBEL_CV_FULL - rebel.REBEL_CV_THRESHOLD
+    frac = min(1.0, (cv - rebel.REBEL_CV_THRESHOLD) / span)
+    return rebel.REBEL_CHANCE_START + frac * (rebel.REBEL_CHANCE_MAX - rebel.REBEL_CHANCE_START)
+
+def rebel_roll() -> bool:
+    '''The awakening of the civilian (once). Only while the squad operative is played.'''
+    if localdata.rebel_unlocked or localdata.rebel_active:
+        return False
+    if random.random() < rebel_chance():
+        localdata.rebel_unlocked = True
+        save_localdata_to_file()
+        return True
+    return False
+
+def _rebel_act_chance(value: int, start: int, full: int, c_start: float, c_max: float) -> float:
+    if value < start:
+        return 0.0
+    frac = min(1.0, (value - start) / max(1, full - start))
+    return c_start + frac * (c_max - c_start)
+
+def rebel_act_page() -> str | None:
+    '''Next story act of the rebel (hunted -> network -> finale, each once per rebel life). Page name or None.'''
+    if not localdata.rebel_active:
+        return None
+    act = localdata.rebel_act
+    lb = get_score_value("LB") or 0
+    mlk = get_score_value("MLK") or 0
+    if act == 0:
+        ch, page = _rebel_act_chance(lb, rebel.HUNTED_LB_THRESHOLD, rebel.HUNTED_LB_FULL, rebel.HUNTED_CHANCE_START, rebel.HUNTED_CHANCE_MAX), "RMU_REBEL_HUNTED"
+    elif act == 1:
+        ch, page = _rebel_act_chance(mlk, rebel.NETWORK_MLK_THRESHOLD, rebel.NETWORK_MLK_FULL, rebel.NETWORK_CHANCE_START, rebel.NETWORK_CHANCE_MAX), "RMU_REBEL_NETWORK"
+    elif act == 2:
+        ch, page = _rebel_act_chance(lb, rebel.FINALE_LB_THRESHOLD, rebel.FINALE_LB_FULL, rebel.FINALE_CHANCE_START, rebel.FINALE_CHANCE_MAX), "RMU_REBEL_FINALE"
+    else:
+        return None
+    return page if random.random() < ch else None
+
+def rebel_hunted_apply() -> None:
+    '''Act 1: Skell Tech destroys part of the resources of the rebel. He survives.'''
+    for t in ("CL", "CNTR", "TCH"):
+        v = get_score_value(t) or 0
+        set_score(t, int(v * (1 - rebel.HUNTED_LOSS_FRACTION)))
+    localdata.rebel_act = 1
+    compute_scores()
+    unblock_unlockings()
+    update_rules_text()
+    save_localdata_to_file()
+
+def rebel_network_apply() -> None:
+    '''Act 2: the rebel joins a resistance cell, drone and night vision are unlocked for him.'''
+    localdata.rebel_act = 2
+    unblock_unlockings()
+    update_rules_text()
+    save_localdata_to_file()
+
+def rebel_finale_apply() -> None:
+    '''Act 3: the operative is freed. His frozen scores get a gift. The player may switch afterwards.'''
+    localdata.rebel_act = 3
+    st = localdata.rebel_stash
+    if st and st.get("score"):
+        d = st["score"]
+        r = localdata.SCORE_R_LENGTH
+        for i in range(d.__len__() // r):
+            code = d[i*r+localdata.SCORE_C_TYPE_CODE]
+            if code in rebel.FINALE_OPERATIVE_GIFT:
+                d[i*r+localdata.SCORE_C_NUM_VALUE] += rebel.FINALE_OPERATIVE_GIFT[code]
+    save_localdata_to_file()
+
+# state that belongs to one character (everything else, like the round number, is shared)
+PERSONA_KEYS = [
+    "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
+    "team_offerings", "current_team_id", "current_rules_text", "selling_cart",
+    "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
+    "current_teammates", "registered_outposts", "kills_pivot_is_set", "headshots_pivot_is_set",
+    "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus",
+    "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
+    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen",
+    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "spawn_region",
+]
+
+def _fresh_persona() -> None:
+    '''Empty state of a new person (same reset as after a real death).'''
+    for k in ("job_offerings", "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
+              "team_offerings", "current_rules_text", "selling_cart", "current_teammates",
+              "weapons_confiscation_cart", "weapons_storage", "registered_outposts", "squads_alive",
+              "inherited_conditions"):
+        setattr(localdata, k, [])
+    localdata.teammate_setups = {}
+    localdata.job_offerings_notification = False
+    localdata.kills_pivot_is_set = localdata.headshots_pivot_is_set = localdata.cqc_pivot_is_set = False
+    localdata.kills_pivot = localdata.headshots_pivot = localdata.kills_current = localdata.headshots_current = 0
+    localdata.kills_surplus = localdata.headshots_surplus = 0
+    localdata.cqc_current = localdata.cqc_pivot = 0
+    localdata.current_team_id = teams.NO_TEAM
+    localdata.squad_phase = False
+    localdata.teams_destroyed = False
+    localdata.captures = 0
+    localdata.rebel_act = 0
+    localdata.cover_reports = 0
+    localdata.squad_hint_seen = False
+    localdata.current_squad_id = -1
+
+def _random_from_set(set_id: int) -> int:
+    d = cosmetic_random_sets.data
+    r = cosmetic_random_sets.R_LENGTH
+    vals = [d[i*r+cosmetic_random_sets.C_COSMETIC_VALUE] for i in range(d.__len__() // r) if d[i*r+cosmetic_random_sets.C_SET_ID] == set_id]
+    return random.choice(vals)
+
+def make_current_person_female() -> None:
+    '''Turns the (freshly created) look of the current person female: gender, face and hair from the female sets, no facial hair.'''
+    t = localdata.unlocking_scoretable
+    R = localdata.UNLOCKING_SCORETABLE_R_LENGTH
+    for i in range(0, t.__len__(), R):
+        slot = t[i+2]
+        if t[i] != unlocking_types.COSMETIC or t[i+1] != unlocking_conditions.BASE:
+            continue
+        if slot == cosmetic_slots.GENDER:
+            t[i+3] = cosmetics.GENDER_FEMALE
+        elif slot == cosmetic_slots.FACE:
+            t[i+3] = _random_from_set(cosmetic_random_sets.SET_FEMALE_FACE)
+        elif slot == cosmetic_slots.HAIR:
+            t[i+3] = _random_from_set(cosmetic_random_sets.SET_HAIR_FEMALE)
+        elif slot == cosmetic_slots.FACIAL_HAIR:
+            t[i+3] = cosmetics.FACIAL_HAIR_NONE
+
+def current_person_gender_text(table=None) -> str:
+    '''"FEMALE" or "MALE": the gender the player must pick in the character creator for the person owning the table
+    (default: the current person).'''
+    t = localdata.unlocking_scoretable if table is None else table
+    R = localdata.UNLOCKING_SCORETABLE_R_LENGTH
+    for i in range(0, t.__len__(), R):
+        if t[i] == unlocking_types.COSMETIC and t[i+1] == unlocking_conditions.BASE and t[i+2] == cosmetic_slots.GENDER:
+            return "FEMALE" if t[i+3] == cosmetics.GENDER_FEMALE else "MALE"
+    return "MALE"
+
+def switch_character() -> bool:
+    '''Swaps the played character (squad operative <-> rebel civilian). Returns True if a NEW person was created
+    (the kill pivots must be entered), False if a saved character continues.
+    All cosmetics/settings of the other character show up as pending changes in the updates pages.'''
+    import copy
+    old_stash = localdata.rebel_stash
+    new_persona = bool(not old_stash)
+    current = {k: copy.deepcopy(getattr(localdata, k)) for k in PERSONA_KEYS}
+    if new_persona:
+        _fresh_persona()
+        # the rebel starts where the settlements of the people are
+        localdata.spawn_region = random.choice(rebel.REBEL_SPAWN_REGIONS)
+    else:
+        for k in PERSONA_KEYS:
+            setattr(localdata, k, copy.deepcopy(old_stash[k]))
+    localdata.rebel_stash = current
+    localdata.rebel_active = not localdata.rebel_active
+    if new_persona:
+        load_score()
+        reset_score_preound_valid()
+        reset_score_surpluses()
+        load_unlocking_table()
+        if localdata.rebel_active and random.random() < 0.5:
+            make_current_person_female()
+        update_job_and_offerings()
+    sync_scores_with_scoretypes()
+    sync_unlocking_scoretable_with_base()
+    update_job_and_offerings()
+    unblock_unlockings()
+    # the whole look and every setting changes with the person: list all of it as pending
+    R = localdata.UNLOCKINGS_R_LENGTH
+    pending = {(localdata.changed_unlockings[i], localdata.changed_unlockings[i+1]) for i in range(0, len(localdata.changed_unlockings), R)}
+    for i in range(0, len(localdata.unlockings), R):
+        key = (localdata.unlockings[i+localdata.UNLOCKINGS_C_TYPE], localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID])
+        if key[0] in (unlocking_types.SETTING, unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK) and key not in pending:
+            localdata.changed_unlockings.extend(localdata.unlockings[i:i+R])
+    update_rules_text()
+    save_localdata_to_file()
+    return new_persona
 
 def next_page_after_round(default: str, consume_cover: bool = True) -> str:
     '''Page after a report / game start: the raid page if the raid happens, the squad contact if it is due, otherwise the default.'''
@@ -811,6 +998,11 @@ def next_page_after_round(default: str, consume_cover: bool = True) -> str:
             return "RMU_SKELL_RAID"
         if squad_hint_roll():
             return "RMU_SQUAD_HINT"
+        if rebel_roll():
+            return "RMU_REBEL_STORY"
+        act_page = rebel_act_page()
+        if act_page:
+            return act_page
     return default
 
 def start_page_after_load() -> str:
@@ -901,7 +1093,8 @@ SAVE_KEYS = [
     "current_teammates", "registered_outposts", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
-    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions"
+    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
+    "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act"
 ]
 
 def save_localdata_to_file() -> bool:

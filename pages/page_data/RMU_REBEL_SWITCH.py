@@ -1,0 +1,90 @@
+from Prompt import InputHandler, console_prompt, userInput
+from Prompt.userInput.Result import UserInputResult
+import localdata, functions
+from . import REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT
+
+class DefInputHandler(InputHandler):
+    def handleCharInput(self, result: UserInputResult):
+        if result.result == "n":
+            self.next_prompt_id = "RMU_MENUE"
+        elif result.result == "y":
+            new_person = functions.switch_character()
+            if new_person:
+                # a new person starts like after a death: kills/headshots are entered first, then the weapons
+                localdata.weapons_instruction_pending = True
+                REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
+                REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
+                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+            else:
+                self.next_prompt_id = "RMU_MENUE"
+
+    def handleOptionInput(self, result: UserInputResult):
+        pass
+
+    def handleStringInput(self, result: UserInputResult):
+        pass
+
+    def on_next_prompt_id_changed(self):
+        pass
+
+def to_rebel() -> bool:
+    return not localdata.rebel_active
+
+def target_gender():
+    '''Gender of the person we switch to, or None if that person does not exist yet.'''
+    stash = localdata.rebel_stash
+    if stash and stash.get("unlocking_scoretable"):
+        return functions.current_person_gender_text(stash["unlocking_scoretable"])
+    return None
+
+def role_text() -> str:
+    gender = target_gender()
+    if to_rebel():
+        if gender is None:
+            gender_text = (
+                "- the rebel may be a man or a woman: the gender is drawn when the person is created.\n"
+                "  You will be told which one: pick exactly that gender in the character creator\n"
+                "  (every gender has its own faces and hair)\n"
+            )
+        else:
+            gender_text = f"- gender in the character creator: {gender}\n"
+        return (
+            "ROLE: REBEL CIVILIAN\n"
+            "- a new person with his own scores, rewards, weapons and identity (random look)\n"
+            f"{gender_text}"
+            "- close combat and grab enemies are allowed from the start (no BR penalty)\n"
+            "- no Skell Tech raid, no squads: the civilian fights on his own\n"
+        )
+    return (
+        "ROLE: SQUAD OPERATIVE\n"
+        f"- gender in the character creator: {gender or 'MALE'}\n"
+        "- the frozen operative continues exactly where he stopped (scores, squad, teammate, look)\n"
+    )
+
+#mandatory
+msg = [
+    lambda:
+        "SWITCH CHARACTER\n"
+        "-----------------------------\n"
+        f"{role_text()}"
+        "-----------------------------\n"
+        "ALL COSMETICS AND SETTINGS CHANGE WITH THE PERSON.\n"
+        "Adapt them as listed on the cosmetic and settings update pages BEFORE you play on.\n"
+        "The other character is saved and stays frozen. Switch now?"
+    ]
+
+message = msg[0]
+
+ih = DefInputHandler()
+pr = console_prompt.Cons_Prompt(
+    "RMU-2040 DEVICE",
+    prompt_message=console_prompt.PromptMessage(message()),
+    prompt_key_options=[
+            console_prompt.templates.PromptKeyOptionsTemplate.YES,
+            console_prompt.templates.PromptKeyOptionsTemplate.NO
+    ]
+)
+
+#mandatory
+initial_pr = False
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("y"), userInput.CharCondition("n")]}

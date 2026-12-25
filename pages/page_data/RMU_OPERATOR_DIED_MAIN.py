@@ -4,7 +4,7 @@ from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import region, teams, teammates
-from pages.page_data import RMU_CAPTURED
+from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT
 
 revive_price = "MED:240"
 MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the next death is the real one
@@ -53,6 +53,15 @@ class DefInputHandler(InputHandler):
                 REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
                 self.next_prompt_id = "RMU_CAPTURED" if captured else "REGISTER_KILLS_PIVOT"
             else:
+                # the last person dies: personal closing report (nothing about the island)
+                all_dead = not other_person_alive()
+                if all_dead:
+                    RMU_FINAL_REPORT.stats = {
+                        "rounds": localdata.round_number, "captures": localdata.captures,
+                        "rebel": localdata.rebel_active or bool(localdata.rebel_stash) or localdata.rebel_unlocked,
+                        "rebel_act": localdata.rebel_act if localdata.rebel_active else (localdata.rebel_stash or {}).get("rebel_act", 0),
+                        "squads": localdata.squad_phase or localdata.teams_destroyed,
+                    }
                 localdata.kills_pivot_is_set = False
                 localdata.headshots_pivot_is_set = False
                 localdata.cqc_current = 0
@@ -75,6 +84,7 @@ class DefInputHandler(InputHandler):
                 localdata.inherited_conditions = []
                 localdata.teams_destroyed = False
                 localdata.captures = 0
+                localdata.rebel_act = 0
                 localdata.cover_reports = 0
                 localdata.squad_hint_seen = False
                 localdata.squads_alive = []
@@ -96,9 +106,17 @@ class DefInputHandler(InputHandler):
                 REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
                 if final_capture:
                     RMU_CAPTURED.variant = MAX_CAPTURES
-                    self.next_prompt_id = "RMU_CAPTURED"
+                    after = "RMU_CAPTURED"
                 else:
-                    self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+                    after = "REGISTER_KILLS_PIVOT"
+                if all_dead:
+                    localdata.rebel_stash = {}
+                    localdata.rebel_active = False
+                    functions.save_localdata_to_file()
+                    RMU_FINAL_REPORT.next_id = after
+                    self.next_prompt_id = "RMU_FINAL_REPORT"
+                else:
+                    self.next_prompt_id = after
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -108,6 +126,13 @@ class DefInputHandler(InputHandler):
     
     def on_next_prompt_id_changed(self):
         pass
+
+def other_person_alive() -> bool:
+    '''Only the rebel is played and the frozen operative still has a squad (or is not in squad phase): he lives on.'''
+    st = localdata.rebel_stash
+    if not localdata.rebel_active or not st:
+        return False
+    return not (st.get("squad_phase") and not st.get("squads_alive"))
 
 def no_squad_notice() -> str:
     if not localdata.teams_destroyed or localdata.squad_phase:

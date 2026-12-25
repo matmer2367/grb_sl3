@@ -37,6 +37,6 @@ data = [
     "LB",   "Reporting cleared outposts. Resets to 0 after every kills/headshots report.",
             "Changes how much AS and BR you get from kills and headshots. At 700 a teammate can join.",
 
-    "MLK",  "Mercyless Killer: you only kill with headshots and CQC kills (each CQC kill gives 10 MLK directly). The part PK of the BR gain becomes MLK instead of BR, so the closer you get to headshots only, the more MLK and the less BR.",
+    "MLK",  "Mercyless Killer: you only kill with headshots and CQC kills (each CQC kill gives 10 MLK directly, but in the squad phase it gives 70 BR instead). The part PK of the BR gain becomes MLK instead of BR, so the closer you get to headshots only, the more MLK and the less BR.",
             "Makes the WORLD harder, never your jobs. In this order: helicopter patrols, Azrael patrols, enemy drones, Operation Amber Sky. Only MLK/CV counts: the more civil you are, the less MLK matters.",
 ]

@@ -5,6 +5,8 @@ from ..bcolors import bcolors
 
 # MLK gained per CQC kill (direct, not split by PK)
 MLK_PER_CQC_KILL = 10
+# in the squad phase a CQC kill is brutal work for the squads and gives BR instead
+BR_PER_CQC_KILL_SQUAD = 70
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -15,7 +17,10 @@ class DefInputHandler(InputHandler):
         cqc_surplus = result.result - localdata.cqc_current
         localdata.cqc_current = result.result
         localdata.cqc_surplus = cqc_surplus
-        functions.add_score_surplus("MLK", cqc_surplus * MLK_PER_CQC_KILL)
+        if localdata.squad_phase:
+            functions.add_score_surplus("BR", cqc_surplus * BR_PER_CQC_KILL_SQUAD)
+        else:
+            functions.add_score_surplus("MLK", cqc_surplus * MLK_PER_CQC_KILL)
         self.next_prompt_id = "REGISTER_HEADSHOTS_CURRENT"
 
     def handleStringInput(self, result: UserInputResult):

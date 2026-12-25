@@ -125,3 +125,9 @@ inherited_conditions = []      # team-bound reward conditions of the last team, 
 squad_phase = False        # True once the player joined the underground squads
 squads_alive = []            # ids of the squads that still exist (squads of dead players are deleted)
 current_squad_id = -1        # -1 = no squad chosen yet
+
+# REBEL CIVILIAN (second character, see gamedata/rebel.py)
+rebel_unlocked = False       # the awakening event happened (switching is possible from now on)
+rebel_active = False         # True while the rebel is played
+rebel_act = 0                # story progress of the current rebel (0 none, 1 hunted, 2 network, 3 finale); reset with his death
+rebel_stash = {}             # saved state of the character that is currently NOT played (functions.PERSONA_KEYS)

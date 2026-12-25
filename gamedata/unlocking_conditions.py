@@ -117,6 +117,12 @@ REQUIRED_SQUAD = {   # condition id -> squad id (gamedata/squads.py), checked in
 SQUAD_CLOSE_COMBAT_UNLOCK = 61     # BR >= 100
 SQUAD_GRAB_ENEMIES_UNLOCK = 62     # BR >= 100
 SQUAD_PHASE_ONLY = [SQUAD_CLOSE_COMBAT_UNLOCK, SQUAD_GRAB_ENEMIES_UNLOCK]
+REBEL_CLOSE_COMBAT_UNLOCK = 63     # active while playing the rebel civilian
+REBEL_GRAB_ENEMIES_UNLOCK = 64     # active while playing the rebel civilian
+REBEL_DRONE_UNLOCK = 65            # rebel story act 2 (network): drone
+REBEL_NIGHTVISION_UNLOCK = 66      # rebel story act 2 (network): night vision
+REBEL_ONLY = [REBEL_CLOSE_COMBAT_UNLOCK, REBEL_GRAB_ENEMIES_UNLOCK]
+REBEL_NETWORK_ONLY = [REBEL_DRONE_UNLOCK, REBEL_NIGHTVISION_UNLOCK]   # rebel with act 2 done
 
 MLK_WORLD_LVL_1_MIN = 0.05
 MLK_WORLD_LVL_2_MIN = 0.10
@@ -260,16 +266,24 @@ data = [
     # SQUAD PHASE MELEE KEYS (easier than CQC_BR, squad phase only)
     "BR", lambda BR: BR>=100, None, 7,   # close combat
     "BR", lambda BR: BR>=100, None, 7,   # grab enemies
+    None, None, None, 7,   # rebel close combat
+    None, None, None, 7,   # rebel grab enemies
+    None, None, None, 7,   # rebel network: drone
+    None, None, None, 7,   # rebel network: night vision
 ]
 
-assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 17, "MLK condition ids do not match their position in data"
-assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 13, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
-assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 12, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
-assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 11, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
-assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 10, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
-assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 9, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
-assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 8, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
-assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 7, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"
-assert SQUAD_NIGHT_HARVEST == data.__len__() // R_LENGTH - 3, "SQUAD condition ids do not match their position in data"
-assert SQUAD_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 2, "SQUAD_CLOSE_COMBAT_UNLOCK id does not match its position in data"
-assert SQUAD_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 1, "SQUAD_GRAB_ENEMIES_UNLOCK id does not match its position in data"
+assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 21, "MLK condition ids do not match their position in data"
+assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 17, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
+assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 16, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
+assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 15, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
+assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 14, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
+assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 13, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
+assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 12, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 11, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert SQUAD_NIGHT_HARVEST == data.__len__() // R_LENGTH - 7, "SQUAD condition ids do not match their position in data"
+assert SQUAD_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 6, "SQUAD_CLOSE_COMBAT_UNLOCK id does not match its position in data"
+assert SQUAD_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 5, "SQUAD_GRAB_ENEMIES_UNLOCK id does not match its position in data"
+assert REBEL_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 4, "REBEL_CLOSE_COMBAT_UNLOCK id does not match its position in data"
+assert REBEL_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 3, "REBEL_GRAB_ENEMIES_UNLOCK id does not match its position in data"
+assert REBEL_DRONE_UNLOCK == data.__len__() // R_LENGTH - 2, "REBEL_DRONE_UNLOCK id does not match its position in data"
+assert REBEL_NIGHTVISION_UNLOCK == data.__len__() // R_LENGTH - 1, "REBEL_NIGHTVISION_UNLOCK id does not match its position in data"

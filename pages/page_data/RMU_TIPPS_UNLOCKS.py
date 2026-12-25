@@ -13,6 +13,8 @@ SECTIONS = [
         ("grab enemies, close combat", uc.CQC_BR, "BR >= 100 and BR/CV >= 1/6 (CV = 0 is ok)"),
         ("close combat (squad phase)", uc.SQUAD_CLOSE_COMBAT_UNLOCK, "BR >= 100"),
         ("grab enemies (squad phase)", uc.SQUAD_GRAB_ENEMIES_UNLOCK, "BR >= 100"),
+        ("close combat (rebel)", uc.REBEL_CLOSE_COMBAT_UNLOCK, "playing the rebel civilian"),
+        ("grab enemies (rebel)", uc.REBEL_GRAB_ENEMIES_UNLOCK, "playing the rebel civilian"),
         ("use nightvision", uc.NT_NIGHTVISION_UNLOCK, "TCH >= 500 and TCH/CV > 1/5"),
         ("use optical camouflage", uc.NT_OPT_CAMO_UNLOCK, "TCH >= 15000 and TCH/CV >= 2/5"),
         ("use drone", uc.NT_DRONE_UNLOCK, "TCH > 150 and TCH/CV >= 1/20"),
