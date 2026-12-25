@@ -93,15 +93,25 @@ def _draw() -> None:
 
 _draw()
 
+COLD_OPEN = (
+    "[ BLACK SCREEN ]\n\n"
+    "        ...\n"
+    "        ...\n"
+    "        a heartbeat.\n\n"
+    "        Somewhere, a very long way down, someone is waking up."
+)
+
 def _pages() -> list:
     return [
-        AWAKENINGS[_choice[0]],
-        CIVILIAN_FOUND[_choice[1]],
-        BACKSTORIES[_choice[2]],
-        OUTSIDER[_choice[3]],
-        DEBT[_choice[4]],
+        COLD_OPEN,
+        "[ INT. THE SOLDIER'S HEAD - NIGHT ]\n\n" + AWAKENINGS[_choice[0]],
+        "[ EXT. AUROA - THE SETTLEMENTS - DAWN ]\n\n" + CIVILIAN_FOUND[_choice[1]],
+        "[ FLASHBACK - THE WHITE ROOM ]\n\n" + BACKSTORIES[_choice[2]],
+        "[ EXT. THE OLD STREETS - DAY ]\n\n" + OUTSIDER[_choice[3]],
+        "[ CLOSE ON THE CIVILIAN'S FACE ]\n\n" + DEBT[_choice[4]],
 
-        "TWO PEOPLE. ONE ISLAND. ONE ENEMY.\n"
+        "[ TITLE CARD ]\n\n"
+        "TWO PEOPLE. ONE ISLAND. ONE ENEMY.\n\n"
         "YOU CAN NOW PLAY TWO CHARACTERS: THE SQUAD OPERATIVE AND THE REBEL CIVILIAN.\n"
         "You can switch between the squad operative and the rebel civilian at any time in the menu ([w]).\n"
         "Both stories go on in parallel. The operative stays frozen while the rebel is played.\n"
