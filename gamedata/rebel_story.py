@@ -75,7 +75,7 @@ FINALE = [
         "The lead was true. In a Skell Tech facility a person is held that everyone calls the operative.\n"
         "The cell, the rebel and the plan {he} built for weeks: tonight it all comes together.",
         "The gates open from inside, a signal at the right second, a door that was not locked well enough.\n"
-        "In a cold cell sits a soldier with a face {he} knows too well from every mirror.",
+        "In a cold cell sits a soldier who has been used as a weapon for far too long.",
         "Two persons stand face to face, and both understand. One was the weapon, the other the one it forgot.\n"
         "They leave together, through a tunnel the resistance dug, with Skell Tech behind them.",
         "THE OPERATIVE IS FREE.\n"
@@ -86,7 +86,7 @@ FINALE = [
         "The night is chosen. The cell cuts the power to the east wing for ninety seconds,\n"
         "the time {he} needs to cross the yard {he} has studied for weeks from a rooftop.",
         "Behind a steel door {he} finds the operative, thin and silent, with {op_his} eyes on the floor.\n"
-        "Then {op_he} looks up. The same eyes. A different life.",
+        "Then {op_he} looks up: tired, wary, but awake.",
         "No words are needed. The operative was trained to obey, the rebel learned to refuse.\n"
         "Together they run through a drainage tunnel while the alarm starts far behind them.",
         "THE OPERATIVE IS FREE.\n"

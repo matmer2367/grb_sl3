@@ -674,6 +674,13 @@ def update_rules_text():
         if rpointer >= rlen:
             rpointer = 0
 
+def switch_previous_value(type_id: int, slot_id: int, new_value: int):
+    '''Value the other character had for this slot (-1 = nothing), or None if the row is not a result of a character switch.'''
+    e = localdata.switch_previous.get(f"{type_id},{slot_id}")
+    if e is None or e[1] != new_value:
+        return None
+    return e[0]
+
 def get_changed_unlockings_type_filter(type_id: int) -> list:
     d = localdata.changed_unlockings
     drlen = localdata.CHANGED_UNLOCKINGS_R_LENGTH
@@ -888,7 +895,7 @@ PERSONA_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus",
     "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen",
-    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "spawn_region",
+    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "spawn_region", "switch_previous",
 ]
 
 def _fresh_persona() -> None:
@@ -899,6 +906,7 @@ def _fresh_persona() -> None:
               "inherited_conditions"):
         setattr(localdata, k, [])
     localdata.teammate_setups = {}
+    localdata.switch_previous = {}
     localdata.job_offerings_notification = False
     localdata.kills_pivot_is_set = localdata.headshots_pivot_is_set = localdata.cqc_pivot_is_set = False
     localdata.kills_pivot = localdata.headshots_pivot = localdata.kills_current = localdata.headshots_current = 0
@@ -949,7 +957,7 @@ def current_person_gender_text(table=None) -> str:
 def switch_character() -> bool:
     '''Swaps the played character (squad operative <-> rebel civilian). Returns True if a NEW person was created
     (the kill pivots must be entered), False if a saved character continues.
-    All cosmetics/settings of the other character show up as pending changes in the updates pages.'''
+    Cosmetics/settings that differ from the left person show up as pending changes in the updates pages.'''
     import copy
     old_stash = localdata.rebel_stash
     new_persona = bool(not old_stash)
@@ -960,7 +968,11 @@ def switch_character() -> bool:
         localdata.spawn_region = random.choice(rebel.REBEL_SPAWN_REGIONS)
     else:
         for k in PERSONA_KEYS:
-            setattr(localdata, k, copy.deepcopy(old_stash[k]))
+            # stashes saved by older versions may lack newer keys -> keep the fresh default
+            if k in old_stash:
+                setattr(localdata, k, copy.deepcopy(old_stash[k]))
+            elif k == "switch_previous":
+                localdata.switch_previous = {}
     localdata.rebel_stash = current
     localdata.rebel_active = not localdata.rebel_active
     if new_persona:
@@ -975,13 +987,41 @@ def switch_character() -> bool:
     sync_unlocking_scoretable_with_base()
     update_job_and_offerings()
     unblock_unlockings()
-    # the whole look and every setting changes with the person: list all of it as pending
+    # both persons live in the same world: the world parameters are taken over from the person we just left
+    from gamedata import settings
+    WP = range(settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE + 1)
+    Rr = localdata.UNLOCKINGS_R_LENGTH
+    ou = current["unlockings"]
+    world = {ou[i+localdata.UNLOCKINGS_C_SLOT_ID]: ou[i+localdata.UNLOCKINGS_C_VALUE_ID] for i in range(0, len(ou), Rr)
+             if ou[i+localdata.UNLOCKINGS_C_TYPE] == unlocking_types.SETTING and ou[i+localdata.UNLOCKINGS_C_SLOT_ID] in WP}
+    for i in range(0, len(localdata.unlockings), Rr):
+        if localdata.unlockings[i+localdata.UNLOCKINGS_C_TYPE] == unlocking_types.SETTING and localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID] in world:
+            localdata.unlockings[i+localdata.UNLOCKINGS_C_VALUE_ID] = world[localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID]]
+    ch = localdata.changed_unlockings
+    keep = []
+    for i in range(0, len(ch), Rr):
+        if not (ch[i+localdata.UNLOCKINGS_C_TYPE] == unlocking_types.SETTING and ch[i+localdata.UNLOCKINGS_C_SLOT_ID] in WP):
+            keep.extend(ch[i:i+Rr])
+    localdata.changed_unlockings = keep
+    # for every notification type: only what really differs from the person we just left is pending (the game still shows that person's setup)
     R = localdata.UNLOCKINGS_R_LENGTH
+    C_T, C_S, C_V = localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_SLOT_ID, localdata.UNLOCKINGS_C_VALUE_ID
+    old_u, old_c = current["unlockings"], current["changed_unlockings"]
+    old_applied = {(old_u[i+C_T], old_u[i+C_S], old_u[i+C_V]) for i in range(0, len(old_u), R)}
     pending = {(localdata.changed_unlockings[i], localdata.changed_unlockings[i+1]) for i in range(0, len(localdata.changed_unlockings), R)}
+    old_values = {(old_u[i+C_T], old_u[i+C_S]): old_u[i+C_V] for i in range(0, len(old_u), R)}
     for i in range(0, len(localdata.unlockings), R):
-        key = (localdata.unlockings[i+localdata.UNLOCKINGS_C_TYPE], localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID])
-        if key[0] in (unlocking_types.SETTING, unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK) and key not in pending:
-            localdata.changed_unlockings.extend(localdata.unlockings[i:i+R])
+        t, sl, v = localdata.unlockings[i+C_T], localdata.unlockings[i+C_S], localdata.unlockings[i+C_V]
+        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION, unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON):
+            continue   # no update line in the menu for these
+        if t == unlocking_types.SETTING and sl in WP:
+            continue   # shared world
+        if (t, sl) in pending:
+            continue
+        if (t, sl, v) in old_applied:
+            continue
+        localdata.changed_unlockings.extend(localdata.unlockings[i:i+R])
+        localdata.switch_previous[f"{t},{sl}"] = [old_values.get((t, sl), -1), v]
     update_rules_text()
     save_localdata_to_file()
     return new_persona
@@ -1093,7 +1133,7 @@ SAVE_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act"
+    "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous"
 ]
 
 def save_localdata_to_file() -> bool:

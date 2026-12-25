@@ -8,16 +8,16 @@ STORY = [
     "My name, my face, the missions: for a moment nothing of it feels like mine.\n"
     "Somewhere in the noise of the island a voice stirs. It does not belong to the operative everybody knows.",
 
-    "Behind the soldier there is a civilian, buried under layers of Skell Tech's conditioning.\n"
-    "He remembers a street, a family, a life before the drones. And he remembers being used.",
+    "Not far from the soldier there is a civilian, one of many whom Skell Tech's conditioning once broke.\n"
+    "A street, a family, a life before the drones: the memories come back. And the memory of being used.",
 
-    "He wakes up angry. No squad, no orders. Only a pistol, a few friends among the oppressed\n"
+    "The civilian wakes up angry. No squad, no orders. Only a pistol, a few friends among the oppressed\n"
     "and the knowledge of how the machine works from the inside.",
 
-    "He will fight differently: close, personal and without the rules of the operative.\n"
-    "Who he takes alive can tell him where the others are kept.",
+    "The civilian will fight differently: close, personal and without the rules of the operative.\n"
+    "Who is taken alive can tell where the others are kept.",
 
-    "TWO PERSONS NOW LIVE IN ONE BODY.\n"
+    "YOU CAN NOW PLAY TWO CHARACTERS: THE SQUAD OPERATIVE AND THE REBEL CIVILIAN.\n"
     "You can switch between the squad operative and the rebel civilian at any time in the menu ([w]).\n"
     "Both stories go on in parallel. The operative stays frozen while the rebel is played.",
 ]

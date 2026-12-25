@@ -40,7 +40,12 @@ def recieve_current_settings_table():
         slot_name = settings.data[slot_id*settings.R_LENGTH+settings.C_TITLE]
 
         value_name = setting_states.data[value_id*setting_states.R_LENGTH+setting_states.C_NAME]
-        str += f"[{slot_name.upper()}]: {value_name.upper()}\n"
+        prev = functions.switch_previous_value(type, slot_id, value_id)
+        if prev is not None:
+            prev_name = "-" if prev < 0 else setting_states.data[prev*setting_states.R_LENGTH+setting_states.C_NAME]
+            str += f"[{slot_name.upper()}]: {prev_name.upper()} -> {value_name.upper()}\n"
+        else:
+            str += f"[{slot_name.upper()}]: {value_name.upper()}\n"
     return str
 
 #mandatory

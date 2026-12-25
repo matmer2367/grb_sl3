@@ -37,6 +37,7 @@ CHANGED_UNLOCKINGS_C_SLOT_ID = 1
 CHANGED_UNLOCKINGS_C_VALUE_ID = 2
 CHANGED_UNLOCKINGS_C_ORDER_NUM = 3
 CHANGED_UNLOCKINGS_R_LENGTH = CHANGED_UNLOCKINGS_C_ORDER_NUM+1
+switch_previous = {}  # "type,slot" -> [old value, new value]: what the other character had (shown as comparison after a switch)
 changed_unlockings = [] # List of all unlockings that have been changed or upgraded
 # Version of the cosmetic IDs stored in the save. Bump when IDs in cosmetics.py are shifted.
 # 1: before HEADSET_REVISION_COMCENTER2 (IDs >= 329 are +1 in version 2)

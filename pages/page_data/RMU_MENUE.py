@@ -19,6 +19,10 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):
+        if result.result >= len(VISIBLE_ENTRIES):
+            self.next_prompt_id = "RMU_MENUE"
+            return
+        result.result = VISIBLE_ENTRIES[result.result]   # displayed number -> fixed entry id (hidden entries shift the numbers)
         if result.result == 0:
             self.next_prompt_id = "RMU_PERMITTED_BUY"
         if result.result == 1:
@@ -120,6 +124,8 @@ def get_updates():
     
     return str
 
+ALL_LABELS = ["[BUY]", "[SELL RESSOURCES]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]"]
+VISIBLE_ENTRIES = list(range(len(ALL_LABELS)))   # fixed ids of the entries that are shown now (menu number -> entry id)
 JOBS_OPTION_INDEX = 8
 TEAMMATE_OPTION_INDEX = 9
 
@@ -132,12 +138,16 @@ def update_jobs_option_label() -> str:
     else:
         label = "[JOBS OFFERINGS]"
     if "pr" in globals():  # message() is also called once while pr is being built
-        pr.options[JOBS_OPTION_INDEX].label = label
+        labels = list(ALL_LABELS)
+        labels[JOBS_OPTION_INDEX] = label
         if localdata.current_teammates:
             name = teammates.data[localdata.current_teammates[0]*teammates.R_LENGTH+teammates.C_NAME].upper()
-            pr.options[TEAMMATE_OPTION_INDEX].label = f"[TEAMMATE: {name}]"
-        else:
-            pr.options[TEAMMATE_OPTION_INDEX].label = "[TEAMMATE: NONE]"
+            labels[TEAMMATE_OPTION_INDEX] = f"[TEAMMATE: {name}]"
+        hidden = set()
+        if not localdata.current_teammates:
+            hidden.add(TEAMMATE_OPTION_INDEX)   # nobody to look at
+        VISIBLE_ENTRIES[:] = [i for i in range(len(labels)) if i not in hidden]
+        pr.options[:] = [console_prompt.PromptNumeratedOption(labels[i]) for i in VISIBLE_ENTRIES]
         switch_key_visible = any(k.key == "W" for k in pr.key_options)
         if localdata.rebel_unlocked and not switch_key_visible:
             pr.key_options.append(SWITCH_KEY)
