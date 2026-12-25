@@ -131,6 +131,7 @@ current_squad_id = -1        # -1 = no squad chosen yet
 generated_squads = []        # squads founded at the rebel finale (shared by both persons, see squads.build_row)
 
 # REBEL CIVILIAN (second character, see gamedata/rebel.py)
+rebel_cooldown = 0           # reports left until the awakening chance is back to normal (after the rebel died)
 rebel_unlocked = False       # the awakening event happened (switching is possible from now on)
 rebel_inherited_look = []    # [slot, value] pairs: the look of the retired rebel, taken over once by the next new squad person
 rebel_retired = False        # the rebel finished his story: he is not played any more

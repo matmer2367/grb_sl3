@@ -5,6 +5,8 @@ REBEL_CV_THRESHOLD = 1000     # CV needed before the event can happen
 REBEL_CHANCE_START = 0.05     # chance per report at the threshold
 REBEL_CHANCE_MAX = 0.5        # cap of the chance
 REBEL_CV_FULL = 3000          # CV at which the cap is reached
+REBEL_COOLDOWN_REPORTS = 5   # after the rebel died: reports until the awakening chance is back to normal
+REBEL_COOLDOWN_MIN = 0.1      # share of the normal chance right after his death (rises linearly to 1)
 REBEL_CV_NEAR = 4000          # CV at which 90 % of the gap to 100 % is closed (95 %); the chance never reaches 100 %
 
 # REBEL STORY ACTS (only while the rebel lives; the progress is lost with his death)

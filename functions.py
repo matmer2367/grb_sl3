@@ -825,18 +825,25 @@ def _ramp_chance(value: int, start: int, full: int, near: int, c_start: float, c
 
 def rebel_chance() -> float:
     '''5 % at CV 1000, rising linearly to 50 % at CV 3000, then approaching 100 % (95 % at CV 4000, never 100 %).'''
-    return _ramp_chance(get_score_value("CV") or 0, rebel.REBEL_CV_THRESHOLD, rebel.REBEL_CV_FULL, rebel.REBEL_CV_NEAR,
-                        rebel.REBEL_CHANCE_START, rebel.REBEL_CHANCE_MAX)
+    ch = _ramp_chance(get_score_value("CV") or 0, rebel.REBEL_CV_THRESHOLD, rebel.REBEL_CV_FULL, rebel.REBEL_CV_NEAR,
+                      rebel.REBEL_CHANCE_START, rebel.REBEL_CHANCE_MAX)
+    if localdata.rebel_cooldown > 0:
+        # the rebel died recently: the chance for a new one is damped and recovers report by report
+        done = 1 - localdata.rebel_cooldown / rebel.REBEL_COOLDOWN_REPORTS
+        ch *= rebel.REBEL_COOLDOWN_MIN + (1 - rebel.REBEL_COOLDOWN_MIN) * done
+    return ch
 
 def rebel_roll() -> bool:
     '''The awakening of the civilian (once). Only while the squad operative is played.'''
     if localdata.rebel_unlocked or localdata.rebel_active or localdata.rebel_retired:
         return False
-    if random.random() < rebel_chance():
+    hit = random.random() < rebel_chance()
+    if localdata.rebel_cooldown > 0:
+        localdata.rebel_cooldown -= 1   # one report passed
+    if hit:
         localdata.rebel_unlocked = True
-        save_localdata_to_file()
-        return True
-    return False
+    save_localdata_to_file()
+    return hit
 
 def rebel_act_page() -> str | None:
     '''Next story act of the rebel (hunted -> network -> finale, each once per rebel life). Page name or None.'''
@@ -944,6 +951,15 @@ def rebel_retire() -> bool:
     localdata.rebel_retired = True
     save_localdata_to_file()
     return True
+
+def rebel_died() -> None:
+    '''The rebel dies while the operative lives: back to the operative, a new rebel can awaken later
+    (with a damped chance that recovers over the next reports).'''
+    switch_character()
+    localdata.rebel_stash = {}
+    localdata.rebel_unlocked = False
+    localdata.rebel_cooldown = rebel.REBEL_COOLDOWN_REPORTS
+    save_localdata_to_file()
 
 # state that belongs to one character (everything else, like the round number, is shared)
 PERSONA_KEYS = [
@@ -1211,7 +1227,7 @@ SAVE_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region"
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region"
 ]
 
 def save_localdata_to_file() -> bool:

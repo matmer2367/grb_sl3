@@ -4,7 +4,7 @@ from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import region, teams, teammates
-from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT
+from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_TELEPORT_NOTICE
 
 revive_price = "MED:240"
 MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the next death is the real one
@@ -114,12 +114,19 @@ class DefInputHandler(InputHandler):
                     localdata.rebel_stash = {}
                     localdata.rebel_active = False
                     localdata.rebel_retired = False
+                    localdata.rebel_unlocked = False
+                    localdata.rebel_cooldown = 0
                     localdata.generated_squads = []
                     localdata.rebel_inherited_look = []
                     functions.register_generated_squads()
                     functions.save_localdata_to_file()
                     RMU_FINAL_REPORT.next_id = after
                     self.next_prompt_id = "RMU_FINAL_REPORT"
+                elif localdata.rebel_active:
+                    # the rebel is dead, the operative lives: back to the main story
+                    functions.rebel_died()
+                    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+                    self.next_prompt_id = "RMU_TELEPORT_NOTICE"
                 else:
                     self.next_prompt_id = after
 
