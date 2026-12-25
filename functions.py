@@ -807,14 +807,19 @@ def squad_hint_roll() -> bool:
         return False
     return random.random() < squads.HINT_CHANCE
 
-def rebel_chance() -> float:
-    '''5 % at CV 1000, rising linearly to 50 % at CV 3000.'''
-    cv = get_score_value("CV") or 0
-    if cv < rebel.REBEL_CV_THRESHOLD:
+def _ramp_chance(value: int, start: int, full: int, near: int, c_start: float, c_max: float) -> float:
+    '''0 below start, rising linearly to c_max at full, then approaching 100 % without ever reaching it:
+    every (near - full) points close 90 % of the remaining gap.'''
+    if value < start:
         return 0.0
-    span = rebel.REBEL_CV_FULL - rebel.REBEL_CV_THRESHOLD
-    frac = min(1.0, (cv - rebel.REBEL_CV_THRESHOLD) / span)
-    return rebel.REBEL_CHANCE_START + frac * (rebel.REBEL_CHANCE_MAX - rebel.REBEL_CHANCE_START)
+    if value < full:
+        return c_start + (value - start) / max(1, full - start) * (c_max - c_start)
+    return 1.0 - (1.0 - c_max) * 0.1 ** ((value - full) / max(1, near - full))
+
+def rebel_chance() -> float:
+    '''5 % at CV 1000, rising linearly to 50 % at CV 3000, then approaching 100 % (95 % at CV 4000, never 100 %).'''
+    return _ramp_chance(get_score_value("CV") or 0, rebel.REBEL_CV_THRESHOLD, rebel.REBEL_CV_FULL, rebel.REBEL_CV_NEAR,
+                        rebel.REBEL_CHANCE_START, rebel.REBEL_CHANCE_MAX)
 
 def rebel_roll() -> bool:
     '''The awakening of the civilian (once). Only while the squad operative is played.'''
@@ -826,12 +831,6 @@ def rebel_roll() -> bool:
         return True
     return False
 
-def _rebel_act_chance(value: int, start: int, full: int, c_start: float, c_max: float) -> float:
-    if value < start:
-        return 0.0
-    frac = min(1.0, (value - start) / max(1, full - start))
-    return c_start + frac * (c_max - c_start)
-
 def rebel_act_page() -> str | None:
     '''Next story act of the rebel (hunted -> network -> finale, each once per rebel life). Page name or None.'''
     if not localdata.rebel_active:
@@ -840,11 +839,11 @@ def rebel_act_page() -> str | None:
     lb = get_score_value("LB") or 0
     mlk = get_score_value("MLK") or 0
     if act == 0:
-        ch, page = _rebel_act_chance(lb, rebel.HUNTED_LB_THRESHOLD, rebel.HUNTED_LB_FULL, rebel.HUNTED_CHANCE_START, rebel.HUNTED_CHANCE_MAX), "RMU_REBEL_HUNTED"
+        ch, page = _ramp_chance(lb, rebel.HUNTED_LB_THRESHOLD, rebel.HUNTED_LB_FULL, rebel.HUNTED_LB_NEAR, rebel.HUNTED_CHANCE_START, rebel.HUNTED_CHANCE_MAX), "RMU_REBEL_HUNTED"
     elif act == 1:
-        ch, page = _rebel_act_chance(mlk, rebel.NETWORK_MLK_THRESHOLD, rebel.NETWORK_MLK_FULL, rebel.NETWORK_CHANCE_START, rebel.NETWORK_CHANCE_MAX), "RMU_REBEL_NETWORK"
+        ch, page = _ramp_chance(mlk, rebel.NETWORK_MLK_THRESHOLD, rebel.NETWORK_MLK_FULL, rebel.NETWORK_MLK_NEAR, rebel.NETWORK_CHANCE_START, rebel.NETWORK_CHANCE_MAX), "RMU_REBEL_NETWORK"
     elif act == 2:
-        ch, page = _rebel_act_chance(lb, rebel.FINALE_LB_THRESHOLD, rebel.FINALE_LB_FULL, rebel.FINALE_CHANCE_START, rebel.FINALE_CHANCE_MAX), "RMU_REBEL_FINALE"
+        ch, page = _ramp_chance(lb, rebel.FINALE_LB_THRESHOLD, rebel.FINALE_LB_FULL, rebel.FINALE_LB_NEAR, rebel.FINALE_CHANCE_START, rebel.FINALE_CHANCE_MAX), "RMU_REBEL_FINALE"
     else:
         return None
     return page if random.random() < ch else None

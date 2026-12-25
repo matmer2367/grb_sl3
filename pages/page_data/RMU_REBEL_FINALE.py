@@ -1,21 +1,19 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+import random
 import functions
+import localdata
+from gamedata import rebel_story
 
 # Act 3: the rebel frees the squad operative. The player decides who plays on.
 step = 0
 
-STORY = [
-    "The lead was true. In a Skell Tech facility a person is held that everyone calls the operative.\n"
-    "The cell, the rebel and the plan he built for weeks: tonight it all comes together.",
-    "The gates open from inside, a signal at the right second, a door that was not locked well enough.\n"
-    "In a cold cell sits a soldier with the face of a man he knows from every mirror.",
-    "Two persons stand face to face, and both understand. One was the weapon, the other the one it forgot.\n"
-    "They leave together, through a tunnel the resistance dug, with Skell Tech behind them.",
-    "THE OPERATIVE IS FREE.\n"
-    "The resistance gives him a gift for the road: medicine and materials.\n"
-    "Now you decide who plays on."
-]
+VARIANT = random.randrange(len(rebel_story.FINALE))
+
+def story() -> list:
+    '''The paragraphs of the chosen variant, with the genders filled in.'''
+    op_gender = functions.current_person_gender_text((localdata.rebel_stash or {}).get("unlocking_scoretable"))
+    return rebel_story.fill(rebel_story.FINALE[VARIANT], functions.current_person_gender_text(), op_gender)
 
 END_TEXT = (
     "THE OPERATIVE RECEIVES MED +400, CL +200, CNTR +200, TCH +200."
@@ -23,11 +21,12 @@ END_TEXT = (
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
-        global step
+        global step, VARIANT
         if result.result != "c":
             return
-        if step >= STORY.__len__() - 1:
+        if step >= len(story()) - 1:
             step = 0
+            VARIANT = random.randrange(len(rebel_story.FINALE))
             functions.rebel_finale_apply()
             self.next_prompt_id = "RMU_REBEL_SWITCH"
         else:
@@ -48,10 +47,10 @@ msg = [
     lambda:
         "!!! THE FINALE !!!\n"
         "......\n"
-        f"{STORY[step]}\n"
+        f"{story()[step]}\n"
         "......\n"
-        + (END_TEXT + "\n" if step == STORY.__len__() - 1 else "")
-        + f"({step+1}/{STORY.__len__()})"
+        + (END_TEXT + "\n" if step == len(story()) - 1 else "")
+        + f"({step+1}/{len(story())})"
     ]
 
 message = msg[0]

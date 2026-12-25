@@ -1,18 +1,19 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+import random
 import functions
+import localdata
+from gamedata import rebel_story
 
 # Act 1: Skell Tech hunts the deserter. He survives but loses resources.
 step = 0
 
-STORY = [
-    "The liberated outposts did not go unnoticed. Skell Tech has a name for the deserter now,\n"
-    "and it sends hunters, not soldiers: drones, trackers, a patrol that knows his habits.",
-    "He hears them before he sees them. A night of running, of hiding in ditches and cellars.\n"
-    "He is no operative. He is a civilian who has learned how a hunted man survives.",
-    "They find the camp he left an hour ago, and burn what he could not carry.\n"
-    "But they do not find him. Caution kept him alive."
-]
+VARIANT = random.randrange(len(rebel_story.HUNTED))
+
+def story() -> list:
+    '''The paragraphs of the chosen variant, with the genders filled in.'''
+    op_gender = "MALE"
+    return rebel_story.fill(rebel_story.HUNTED[VARIANT], functions.current_person_gender_text(), op_gender)
 
 END_TEXT = (
     "SKELL TECH DESTROYED HALF OF YOUR CL, CNTR AND TCH. YOU LIVE."
@@ -20,11 +21,12 @@ END_TEXT = (
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
-        global step
+        global step, VARIANT
         if result.result != "c":
             return
-        if step >= STORY.__len__() - 1:
+        if step >= len(story()) - 1:
             step = 0
+            VARIANT = random.randrange(len(rebel_story.HUNTED))
             functions.rebel_hunted_apply()
             self.next_prompt_id = "RMU_MENUE"
         else:
@@ -45,10 +47,10 @@ msg = [
     lambda:
         "!!! THE HUNTED !!!\n"
         "......\n"
-        f"{STORY[step]}\n"
+        f"{story()[step]}\n"
         "......\n"
-        + (END_TEXT + "\n" if step == STORY.__len__() - 1 else "")
-        + f"({step+1}/{STORY.__len__()})"
+        + (END_TEXT + "\n" if step == len(story()) - 1 else "")
+        + f"({step+1}/{len(story())})"
     ]
 
 message = msg[0]

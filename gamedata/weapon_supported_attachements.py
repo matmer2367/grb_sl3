@@ -11,6 +11,17 @@ C_UPGRADE_ORDER_NUM = 6
 R_LENGTH = C_UPGRADE_ORDER_NUM+1
 
 data = [
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_HDG_STANDARD_MUZZLE, weapon_upgrade_types.ASSAULT, 0, 0,
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.MAGAZINES, weapon_attachements.MAGAZINE_HDG_STANDARD_MAGAZINE, weapon_upgrade_types.ASSAULT, 0, 0,
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_HDG_COMPENSATOR, weapon_upgrade_types.ASSAULT, 1, 1,
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.MAGAZINES, weapon_attachements.MAGAZINE_HDG_EXTENDED_MAGAZINE, weapon_upgrade_types.ASSAULT, 1, 1,
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_HDG_FLASH_HIDER, weapon_upgrade_types.ASSAULT, 2, 2,
+
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.RAILS, weapon_attachements.RAILS_RAIL_COVER, weapon_upgrade_types.ACCURACY, 0, 0,
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.RAILS, weapon_attachements.RAILS_ATPIALX3, weapon_upgrade_types.ACCURACY, 1, 1,
+
+    weapon_types.HDG, weapons.HDG_5P7_USG, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_HDG_SUPPRESSOR, weapon_upgrade_types.STEALTH, 1, 99999,
+
     weapon_types.HDG, weapons.HDG_C_SFP, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_HDG_STANDARD_MUZZLE, weapon_upgrade_types.ASSAULT, 0, 0,
     weapon_types.HDG, weapons.HDG_C_SFP, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_HDG_COMPENSATOR, weapon_upgrade_types.ASSAULT, 1, 1,
     weapon_types.HDG, weapons.HDG_C_SFP, weapon_attachement_types.MUZZLES, weapon_attachements.MUZZLE_HDG_FLASH_HIDER, weapon_upgrade_types.ASSAULT, 2, 2,
