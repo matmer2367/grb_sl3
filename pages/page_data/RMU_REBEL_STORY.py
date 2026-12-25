@@ -6,74 +6,83 @@ step = 0
 
 import random
 
-# page 2: how the civilian fell out of civilization (one variant is drawn per awakening; no pronouns: the gender is not drawn yet)
-BACKSTORIES = [
-    "The civilian was a baker in a village at the edge of the island. When Skell Tech declared the harvest\n"
-    "'property of the state', the ovens went cold. A neighbour was dragged away for hiding flour.\n"
-    "The civilian was 'educated' in a white room, and came out speaking only when spoken to.",
-
-    "The civilian was a mechanic who kept the old pumps of the valley running. Skell Tech wanted\n"
-    "the pumps silent and the water sold. One refusal was enough: a night, a van, a needle.\n"
-    "The village did not look up when the civilian walked home with an empty stare. Nobody did.",
-
-    "The civilian was a teacher. The school became a checkpoint, the children went to the camps,\n"
-    "and the lessons were replaced by a loop of slogans from a speaker. The civilian was told\n"
-    "to forget the names of the pupils. For a long time, it worked.",
-
-    "The civilian was a fisher on the north coast. Skell Tech drones sank the boats 'for safety',\n"
-    "and whoever protested was taken for conditioning. When the civilian came back, the family\n"
-    "had been moved on. The harbour was empty, and so was the head.",
-]
-# pages 1, 2, 4 and 5 have variants as well (drawn together with the backstory once per awakening)
+# One variant per page is drawn per awakening, so every awakening tells a different story.
+# No pronouns: the gender is not drawn yet.
 AWAKENINGS = [
-    "My name, my face, the missions: for a moment nothing of it feels like mine.\n"
-    "Somewhere in the noise of the island a voice stirs. It does not belong to the operative everybody knows.",
+    "A SPIKE OF STATIC. THEN SILENCE.\n"
+    "The mission feed dies in your head, just for a second. In that second you hear it:\n"
+    "someone else, breathing in the dark. Not the operative. Someone who was buried alive.",
 
-    "The signal in my head stutters, like a radio between two stations. Under the static there is\n"
-    "another voice, older and quieter. It is not the operative's. It has been waiting a long time.",
+    "THE SIGNAL STUTTERS LIKE A DYING RADIO.\n"
+    "Under the noise there is a voice, older and quieter than the soldier's. It is counting.\n"
+    "Days. Years. It has been counting for a very long time.",
 
-    "For a heartbeat the mission fades and I hear something else: a church bell, a kitchen, a name\n"
-    "called across a yard. None of it belongs to the soldier. Somebody else is breathing in the dark.",
+    "FOR A HEARTBEAT THE MISSION VANISHES.\n"
+    "A church bell. A kitchen. A name shouted across a yard. None of it belongs to the soldier.\n"
+    "Somewhere on this island, a stranger just opened their eyes.",
 ]
 
 CIVILIAN_FOUND = [
-    "Not far from the soldier there is a civilian, one of many whom Skell Tech's conditioning once broke.\n"
-    "A street, a family, a life before the drones: the memories come back. And the memory of being used.",
+    "A civilian stops dead in the middle of a road. One of the 'educated': Skell Tech's quiet ones.\n"
+    "The conditioning cracks like ice under a boot. A street. A family. A door that used to be home.\n"
+    "And then the memory of the white room, and who put them there.",
 
-    "Out in the settlements one of the 'educated' stops mid-step. Years of obedience crack like ice.\n"
-    "The civilian remembers a face, a voice, a door that used to be home. And remembers who took it.",
+    "On a checkpoint line, a civilian drops the crate they were told to carry.\n"
+    "The guard shouts. The civilian does not hear. They are somewhere else, somewhere real,\n"
+    "and everything they ever lost comes back at once.",
 
-    "Between the checkpoints a civilian wakes from the long sleep Skell Tech called order.\n"
-    "Hands that were taught to carry crates close slowly into fists. The haze is gone.",
+    "Skell Tech called it order. The civilian wakes from it in a ditch behind the settlement,\n"
+    "hands shaking. Hands that were taught to obey close slowly into fists.\n"
+    "The haze is gone. The anger is not.",
+]
+
+BACKSTORIES = [
+    "THE BAKER.\n"
+    "Skell Tech declared the harvest 'property of the state', and the ovens went cold. A neighbour was\n"
+    "dragged away for hiding flour. The baker watched, said nothing, and was 'educated' anyway.\n"
+    "They came out of the white room speaking only when spoken to.",
+
+    "THE MECHANIC.\n"
+    "They kept the old pumps of the valley running. Skell Tech wanted the pumps silent and the water sold.\n"
+    "One refusal was enough: a night, a van, a needle. The village did not look up when the mechanic\n"
+    "walked home with an empty stare. Nobody did.",
+
+    "THE TEACHER.\n"
+    "The school became a checkpoint. The children went to the camps. The lessons became a loop of slogans\n"
+    "from a speaker. They told the teacher to forget the names of the pupils.\n"
+    "For a long time, it worked.",
+
+    "THE FISHER.\n"
+    "Drones sank the boats 'for safety'. Whoever protested was taken. When the fisher came back,\n"
+    "the family had been moved on. The harbour was empty, and so was the head.",
 ]
 
 OUTSIDER = [
-    "The civilian is not part of any village any more. Not a soldier, not a neighbour: someone who fell\n"
-    "between both. Then the haze lifts, and the civilian sees what the others never got back:\n"
-    "hungry settlements, empty shelves, people who stopped speaking out loud.",
+    "There is no way back. The door is boarded, the name on it scratched out,\n"
+    "and the neighbours cross the street. They fear what was done to the civilian,\n"
+    "and fear even more being seen next to it. Only the fires in the hills still burn for the forgotten.",
 
-    "Home is gone. The door is boarded, the name on it scratched out, and the neighbours cross the street.\n"
-    "They are afraid of what was done to the civilian, and more afraid of being seen near it.\n"
-    "But outside the villages, in the hills, there are fires: people who hide, and who are hungry.",
+    "The civilian walks the old streets like a ghost. Nobody greets. Nobody asks.\n"
+    "To them, someone Skell Tech touched is a danger. So the civilian sees it all from the outside:\n"
+    "empty shelves, thin children, a silence that has teeth.",
 
-    "The civilian walks back into the old streets as a ghost. Nobody greets, nobody asks.\n"
-    "A civilian that Skell Tech touched is a danger to everybody. So the civilian sees it all\n"
-    "from the outside: the empty shelves, the thin children, the silence.",
+    "Not a soldier. Not a neighbour. Something that fell between both.\n"
+    "But the haze is gone now, and the civilian sees what the others never got back:\n"
+    "hungry settlements, locked doors, people who stopped speaking out loud.",
 ]
 
 DEBT = [
-    "No squad, no orders, no plan. Only a debt to the ones who kept the civilian hidden in the dark years,\n"
-    "and the knowledge of how the machine works from the inside.\n"
-    "The civilian will fight differently: close, personal and without the rules of the operative.\n"
-    "Who is taken alive can tell where the others are kept.",
+    "Somebody left bread on a windowsill all those months and never asked why. That is the debt.\n"
+    "No squad, no orders, no plan. Only a pistol and the memory of how the machine works from inside.\n"
+    "Fights will be close, quiet and personal. Whoever is taken alive can tell where the others are kept.",
 
-    "Somebody left bread on a windowsill all those months, and never asked why. That is the debt.\n"
-    "No orders, no plan, only a pistol and the memory of how Skell Tech works.\n"
-    "The civilian will fight close and personal, and prisoners will talk: they know where the others are kept.",
+    "An old woman hid the civilian in a cellar for two winters. She never wanted thanks.\n"
+    "The civilian owes her, and everyone like her. No squad, no orders, only inside knowledge.\n"
+    "Close, quiet fights. Whoever is taken alive can tell where the others are kept.",
 
-    "An old woman hid the civilian in a cellar through two winters. She never wanted thanks.\n"
-    "The civilian owes her, and everyone like her. No squad, no orders, just the inside knowledge\n"
-    "of the machine. Close, quiet fights. Who is taken alive can tell where the others are kept.",
+    "They are still out there: the ones who were taken the same night, and never came back.\n"
+    "The civilian knows where Skell Tech keeps people like them. No squad, no orders, no plan.\n"
+    "Only a name to find, and the rest of the island to get through.",
 ]
 
 _choice = None
@@ -92,10 +101,12 @@ def _pages() -> list:
         OUTSIDER[_choice[3]],
         DEBT[_choice[4]],
 
+        "TWO PEOPLE. ONE ISLAND. ONE ENEMY.\n"
         "YOU CAN NOW PLAY TWO CHARACTERS: THE SQUAD OPERATIVE AND THE REBEL CIVILIAN.\n"
         "You can switch between the squad operative and the rebel civilian at any time in the menu ([w]).\n"
         "Both stories go on in parallel. The operative stays frozen while the rebel is played.\n"
-        "Nobody tells the civilian how far this goes. You can fight for the people, on your own terms.",
+        "Nobody tells the civilian how far this goes. You can fight for the people, on your own terms.\n"
+        "Skell Tech made them quiet. Now they are not.",
     ]
 
 class DefInputHandler(InputHandler):
