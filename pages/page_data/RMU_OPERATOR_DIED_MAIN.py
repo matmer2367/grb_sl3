@@ -23,7 +23,8 @@ class DefInputHandler(InputHandler):
             no_squad = localdata.teams_destroyed and not localdata.squad_phase
             final_capture = no_squad and localdata.captures >= MAX_CAPTURES
             captured = no_squad and not final_capture and functions.check_score_values_price_buyable_rawstr(revive_price)
-            payable = functions.check_score_values_price_buyable_rawstr(revive_price)
+            # the rebel cannot be revived: his death is final
+            payable = functions.check_score_values_price_buyable_rawstr(revive_price) and not localdata.rebel_active
             if not squad_game_over and (localdata.squad_phase or (payable and not final_capture)):
                 if functions.check_score_values_price_buyable_rawstr(revive_price):
                     functions.subtract_from_scores_rawstr(revive_price)
@@ -55,6 +56,13 @@ class DefInputHandler(InputHandler):
             else:
                 # the last person dies: personal closing report (nothing about the island)
                 all_dead = not other_person_alive()
+                if not all_dead and localdata.rebel_active:
+                    # the rebel is dead, the operative lives: back to the main story. The dead person is NOT reset first,
+                    # so the cosmetics/settings comparison uses what he really looked like.
+                    functions.rebel_died()
+                    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+                    self.next_prompt_id = "RMU_TELEPORT_NOTICE"
+                    return
                 if all_dead:
                     RMU_FINAL_REPORT.stats = {
                         "rounds": localdata.round_number, "captures": localdata.captures,
@@ -72,6 +80,7 @@ class DefInputHandler(InputHandler):
                 localdata.score_surpluses = []
                 localdata.unlocking_scoretable = []
                 localdata.changed_unlockings = []
+                localdata.acked_unlockings = []
                 localdata.team_offerings = []
                 localdata.current_rules_text = []
                 localdata.selling_cart = []
@@ -122,11 +131,6 @@ class DefInputHandler(InputHandler):
                     functions.save_localdata_to_file()
                     RMU_FINAL_REPORT.next_id = after
                     self.next_prompt_id = "RMU_FINAL_REPORT"
-                elif localdata.rebel_active:
-                    # the rebel is dead, the operative lives: back to the main story
-                    functions.rebel_died()
-                    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
-                    self.next_prompt_id = "RMU_TELEPORT_NOTICE"
                 else:
                     self.next_prompt_id = after
 
@@ -167,8 +171,17 @@ def recieve_current_spawn_location():
     return dscore[region_id*drlen+region.C_NAME]
 
 #mandatory
+def rebel_death_text() -> str:
+    return (f"{functions.get_score_overview_death_screen_string()}\n"
+            ".................\n"
+            "The civilian is gone.\n"
+            "You continue as the squad operative.\n"
+            ".................\n"
+            "PRESS CONTINUE")
+
 msg = [
     lambda:
+        rebel_death_text() if localdata.rebel_active else
         f"{functions.get_score_overview_death_screen_string()}\n"
         ".................\n"
         f"Spawn region: {recieve_current_spawn_location().upper()}\n"

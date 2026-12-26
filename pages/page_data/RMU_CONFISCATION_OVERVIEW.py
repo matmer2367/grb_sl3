@@ -13,9 +13,13 @@ class DefInputHandler(InputHandler):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
         if result.result == "c":
+            from . import RMU_CONFISCATION_RESULT
+            RMU_CONFISCATION_RESULT.confiscated = credit_cart_points()
             add_weapons_to_storage()
             localdata.weapons_confiscation_cart.clear()
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = "RMU_CONFISCATION_RESULT"
+        if result.result == "e":
+            self.next_prompt_id = "RMU_CONFISCATE_REGISTERED"
         if result.result == "r":
             localdata.weapons_confiscation_cart.clear()
             self.next_prompt_id = "RMU_CONFISCATION_OVERVIEW"
@@ -54,6 +58,16 @@ def add_weapons_to_storage():
             localdata.weapons_storage.append(0)
             localdata.weapons_storage.append(0)
 
+def credit_cart_points() -> list:
+    '''Credits the points of every cart line; returns [(name, amount, code, points per weapon)].'''
+    out = []
+    for wc in functions.data_iterate_set(localdata.weapons_confiscation_cart, localdata.WEAPONS_CONFISCATION_CART_R_LENGTH):
+        wid = wc[localdata.WEAPONS_CONFISCATION_CART_C_WEAPON_INDEX]
+        num = wc[localdata.WEAPONS_CONFISCATION_CART_C_AMOUNT]
+        code, pts = functions.credit_confiscation_points(wid, num)
+        out.append((weapon_list.get_name(wid), num, code, pts))
+    return out
+
 def get_weapons_str():
     str_out = ""
     # wp_id is the index in weapons.data, the selection in handleOptionInput relies on it
@@ -75,7 +89,8 @@ def get_cart_str():
     for v in functions.data_iterate_set(localdata.weapons_confiscation_cart, localdata.WEAPONS_CONFISCATION_CART_R_LENGTH):
         num = v[localdata.WEAPONS_CONFISCATION_CART_C_AMOUNT]
         weapon_name = weapons.data[v[localdata.WEAPONS_CONFISCATION_CART_C_WEAPON_INDEX]*weapons.R_LENGTH+weapons.C_NAME]
-        str += f"{num}x {weapon_name}\n"
+        wid = v[localdata.WEAPONS_CONFISCATION_CART_C_WEAPON_INDEX]
+        str += f"{num}x {weapon_name} (+{functions.get_confiscation_points(wid)*num} {'BR' if functions.confiscation_is_evil() else 'LB'})\n"
     return str
 
 #mandatory
@@ -94,6 +109,7 @@ msg = [
         f"{weapon_list.search_field_str(current_search_text)}\n"
         "(EMPTY TEXT CLEARS THE SEARCH)\n"
         "TYPE R TO RESET CART\n"
+        "TYPE E TO CONFISCATE A REGISTERED WEAPON YOU ARE CARRYING\n"
 ]
 
 message = msg[0]
@@ -106,6 +122,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
             console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE,
             console_prompt.templates.PromptKeyOptionsTemplate.RESET,
+            console_prompt.PromptKeyOption(20, "E", "CONFISCATE REGISTERED"),
             console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
             console_prompt.templates.PromptKeyOptionsTemplate.TYPE_TEXT
     ]
@@ -113,4 +130,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.StringCondition()]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.CharCondition("e"), userInput.StringCondition()]}

@@ -44,8 +44,10 @@ msg = [
     lambda:
         f"{recieve_current_settings_table()}"
         ".....\n"
+        f"{functions.get_world_conditions_text()}"
+        ".....\n"
         f"{functions.get_inherited_rewards_line()}"
-        "PRESS U TO SEE UPDATES"
+        "PRESS U TO COMPARE WITH THE PREVIOUS SETUP"
     ]
 
 message = msg[0]

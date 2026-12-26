@@ -38,7 +38,9 @@ CHANGED_UNLOCKINGS_C_VALUE_ID = 2
 CHANGED_UNLOCKINGS_C_ORDER_NUM = 3
 CHANGED_UNLOCKINGS_R_LENGTH = CHANGED_UNLOCKINGS_C_ORDER_NUM+1
 switch_previous = {}  # "type,slot" -> [old value, new value]: what the other character had (shown as comparison after a switch)
+loadout = {}  # slot name -> [weapon id, [attachement ids]]: what the player has equipped (entered by the player, per character)
 changed_unlockings = [] # List of all unlockings that have been changed or upgraded
+acked_unlockings = [] # flat [type, slot, value, ...]: the setup the player has acknowledged (pending changes are derived from it)
 # Version of the cosmetic IDs stored in the save. Bump when IDs in cosmetics.py are shifted.
 # 1: before HEADSET_REVISION_COMCENTER2 (IDs >= 329 are +1 in version 2)
 # Fresh games start at the current version, old saves without the key are migrated on load.
@@ -125,12 +127,14 @@ cover_reports = 0              # reports without a raid chance left (bought with
 captures = 0                   # times captured by Skell Tech while no squad knew the player (3rd = real death)
 teams_destroyed = False        # True after a Skell Tech raid without squad: all old teams/jobs are gone until death
 inherited_conditions = []      # team-bound reward conditions of the last team, kept active in the squad phase
+held_world_conds = []          # world parameter conditions that are active now (hysteresis: kept until clearly below the threshold)
 squad_phase = False        # True once the player joined the underground squads
 squads_alive = []            # ids of the squads that still exist (squads of dead players are deleted)
 current_squad_id = -1        # -1 = no squad chosen yet
 generated_squads = []        # squads founded at the rebel finale (shared by both persons, see squads.build_row)
 
 # REBEL CIVILIAN (second character, see gamedata/rebel.py)
+switch_pending = False       # a character switch waits for the last STOCK MARKET report (not saved)
 rebel_cooldown = 0           # reports left until the awakening chance is back to normal (after the rebel died)
 rebel_unlocked = False       # the awakening event happened (switching is possible from now on)
 rebel_inherited_look = []    # [slot, value] pairs: the look of the retired rebel, taken over once by the next new squad person

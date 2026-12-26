@@ -129,6 +129,39 @@ MLK_WORLD_LVL_2_MIN = 0.10
 MLK_WORLD_LVL_3_MIN = 0.20
 MLK_WORLD_LVL_4_MIN = 0.30
 
+# World parameter levels: ONE table for thresholds. (kind, min score, min ratio)
+#   rebels: CV >= min and CV/BR >= ratio     skell: BR >= min and BR/CV >= ratio     killer: MLK > 0 and MLK/CV >= ratio
+# A level that is active is held until the scores fall below WORLD_HOLD_FACTOR of its thresholds (hysteresis:
+# every world change costs the player leave biwak, log out, restart profile).
+WORLD_HOLD_FACTOR = 0.8
+WORLD_LEVEL_TABLE = {
+    WORLD_PARAMS_LVL_1_REBELLS: ("rebels", 500, 5),
+    WORLD_PARAMS_LVL_2_REBELLS: ("rebels", 1000, 10),
+    WORLD_PARAMS_LVL_3_REBELLS: ("rebels", 1500, 15),
+    WORLD_PARAMS_LVL_1_SKELL: ("skell", 10, 1/6),
+    WORLD_PARAMS_LVL_2_SKELL: ("skell", 30, 1/2),
+    WORLD_PARAMS_LVL_3_SKELL: ("skell", 50, 1),
+    MLK_WORLD_LVL_1: ("killer", 0, MLK_WORLD_LVL_1_MIN),
+    MLK_WORLD_LVL_2: ("killer", 0, MLK_WORLD_LVL_2_MIN),
+    MLK_WORLD_LVL_3: ("killer", 0, MLK_WORLD_LVL_3_MIN),
+    MLK_WORLD_LVL_4: ("killer", 0, MLK_WORLD_LVL_4_MIN),
+}
+WORLD_TRACK_OF = {"rebels": "REBELS", "skell": "SKELL", "killer": "KILLER"}
+
+def _world_condition(cond_id: int, factor: float = 1.0):
+    '''(score types, lambda) of a world level, thresholds scaled by factor (1.0 = strict, <1 = hold check).'''
+    kind, mn, ratio = WORLD_LEVEL_TABLE[cond_id]
+    mn, ratio = mn*factor, ratio*factor
+    if kind == "rebels":
+        return "CV,BR", lambda CV,BR: CV>=mn and (CV/BR>=ratio if BR>0 else True)
+    if kind == "skell":
+        return "CV,BR", lambda CV,BR: BR>=mn and (BR/CV>=ratio if CV>0 else True)
+    return "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=ratio if CV>0 else True)
+
+def _world_row(cond_id: int, order_num: int):
+    types, func = _world_condition(cond_id)
+    return types, func, None, order_num
+
 C_REQ_SCORETYPES = 0
 C_LAMBDA_FUNC = 1
 C_REQUIRED_TEAM = 2 # Team to be part of required
@@ -154,15 +187,15 @@ data = [
     # NO_BUY_BR_BLOCK
     "CV,BR", lambda CV,BR: BR/CV>1.3/1 if CV>0 else True, None, 99999,
 
-    # WORLD PARAMS REBELS
-    "CV,BR", lambda CV,BR: CV>=500 and (CV/BR>=5 if BR>0 else True), None, 7,
-    "CV,BR", lambda CV,BR: CV>=1000 and (CV/BR>=10 if BR>0 else True), None, 8,
-    "CV,BR", lambda CV,BR: CV>=1500 and (CV/BR>=15 if BR>0 else True), None, 9,
-    
+    # WORLD PARAMS REBELS (thresholds: WORLD_LEVEL_TABLE)
+    *_world_row(WORLD_PARAMS_LVL_1_REBELLS, 7),
+    *_world_row(WORLD_PARAMS_LVL_2_REBELLS, 8),
+    *_world_row(WORLD_PARAMS_LVL_3_REBELLS, 9),
+
     # WORLD PARAMS SKELL
-    "CV,BR", lambda CV,BR: BR>=0.2 and (BR/CV>=0.2 if CV>0 else True), None, 10,
-    "CV,BR", lambda CV,BR: BR>=0.5 and (BR/CV>=0.5 if CV>0 else True), None, 11,
-    "CV,BR", lambda CV,BR: BR>=0.7 and (BR/CV>=0.7 if CV>0 else True), None, 12,
+    *_world_row(WORLD_PARAMS_LVL_1_SKELL, 10),
+    *_world_row(WORLD_PARAMS_LVL_2_SKELL, 11),
+    *_world_row(WORLD_PARAMS_LVL_3_SKELL, 12),
 
     # NT CL T
     "CL", lambda CL: CL>=500, None, 13,
@@ -232,11 +265,11 @@ data = [
     # Government Agency Upgrades
     "CNTR,CV", lambda CNTR,CV: CNTR/CV>=2/5 if CNTR>0 and CV>0 else False, teams.GOVERNMENT_AGENCY, 103,
 
-    # WORLD PARAMS MLK (Mercyless Killer) - keep these as the LAST rows
-    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_1_MIN if CV>0 else True), None, 26,
-    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_2_MIN if CV>0 else True), None, 27,
-    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_3_MIN if CV>0 else True), None, 28,
-    "MLK,CV", lambda MLK,CV: MLK>0 and (MLK/CV>=MLK_WORLD_LVL_4_MIN if CV>0 else True), None, 29,
+    # WORLD PARAMS MLK (Mercyless Killer)
+    *_world_row(MLK_WORLD_LVL_1, 26),
+    *_world_row(MLK_WORLD_LVL_2, 27),
+    *_world_row(MLK_WORLD_LVL_3, 28),
+    *_world_row(MLK_WORLD_LVL_4, 29),
 
     # CHANGE MUZZLE: Echelon | Countermeasure team AND CQC (BR) AND CNTR
     "BR,CV,CNTR", lambda BR,CV,CNTR: BR>=100 and (BR/CV>=1/6 if CV>0 else True) and CNTR>=2500, teams.ECHELON_COUNTERMEASURE, 104,
@@ -271,6 +304,8 @@ data = [
     None, None, None, 7,   # rebel network: drone
     None, None, None, 7,   # rebel network: night vision
 ]
+
+WORLD_HOLD_CONDITIONS = {c: _world_condition(c, WORLD_HOLD_FACTOR) for c in WORLD_LEVEL_TABLE}
 
 assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 21, "MLK condition ids do not match their position in data"
 assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 17, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"

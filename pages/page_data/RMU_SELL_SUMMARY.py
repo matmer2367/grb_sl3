@@ -2,12 +2,14 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from utils import text_list
 import functions
-from gamedata import scoretypes, squads
+from gamedata import scoretypes, squads, buyers
 import localdata
 
 # Filled by the sell page / the headshots page right before this screen is shown
 sold_items = []     # [(item name, amount)]
 earned = []         # [(score code, earned value, new total)]
+sold_lines = []     # [(buyer name, moral code, moral value)] per sale
+sold_weapons = []   # [(weapon name, buyer name index, [(code, value)], moral code, moral value)]
 kills_gained = 0
 headshots_gained = 0
 next_id = "RMU_MENUE"
@@ -15,6 +17,8 @@ next_id = "RMU_MENUE"
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
+            sold_lines.clear()
+            sold_weapons.clear()
             self.next_prompt_id = functions.next_page_after_round(next_id)
         if result.result == "v":
             # cover the tracks of this report: the raid cannot happen after it
@@ -48,6 +52,18 @@ def get_summary_str() -> str:
     for name, amount in sold_items:
         text += f"  {name}".ljust(40, ".") + f"x{amount}\n"
 
+    if sold_weapons.__len__() > 0:
+        text += "SOLD WEAPONS:\n"
+        for name, b, vals, mcode, mval in sold_weapons:
+            text += f"  {name} -> {buyers.name(b)}".ljust(52, ".") + ",".join(f"{c}:{v}" for c, v in vals) + "\n"
+    all_sales = list(sold_lines) + [(buyers.name(b), mcode, mval) for (_, b, _, mcode, mval) in sold_weapons]
+    if all_sales.__len__() > 0:
+        text += "BUYERS (MORAL BONUS):\n"
+        seen = {}
+        for bname, mcode, mval in all_sales:
+            seen[(bname, mcode)] = seen.get((bname, mcode), 0) + mval
+        for (bname, mcode), mval in seen.items():
+            text += f"  {bname}".ljust(40, ".") + f"+{mval} {mcode}\n"
     text += f"{thin}\nKILLS: {kills_gained:+d}   HEADSHOTS: {headshots_gained:+d}\n{thin}\n"
 
     text += "SCORE EARNED:\n"

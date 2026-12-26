@@ -92,6 +92,11 @@ def get_current_class() -> str:
     else:
         return classes.data[class_to_use[localdata.UNLOCKINGS_C_VALUE_ID]*classes.R_LENGTH+classes.C_NAME]
 
+def loadout_block() -> str:
+    '''The weapons and attachements the player has registered as currently used.'''
+    from . import RMU_LOADOUT
+    return f"WEAPONS IN USE:\n-----------------------------\n{RMU_LOADOUT.loadout_text()}"
+
 #mandatory
 msg = [
     lambda:
@@ -106,12 +111,15 @@ msg = [
         "WEAPON USAGE PERMISSIONS:\n"
         "-----------------------------\n"
         f"{recieve_weapon_usage_permissions()}"
+        "-----------------------------\n"
+        f"{loadout_block()}"
+        "-----------------------------\n"
         #"-----------------------------\n"
         #"ATTACHEMENT USAGE PERMISSIONS:\n"
         #"-----------------------------\n"
         #f"{recieve_attachement_usage_permissions()}"
         ".....\n"
-        "PRESS U TO SEE UPDATES"
+        "PRESS U TO COMPARE WITH THE PREVIOUS SETUP"
     ]
 
 message = msg[0]

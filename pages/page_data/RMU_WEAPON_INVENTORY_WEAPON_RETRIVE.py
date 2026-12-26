@@ -12,9 +12,11 @@ class DefInputHandler(InputHandler):
         if result.result == "r":
             self.next_prompt_id = "RMU_WEAPON_INVENTORY_WEAPON_VIEW"
         if result.result == "c":
+            from . import RMU_LOADOUT_REGISTER
+            RMU_LOADOUT_REGISTER.prepare(get_weapon_id(), functions.get_weapon_attachment_ids(get_weapon_id(), *get_upgrade_levels()))
             for i in range(localdata.WEAPONS_STORAGE_R_LENGTH):
                 localdata.weapons_storage.pop(weapon_retrieved_inventory_id*localdata.WEAPONS_STORAGE_R_LENGTH)
-            self.next_prompt_id = "RMU_WEAPON_INVENTORY_MAIN"
+            self.next_prompt_id = "RMU_LOADOUT_REGISTER"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -50,6 +52,12 @@ def get_weapon_id() -> int:
     if weapon_retrieved_inventory_id == -1:
         return -1
     return localdata.weapons_storage[weapon_retrieved_inventory_id*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
+
+def get_upgrade_levels() -> tuple:
+    base = weapon_retrieved_inventory_id*localdata.WEAPONS_STORAGE_R_LENGTH
+    return (localdata.weapons_storage[base+localdata.WEAPONS_STORAGE_C_ASSAULT_LVL],
+            localdata.weapons_storage[base+localdata.WEAPONS_STORAGE_C_ACCURACY_LVL],
+            localdata.weapons_storage[base+localdata.WEAPONS_STORAGE_C_STEALTH_LVL])
 
 def get_attachements_setup_instruction() -> str:
     str = ""

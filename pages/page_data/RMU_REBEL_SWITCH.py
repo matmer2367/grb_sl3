@@ -2,9 +2,11 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import localdata, functions
 from gamedata import rebel_story
+from ..bcolors import bcolors
 from . import REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT, RMU_REGION_ASK, RMU_TELEPORT_NOTICE
 
 def do_switch() -> str:
+    localdata.switch_pending = False
     new_person = functions.switch_character()
     if new_person:
         # a new person starts like after a death: kills/headshots are entered first, then the weapons
@@ -21,10 +23,8 @@ class DefInputHandler(InputHandler):
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"
         elif result.result == "y":
-            # first ask where the player is, then switch and tell him where to teleport
-            RMU_REGION_ASK.title = "SWITCH CHARACTER"
-            RMU_REGION_ASK.on_done = do_switch
-            self.next_prompt_id = "RMU_REGION_ASK"
+            # first one last STOCK MARKET (items do not move to the other character), then the region question
+            self.next_prompt_id = "RMU_SWITCH_SELL"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -34,6 +34,11 @@ class DefInputHandler(InputHandler):
 
     def on_next_prompt_id_changed(self):
         pass
+
+def prepare_region_ask() -> None:
+    RMU_REGION_ASK.title = "SWITCH CHARACTER"
+    RMU_REGION_ASK.pr.color = bcolors.PURPLE
+    RMU_REGION_ASK.on_done = do_switch
 
 def to_rebel() -> bool:
     return not localdata.rebel_active

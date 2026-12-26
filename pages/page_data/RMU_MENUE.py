@@ -14,7 +14,7 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_REBEL_SWITCH"
         if result.result == "m":
             # marks every remaining notification as read
-            localdata.changed_unlockings.clear()
+            functions.acknowledge_all_unlockings()
             localdata.job_offerings_notification = False
             self.next_prompt_id = "RMU_MENUE"
 
@@ -26,7 +26,7 @@ class DefInputHandler(InputHandler):
         if result.result == 0:
             self.next_prompt_id = "RMU_PERMITTED_BUY"
         if result.result == 1:
-            self.next_prompt_id = "RMU_SELL_RESSOURCE_MAIN"
+            self.next_prompt_id = "RMU_MARKET"
         if result.result == 2:
             self.next_prompt_id = "RMU_CONFISCATION_OVERVIEW"
         if result.result == 3:
@@ -66,6 +66,9 @@ class DefInputHandler(InputHandler):
         if result.result == 15:
             functions.save_localdata_to_file()
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
+        if result.result == 16:
+            from pages.page_data import RMU_LOADOUT
+            self.next_prompt_id = RMU_LOADOUT.start("RMU_MENUE")
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -117,15 +120,16 @@ def get_updates():
         str += "- You can buy spawn new vehicles now\n"
     if functions.get_changed_unlockings_type_filter(unlocking_types.CLASS_TO_USE).__len__() > 0:
         str += "- You have to use a new class now\n"
-    if localdata.job_offerings_notification:
+    if localdata.job_offerings_notification and not localdata.rebel_active:
         str += "- You have new job offerings\n"
     if localdata.teams_destroyed and not localdata.squad_phase and functions.squad_phase_is_reachable():
         str += "- Rumours about you are spreading among the secret organisations. After your next report someone will contact you\n"
     
     return str
 
-ALL_LABELS = ["[BUY]", "[SELL RESSOURCES]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]"]
-VISIBLE_ENTRIES = list(range(len(ALL_LABELS)))   # fixed ids of the entries that are shown now (menu number -> entry id)
+ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]"]
+MENU_ORDER = [0, 1, 2, 3, 4, 16, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]   # entry ids in display order (16 sits below the cosmetics)
+VISIBLE_ENTRIES = list(MENU_ORDER)   # fixed ids of the entries that are shown now (menu number -> entry id)
 JOBS_OPTION_INDEX = 8
 TEAMMATE_OPTION_INDEX = 9
 
@@ -146,7 +150,9 @@ def update_jobs_option_label() -> str:
         hidden = set()
         if not localdata.current_teammates:
             hidden.add(TEAMMATE_OPTION_INDEX)   # nobody to look at
-        VISIBLE_ENTRIES[:] = [i for i in range(len(labels)) if i not in hidden]
+        if localdata.rebel_active:
+            hidden.add(JOBS_OPTION_INDEX)       # a civilian has no jobs
+        VISIBLE_ENTRIES[:] = [i for i in MENU_ORDER if i not in hidden]
         pr.options[:] = [console_prompt.PromptNumeratedOption(labels[i]) for i in VISIBLE_ENTRIES]
         switch_key_visible = any(k.key == "W" for k in pr.key_options)
         if localdata.rebel_unlocked and not switch_key_visible:
@@ -183,10 +189,11 @@ pr = console_prompt.Cons_Prompt(
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
             console_prompt.PromptNumeratedOption("[BUY]"),
-            console_prompt.PromptNumeratedOption("[SELL RESSOURCES]"),
+            console_prompt.PromptNumeratedOption("[STOCK MARKET]"),
             console_prompt.PromptNumeratedOption("[CONFISCATION]"),
             console_prompt.PromptNumeratedOption("[ARMORY INVENTORY]"),
             console_prompt.PromptNumeratedOption("[COSMETIC & EQUIPMENT]"),
+            console_prompt.PromptNumeratedOption("[REGISTER WEAPONS IN USE]"),
             console_prompt.PromptNumeratedOption("[SEE SETTINGS]"),
             console_prompt.PromptNumeratedOption("[REPORT CLEARANCE]"),
             console_prompt.PromptNumeratedOption("[OUTPOSTS]"),

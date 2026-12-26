@@ -7,7 +7,7 @@ class PromptKeyOptionsTemplate:
     QUIT = PromptKeyOption(3, "Q", "QUIT")
     RETURN = PromptKeyOption(4, "R", "RETURN")
     ENTER = PromptKeyOption(5, "E", "ENTER")
-    UPDATE = PromptKeyOption(6, "U", "UPDATE")
+    UPDATE = PromptKeyOption(6, "U", "COMPARE")
     SAVE = PromptKeyOption(7, "S", "SAVE")
     LOAD = PromptKeyOption(8, "L", "LOAD")
     RETRY = PromptKeyOption(9, "T", "RETRY")

@@ -4,6 +4,7 @@ import random
 import functions
 import localdata
 from gamedata import rebel_story
+from ..bcolors import bcolors
 from . import RMU_REGION_ASK, RMU_TELEPORT_NOTICE
 
 # Act 3: the rebel takes the depot and founds a new squad. Afterwards he is retired and the operative is played again.
@@ -45,6 +46,7 @@ class DefInputHandler(InputHandler):
             functions.rebel_finale_apply(spec())
             SPEC = None
             RMU_REGION_ASK.title = "BACK TO THE SQUAD OPERATIVE"
+            RMU_REGION_ASK.pr.color = bcolors.PURPLE
             RMU_REGION_ASK.on_done = retire_and_return
             self.next_prompt_id = "RMU_REGION_ASK"
         else:

@@ -5,6 +5,7 @@ import pages
 import sys
 import localdata
 import functions
+from utils import text_list
 
 last_prompt_id = -1
 current_prompt_id = ""
@@ -48,22 +49,24 @@ try:
         if current_prompt_id == "quit":
             break
 
+        # adapt text and prompt width to the current console window
+        line_length = text_list.refresh_width()
+
         # Updates String Message
         if current_prompt_id in prompt_string_messages.keys():
             prompts_list[current_prompt_id].console_prompt.update_message_text(prompt_string_messages[current_prompt_id]())
 
-        ph.set_current_prompt(prompts_list[current_prompt_id])
+        ph.set_current_prompt(prompts_list[current_prompt_id], line_length)
         ph.run_current_prompt()
         previous_prompt_id = current_prompt_id
         last_prompt_id = current_prompt_id
         current_prompt_id = ph.read_requested_next_prompt_id()
         ph.reset_requested_next_prompt_id()
 
-        # AUTOSAVE: every time a page that is not the start screen was left (state is loaded by then)
-        # (not after a save reset: the state is empty until the start screen loads it)
-        if previous_prompt_id not in (pages.initial_page_id, "RMU_RESET_SAVE") and current_prompt_id != pages.initial_page_id:
-            autosave()
+        # saving happens at the important places (reports, death, switch, loadout, ...) and on exit, not on every page
 except (KeyboardInterrupt, EOFError):
     print("\nInterrupted - saving...")
     if last_prompt_id != pages.initial_page_id and last_prompt_id != -1:
         autosave()
+
+functions.flush_saves()   # the background saves must be written before the program ends

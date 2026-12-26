@@ -5,7 +5,7 @@ import yaml
 import os as _os
 from utils.paths import app_dir
 from utils.RessourcePrice import RessourcePrice
-from gamedata import rebel, weapon_states, squads, weapon_attachement_types, weapon_attachements, weapon_supported_attachements, weapon_upgrade_types
+from gamedata import buyers, rebel, weapon_states, squads, weapon_attachement_types, weapon_attachements, weapon_supported_attachements, weapon_upgrade_types
 
 def data_iterate_index(data: list, r_len: int):
     '''
@@ -165,6 +165,14 @@ def add_score_surplus(type: str, num: int) -> None:
                 return
             d[i*rlen+localdata.SCORE_SURPLUS_C_NUM_VALUE] += int(num)
             return
+
+def get_score_surplus_value(type: str) -> int:
+    d = localdata.score_surpluses
+    rlen = localdata.SCORE_SURPLUS_R_LENGTH
+    for i in range(d.__len__() // rlen):
+        if d[i*rlen+localdata.SCORE_SURPLUS_C_TYPE_CODE] == type:
+            return d[i*rlen+localdata.SCORE_SURPLUS_C_NUM_VALUE]
+    return 0
 
 def add_surpluses_to_scores():
     ds = localdata.score
@@ -377,6 +385,8 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     if localdata.squad_phase and cond_id in localdata.inherited_conditions:
         team_fullfilled = True
     lambda_fullfilled = lambda_func(*get_score_values_types_rawstr(req_scoretypes_str)) if req_scoretypes_str is not None else True
+    if cond_id in unlocking_conditions.WORLD_HOLD_CONDITIONS and cond_id in localdata.held_world_conds:
+        lambda_fullfilled = True    # held world level: the relaxed check was already done in update_held_world_conditions
     if unlock_index == None:
         return team_fullfilled and lambda_fullfilled
     else:
@@ -396,6 +406,31 @@ def _allowed_hdg_ids() -> list:
 
 def _weapon_price_total(weapon_id: int) -> int:
     return sum(RessourcePrice(weapons.data[weapon_id*weapons.R_LENGTH+weapons.C_RESSOURCE_PRICE]).dict_pricelist.values())
+
+CONFISCATION_EVIL_TOTAL = 1500   # total score from which taking weapons away counts as an evil act
+CONFISCATION_TYPE_FACTOR = {weapon_types.HDG: 0.5, weapon_types.SMG: 0.8, weapon_types.ASR: 1.0, weapon_types.DMR: 1.2,
+                            weapon_types.STG: 1.2, weapon_types.LMG: 1.3, weapon_types.SNR: 1.5, weapon_types.GRL: 1.5}
+
+def confiscation_is_evil() -> bool:
+    '''Beginners disarm the army (good deed, LB); advanced players (squads, rebel, high MLK/AS or high total score) just take (BR).'''
+    if localdata.squad_phase or localdata.rebel_active:
+        return True
+    if max(get_score_value("MLK") or 0, get_score_value("AS") or 0) >= squads.HIGH_SCORE_THRESHOLD:
+        return True
+    total = sum((get_score_value(scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_CODE]) or 0) for i in range(scoretypes.data.__len__() // scoretypes.R_LENGTH))
+    return total >= CONFISCATION_EVIL_TOTAL
+
+def get_confiscation_points(weapon_id: int) -> int:
+    '''Points for one weapon: resource price times the factor of the weapon type.'''
+    wtype = weapons.data[weapon_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE]
+    return max(1, round(_weapon_price_total(weapon_id) * CONFISCATION_TYPE_FACTOR.get(wtype, 1.0) / 100))
+
+def credit_confiscation_points(weapon_id: int, amount: int = 1) -> tuple:
+    '''Credits the points as score surplus. Returns (score code, points).'''
+    code = "BR" if confiscation_is_evil() else "LB"
+    points = get_confiscation_points(weapon_id) * amount
+    add_score_surplus(code, points)
+    return code, points
 
 def get_cheapest_usable_hdg_weapon_id() -> int:
     '''Cheapest allowed handgun of the current job (ties: lower id). -1 if the job allows none.'''
@@ -500,8 +535,25 @@ def pick_teammate_id() -> int:
         return -1
     return random.choice(free_ids)
 
+def update_held_world_conditions() -> None:
+    '''
+    Hysteresis for the world parameters: a level is active when its threshold is met, and stays active
+    (if it already was) until the scores fall below 80% of the threshold.
+    '''
+    ucd = unlocking_conditions.data
+    ucrlen = unlocking_conditions.R_LENGTH
+    old = set(localdata.held_world_conds)
+    held = []
+    for cond_id, (types_str, relaxed) in unlocking_conditions.WORLD_HOLD_CONDITIONS.items():
+        strict = ucd[cond_id*ucrlen+unlocking_conditions.C_LAMBDA_FUNC]
+        values = get_score_values_types_rawstr(types_str)
+        if strict(*values) or (cond_id in old and relaxed(*values)):
+            held.append(cond_id)
+    localdata.held_world_conds[:] = held
+
 # clear unblocks array before executing, for enabling downgrading
 def unblock_unlockings():
+    update_held_world_conditions()
     usbd = localdata.unlocking_scoretable
     udbrlen = localdata.UNLOCKING_SCORETABLE_R_LENGTH
     udbsize = usbd.__len__() // udbrlen
@@ -578,48 +630,65 @@ def unblock_unlockings():
             localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_VALUE_ID] = value_id
             localdata.unlockings[unlock_index+localdata.UNLOCKINGS_C_ORDER_NUM] = 9999
 
-    # Changes are found by (type, slot), not by position: positions shift when rows appear or disappear.
-    # Nothing is reported on the very first calculation (no old state): otherwise everything would be "new".
-    R = localdata.UNLOCKINGS_R_LENGTH
-    C_TYPE = localdata.UNLOCKINGS_C_TYPE
-    C_SLOT = localdata.UNLOCKINGS_C_SLOT_ID
-    C_VALUE = localdata.UNLOCKINGS_C_VALUE_ID
-    C_ORDER = localdata.UNLOCKINGS_C_ORDER_NUM
-    new_changes = {}
-    LINE_TYPES = (unlocking_types.SETTING, unlocking_types.COSMETIC, unlocking_types.COSMETIC_RANDOM_PERMA, unlocking_types.COSMETIC_RANDOM_PER_UNLOCK)
-    if unlockings_before.__len__() > 0:
-        before_by_key = {}
-        for i in range(unlockings_before.__len__() // R):
-            b = i*R
-            before_by_key[(unlockings_before[b+C_TYPE], unlockings_before[b+C_SLOT])] = (unlockings_before[b+C_VALUE], unlockings_before[b+C_ORDER])
-        for i in range(localdata.unlockings.__len__() // R):
-            a = i*R
-            key = (localdata.unlockings[a+C_TYPE], localdata.unlockings[a+C_SLOT])
-            value_after = localdata.unlockings[a+C_VALUE]
-            order_after = localdata.unlockings[a+C_ORDER]
-            if key in before_by_key:
-                value_before, order_before = before_by_key[key]
-                if value_before == value_after and (order_before == order_after or key[0] in LINE_TYPES):
-                    continue  # for displayed lines only the value counts (an order change alone changes no line)
-            # a buy permission that got blocked is no news (the buy notification is for newly buyable items)
-            if key[0] == unlocking_types.ITEM_BUY_PERMISSION and value_after == False:
-                continue
-            new_changes[key] = (value_after, order_after)
+    # World rule: resistance and operation amber sky exclude each other (amber sky wins, it is the later stage)
+    from gamedata import settings as _st, setting_states as _ss
+    R0 = localdata.UNLOCKINGS_R_LENGTH
+    u0 = localdata.unlockings
+    def _wp_idx(slot):
+        for i in range(0, u0.__len__(), R0):
+            if u0[i] == unlocking_types.SETTING and u0[i+1] == slot:
+                return i
+        return -1
+    ia = _wp_idx(_st.SETTING_WORLDPARAMS_OPERATION_AMBER_SKY_IS_ACTIVE)
+    ir = _wp_idx(_st.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE)
+    if ia >= 0 and ir >= 0 and u0[ia+2] == _ss.SETSTATE_ACTIVE:
+        u0[ir+2] = _ss.SETSTATE_INACTIVE
 
-    # merge: old unread changes + new ones (the newest value of a line wins)
-    merged = {}
-    for i in range(pending_before.__len__() // R):
-        b = i*R
-        merged[(pending_before[b+C_TYPE], pending_before[b+C_SLOT])] = (pending_before[b+C_VALUE], pending_before[b+C_ORDER])
-    merged.update(new_changes)
-    current = {}
-    for i in range(localdata.unlockings.__len__() // R):
-        a = i*R
-        current[(localdata.unlockings[a+C_TYPE], localdata.unlockings[a+C_SLOT])] = (localdata.unlockings[a+C_VALUE], localdata.unlockings[a+C_ORDER])
-    for key, (c_value, c_order) in merged.items():
-        if key in current:
-            c_value, c_order = current[key]  # always show the line as it is now
-        localdata.changed_unlockings.extend([key[0], key[1], c_value, c_order])
+    # Pending changes are NOT an event log: they are always derived from the state the player has acknowledged
+    # (acked_unlockings) against the current unlockings, so no code path can swallow a change.
+    R = localdata.UNLOCKINGS_R_LENGTH
+    if not localdata.acked_unlockings:
+        if unlockings_before.__len__() > 0:
+            # old save without an acknowledged state: what was shown as unread stays unread, the rest counts as seen
+            pend = {(pending_before[i], pending_before[i+1]) for i in range(0, pending_before.__len__(), R)}
+            u_now = localdata.unlockings
+            for i in range(0, u_now.__len__(), R):
+                t, sl, v = u_now[i], u_now[i+1], u_now[i+2]
+                if (t, sl) not in pend:
+                    localdata.acked_unlockings.extend([t, sl, v])
+        else:
+            acknowledge_all_unlockings()   # very first calculation: nothing is news
+    rebuild_changed_unlockings()
+
+def acknowledge_all_unlockings() -> None:
+    '''The player has seen the whole current setup: nothing is pending anymore.'''
+    u = localdata.unlockings
+    R = localdata.UNLOCKINGS_R_LENGTH
+    localdata.acked_unlockings = []
+    for i in range(0, u.__len__(), R):
+        localdata.acked_unlockings.extend([u[i+localdata.UNLOCKINGS_C_TYPE], u[i+localdata.UNLOCKINGS_C_SLOT_ID], u[i+localdata.UNLOCKINGS_C_VALUE_ID]])
+    localdata.changed_unlockings.clear()
+
+def rebuild_changed_unlockings() -> None:
+    '''Pending changes = every current unlocking whose (type, slot, value) differs from the acknowledged state.'''
+    u = localdata.unlockings
+    R = localdata.UNLOCKINGS_R_LENGTH
+    acked = {}
+    a = localdata.acked_unlockings
+    for i in range(0, a.__len__(), 3):
+        acked[(a[i], a[i+1])] = a[i+2]
+    out = []
+    for i in range(0, u.__len__(), R):
+        t, sl, v = u[i+localdata.UNLOCKINGS_C_TYPE], u[i+localdata.UNLOCKINGS_C_SLOT_ID], u[i+localdata.UNLOCKINGS_C_VALUE_ID]
+        if acked.get((t, sl), None) == v and (t, sl) in acked:
+            continue
+        # a buy permission that got blocked is no news (the buy notification is for newly buyable items)
+        if t == unlocking_types.ITEM_BUY_PERMISSION and v == False:
+            acked[(t, sl)] = v
+            continue
+        out.extend(u[i:i+R])
+    localdata.acked_unlockings = [x for k, v in acked.items() for x in (k[0], k[1], v)]
+    localdata.changed_unlockings[:] = out
 
 def convert_sell_scorepoints_str_list(input: str, multiplier: int) -> list:
     res = []
@@ -631,21 +700,85 @@ def convert_sell_scorepoints_str_list(input: str, multiplier: int) -> list:
         res.append((score_code, value))
     return res
 
-def add_sell_values_to_score_surpluses():
+def add_sell_values_to_score_surpluses(buyer_i: int = -1) -> list:
+    '''Pays the selling cart at the chosen buyer (-1 = best price per item). Returns [(item id, amount, buyer, moral code, moral value)].'''
     d = localdata.selling_cart
     drlen = localdata.SELLING_CART_R_LENGHT
-    dsize = d.__len__() // drlen
-
-    for i in range(dsize):
+    out = []
+    for i in range(d.__len__() // drlen):
         read_item_id = d[i*drlen+localdata.SELLING_CART_ITEM_ID]
         read_item_amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
-        # TODO: check if item is buyable, if so then remove score surpluses
-        score_points_str = items.data[read_item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS]
-
-        for j in convert_sell_scorepoints_str_list(score_points_str, read_item_amount):
-            score_code = j[0]
-            value = j[1]
+        b, vals, mcode, mval = get_item_sell_offer(read_item_id, read_item_amount, buyer_i)
+        for score_code, value in vals:
             add_score_surplus(score_code, value)
+        add_score_surplus(mcode, mval)
+        out.append((read_item_id, read_item_amount, b, mcode, mval))
+    return out
+
+
+# ---- stock market ----
+def get_item_category(item_id: int) -> str:
+    return items.data[item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS].split(",")[0].split(":")[0]
+
+def get_weapon_category(weapon_id: int) -> str:
+    return "W%d" % weapons.data[weapon_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE]
+
+def get_demand_factor(buyer_i: int, category: str, round_no: int = None) -> float:
+    '''Price factor of a buyer for a category in the current round: fixed part times a damped random wobble of +-15%.'''
+    rng = random.Random(f"{localdata.round_number if round_no is None else round_no}-{buyer_i}-{category}")
+    return buyers.category_factor(buyer_i, category) * (0.85 + rng.random() * 0.30)
+
+def get_best_factor_history(category: str, rounds: int = 12) -> list:
+    '''Best price factor of a category in the last rounds (oldest first), for the market chart.'''
+    cur = localdata.round_number
+    return [max(get_demand_factor(b, category, r) for b in range(buyers.count())) for r in range(max(0, cur-rounds+1), cur+1)]
+
+def get_best_buyer(category: str) -> tuple:
+    best = max(range(buyers.count()), key=lambda b: (get_demand_factor(b, category), -b))
+    return best, get_demand_factor(best, category)
+
+def resolve_buyer(category: str, buyer_i: int) -> tuple:
+    '''buyer_i -1 = best price. Returns (buyer index, factor).'''
+    if buyer_i < 0 or buyer_i >= buyers.count():
+        return get_best_buyer(category)
+    return buyer_i, get_demand_factor(buyer_i, category)
+
+def _moral_surcharge(buyer_i: int, total_value: int) -> tuple:
+    code = "LB" if buyers.is_good(buyer_i) else "BR"
+    return code, int(round(total_value * buyers.MORAL_SURCHARGE))
+
+def get_item_sell_offer(item_id: int, amount: int, buyer_i: int) -> tuple:
+    '''(buyer index, [(code, value)], moral code, moral value) for amount items.'''
+    b, factor = resolve_buyer(get_item_category(item_id), buyer_i)
+    vals = [(c, int(round(v * factor))) for c, v in convert_sell_scorepoints_str_list(items.data[item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS], amount)]
+    mcode, mval = _moral_surcharge(b, sum(v for _, v in vals))
+    return b, vals, mcode, mval
+
+WEAPON_STATE_SELL_FACTOR = {weapon_states.CLEAN: 1.0, weapon_states.DIRTY: 0.8, weapon_states.BROKEN: 0.4}
+
+def get_weapon_sell_offer(storage_index: int, buyer_i: int) -> tuple:
+    '''storage_index = row index in weapons_storage. Returns (buyer index, [(code, value)], moral code, moral value).'''
+    r = localdata.WEAPONS_STORAGE_R_LENGTH
+    row = localdata.weapons_storage[storage_index*r:(storage_index+1)*r]
+    wid = row[localdata.WEAPONS_STORAGE_C_WEAPON_ID]
+    b, factor = resolve_buyer(get_weapon_category(wid), buyer_i)
+    upgrades = row[localdata.WEAPONS_STORAGE_C_ASSAULT_LVL] + row[localdata.WEAPONS_STORAGE_C_ACCURACY_LVL] + row[localdata.WEAPONS_STORAGE_C_STEALTH_LVL]
+    total_factor = 0.5 * WEAPON_STATE_SELL_FACTOR.get(row[localdata.WEAPONS_STORAGE_C_WEAPON_STATE], 0.8) * (1 + 0.1 * upgrades) * factor
+    price = RessourcePrice(weapons.data[wid*weapons.R_LENGTH+weapons.C_RESSOURCE_PRICE]).dict_pricelist
+    vals = [(c, max(1, int(round(v * total_factor)))) for c, v in price.items()]
+    mcode, mval = _moral_surcharge(b, sum(v for _, v in vals))
+    return b, vals, mcode, mval
+
+def sell_weapon_from_storage(storage_index: int, buyer_i: int) -> tuple:
+    '''Sells one stored weapon, credits the score surpluses. Returns (weapon id, buyer index, [(code, value)], moral code, moral value).'''
+    r = localdata.WEAPONS_STORAGE_R_LENGTH
+    wid = localdata.weapons_storage[storage_index*r+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
+    b, vals, mcode, mval = get_weapon_sell_offer(storage_index, buyer_i)
+    for c, v in vals:
+        add_score_surplus(c, v)
+    add_score_surplus(mcode, mval)
+    del localdata.weapons_storage[storage_index*r:(storage_index+1)*r]
+    return wid, b, vals, mcode, mval
 
 def get_unlockings_filter(type_id: int) -> list:
     du = localdata.unlockings
@@ -703,6 +836,8 @@ def mark_changed_unlockings_read(type_id: int) -> None:
         row = d[i*drlen:i*drlen+drlen]
         if row[localdata.CHANGED_UNLOCKINGS_C_TYPE] != type_id:
             kept.extend(row)
+        else:
+            localdata.acked_unlockings.extend([row[localdata.CHANGED_UNLOCKINGS_C_TYPE], row[localdata.CHANGED_UNLOCKINGS_C_SLOT_ID], row[localdata.CHANGED_UNLOCKINGS_C_VALUE_ID]])
     d[:] = kept
 
 def get_changed_unlockings_type_filters(*type_ids: int) -> list:
@@ -722,8 +857,8 @@ def update_job_and_offerings() -> bool:
     '''
     RETURNS TRUE IF YOU ARE STILL QUALIFIED FOR THE QURRENT JOB
     '''
-    if localdata.squad_phase or localdata.teams_destroyed:
-        # the old jobs are gone in the squad phase (squads are handled by RMU_SQUAD_SELECT) and after a raid without squad
+    if localdata.rebel_active or localdata.squad_phase or localdata.teams_destroyed:
+        # (a civilian has no jobs) the old jobs are gone in the squad phase (squads are handled by RMU_SQUAD_SELECT) and after a raid without squad
         localdata.job_offerings.clear()
         localdata.current_team_id = teams.NO_TEAM
         return True
@@ -963,26 +1098,27 @@ def rebel_died() -> None:
 
 # state that belongs to one character (everything else, like the round number, is shared)
 PERSONA_KEYS = [
-    "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
+    "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings", "acked_unlockings",
     "team_offerings", "current_team_id", "current_rules_text", "selling_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus",
     "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen",
-    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "spawn_region", "switch_previous",
+    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "spawn_region", "switch_previous", "loadout",
 ]
 
 def _fresh_persona() -> None:
     '''Empty state of a new person (same reset as after a real death).'''
     localdata.bivouac_region = -1
-    for k in ("job_offerings", "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
+    for k in ("job_offerings", "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings", "acked_unlockings",
               "team_offerings", "current_rules_text", "selling_cart", "current_teammates",
               "weapons_confiscation_cart", "weapons_storage", "registered_outposts", "squads_alive",
               "inherited_conditions"):
         setattr(localdata, k, [])
     localdata.teammate_setups = {}
     localdata.switch_previous = {}
+    localdata.loadout = {}
     localdata.job_offerings_notification = False
     localdata.kills_pivot_is_set = localdata.headshots_pivot_is_set = localdata.cqc_pivot_is_set = False
     localdata.kills_pivot = localdata.headshots_pivot = localdata.kills_current = localdata.headshots_current = 0
@@ -1065,6 +1201,8 @@ def switch_character() -> bool:
                 setattr(localdata, k, copy.deepcopy(old_stash[k]))
             elif k == "switch_previous":
                 localdata.switch_previous = {}
+            elif k == "loadout":
+                localdata.loadout = {}
     localdata.rebel_stash = current
     localdata.rebel_active = not localdata.rebel_active
     if new_persona:
@@ -1089,37 +1227,31 @@ def switch_character() -> bool:
     for i in range(0, len(localdata.unlockings), Rr):
         if localdata.unlockings[i+localdata.UNLOCKINGS_C_TYPE] == unlocking_types.SETTING and localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID] in world:
             localdata.unlockings[i+localdata.UNLOCKINGS_C_VALUE_ID] = world[localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID]]
-    ch = localdata.changed_unlockings
-    keep = []
-    for i in range(0, len(ch), Rr):
-        if not (ch[i+localdata.UNLOCKINGS_C_TYPE] == unlocking_types.SETTING and ch[i+localdata.UNLOCKINGS_C_SLOT_ID] in WP):
-            keep.extend(ch[i:i+Rr])
-    localdata.changed_unlockings = keep
-    # for every notification type: only what really differs from the person we just left is pending (the game still shows that person's setup)
+    # acknowledged state = the setup of the person we just left (the game still shows it); the shared world and the
+    # weapon permissions (no update line in the menu) count as seen. Everything else that differs is pending.
     R = localdata.UNLOCKINGS_R_LENGTH
     C_T, C_S, C_V = localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_SLOT_ID, localdata.UNLOCKINGS_C_VALUE_ID
-    old_u, old_c = current["unlockings"], current["changed_unlockings"]
-    old_applied = {(old_u[i+C_T], old_u[i+C_S], old_u[i+C_V]) for i in range(0, len(old_u), R)}
-    pending = {(localdata.changed_unlockings[i], localdata.changed_unlockings[i+1]) for i in range(0, len(localdata.changed_unlockings), R)}
+    old_u = current["unlockings"]
     old_values = {(old_u[i+C_T], old_u[i+C_S]): old_u[i+C_V] for i in range(0, len(old_u), R)}
+    acked = dict(old_values)
     for i in range(0, len(localdata.unlockings), R):
         t, sl, v = localdata.unlockings[i+C_T], localdata.unlockings[i+C_S], localdata.unlockings[i+C_V]
-        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION, unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON):
-            continue   # no update line in the menu for these
-        if t == unlocking_types.SETTING and sl in WP:
-            continue   # shared world
-        if (t, sl) in pending:
-            continue
-        if (t, sl, v) in old_applied:
-            continue
-        localdata.changed_unlockings.extend(localdata.unlockings[i:i+R])
+        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION, unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON) \
+                or (t == unlocking_types.SETTING and sl in WP):
+            acked[(t, sl)] = v
+    localdata.acked_unlockings = [x for k, v in acked.items() for x in (k[0], k[1], v)]
+    rebuild_changed_unlockings()
+    for i in range(0, len(localdata.changed_unlockings), R):
+        t, sl, v = localdata.changed_unlockings[i+C_T], localdata.changed_unlockings[i+C_S], localdata.changed_unlockings[i+C_V]
         localdata.switch_previous[f"{t},{sl}"] = [old_values.get((t, sl), -1), v]
     update_rules_text()
     save_localdata_to_file()
     return new_persona
 
-def next_page_after_round(default: str, consume_cover: bool = True) -> str:
+def next_page_after_round(default: str, consume_cover: bool = True, after_report: bool = True) -> str:
     '''Page after a report / game start: the raid page if the raid happens, the squad contact if it is due, otherwise the default.'''
+    if default == "RMU_MENUE" and localdata.switch_pending:
+        return "RMU_REGION_ASK"   # the last report before a character switch is done: no events, on with the switch
     if default == "RMU_MENUE":
         if squad_contact_due():
             from pages.page_data import RMU_SKELL_RAID
@@ -1129,7 +1261,7 @@ def next_page_after_round(default: str, consume_cover: bool = True) -> str:
             return "RMU_SKELL_RAID"
         if squad_hint_roll():
             return "RMU_SQUAD_HINT"
-        if rebel_roll():
+        if after_report and rebel_roll():   # the awakening counts reports, not game starts
             return "RMU_REBEL_STORY"
         act_page = rebel_act_page()
         if act_page:
@@ -1140,7 +1272,7 @@ def start_page_after_load() -> str:
     '''Page after the game start: squad choice if a squad is missing, else maybe the raid, else the menu.'''
     if localdata.squad_phase and localdata.current_squad_id == -1:
         return "RMU_SQUAD_SELECT"
-    return next_page_after_round("RMU_MENUE", consume_cover=False)
+    return next_page_after_round("RMU_MENUE", consume_cover=False, after_report=False)
 
 def reroll_player_skin() -> None:
     '''New random skin: the random cosmetics are drawn again, the changes are reported as pending cosmetics.'''
@@ -1161,6 +1293,44 @@ def remember_team_rewards() -> None:
         if ucd[c*L+unlocking_conditions.C_REQUIRED_TEAM] == team and ucd[c*L+unlocking_conditions.C_LAMBDA_FUNC] is not None:
             ids.append(c)
     localdata.inherited_conditions = ids
+
+# shown only for ACTIVE levels (so nothing is spoiled in advance)
+_WORLD_EFFECT_TEXT = {
+    unlocking_conditions.WORLD_PARAMS_LVL_1_REBELLS: "enemy drones appear",
+    unlocking_conditions.WORLD_PARAMS_LVL_2_REBELLS: "the resistance is active",
+    unlocking_conditions.WORLD_PARAMS_LVL_3_REBELLS: "Skell fights back: Amber Sky, resistance suppressed",
+    unlocking_conditions.WORLD_PARAMS_LVL_1_SKELL: "helicopter patrols",
+    unlocking_conditions.WORLD_PARAMS_LVL_2_SKELL: "Azrael patrols",
+    unlocking_conditions.WORLD_PARAMS_LVL_3_SKELL: "Amber Sky",
+    unlocking_conditions.MLK_WORLD_LVL_1: "helicopter patrols",
+    unlocking_conditions.MLK_WORLD_LVL_2: "Azrael patrols",
+    unlocking_conditions.MLK_WORLD_LVL_3: "enemy drones appear",
+    unlocking_conditions.MLK_WORLD_LVL_4: "Amber Sky",
+}
+
+def get_world_conditions_text() -> str:
+    '''Spoiler-free overview of the world levels: threshold per level, which are active (effects are not named).'''
+    uc = unlocking_conditions
+    f = uc.WORLD_HOLD_FACTOR
+    tracks = [("rebels", "REBEL INFLUENCE", "CV"), ("skell", "SKELL INFLUENCE", "BR"), ("killer", "MERCILESS KILLER", "MLK")]
+    amber_sky = any(c in localdata.held_world_conds for c in (uc.WORLD_PARAMS_LVL_3_REBELLS, uc.WORLD_PARAMS_LVL_3_SKELL, uc.MLK_WORLD_LVL_4))
+    out = "WORLD LEVELS (checked after every report)\n"
+    for kind, title, score in tracks:
+        out += f"[{title}]\n"
+        lvl = 0
+        for cid, (k, mn, ratio) in uc.WORLD_LEVEL_TABLE.items():
+            if k != kind:
+                continue
+            lvl += 1
+            held = cid in localdata.held_world_conds
+            need = f"{score} >= {mn:g}, " if mn else ""
+            ratio_txt = f"{ratio*100:g}% of CV" if kind == "killer" else f"ratio {ratio:.2f}"
+            effect = f" -> {_WORLD_EFFECT_TEXT[cid]}" if held and cid in _WORLD_EFFECT_TEXT else ""
+            if held and cid == uc.WORLD_PARAMS_LVL_2_REBELLS and amber_sky:
+                effect = " -> the resistance is suppressed by Amber Sky"
+            out += f"  LVL {lvl}: {need}{ratio_txt}  [{'ACTIVE' if held else 'inactive'}]{effect}\n"
+    out += f"A level stays active until the values fall below {round(f*100)}% of its thresholds.\n"
+    return out
 
 def get_inherited_rewards_line() -> str:
     '''Squad phase: one line telling that rewards of the last team are still active (empty if there are none).'''
@@ -1220,24 +1390,22 @@ SAVE_BACKUP_FILE = _os.path.join(app_dir(), "save_data.yml.bak")
 
 # (localdata attribute names that are persisted)
 SAVE_KEYS = [
-    "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings",
+    "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings", "acked_unlockings",
     "team_offerings", "current_team_id", "current_rules_text", "spawn_region", "selling_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region"
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds"
 ]
 
-def save_localdata_to_file() -> bool:
-    '''
-    Saves atomically (temp file + replace) and keeps the previous save as .bak.
-    Returns True on success. Never raises, so a failing save cannot crash the game.
-    '''
+_save_executor = None
+_save_futures = []
+
+def _write_save(data: dict) -> bool:
     import os
     try:
-        data = {k: getattr(localdata, k) for k in SAVE_KEYS}
         tmp = SAVE_FILE + ".tmp"
         with open(tmp, "w") as f:
             yaml.safe_dump(data, f)
@@ -1251,6 +1419,33 @@ def save_localdata_to_file() -> bool:
     except Exception as e:
         print(f"WARNING: could not save ({e})")
         return False
+
+def save_localdata_to_file(wait: bool = False) -> bool:
+    '''
+    Saves atomically (temp file + replace) and keeps the previous save as .bak.
+    The state is copied right away, the (slow) writing runs in a background thread (one at a time, in order),
+    so the game does not wait. wait=True blocks until it is written (used on exit).
+    Never raises, so a failing save cannot crash the game.
+    '''
+    global _save_executor
+    import copy
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        data = copy.deepcopy({k: getattr(localdata, k) for k in SAVE_KEYS})
+    except Exception as e:
+        print(f"WARNING: could not save ({e})")
+        return False
+    if _save_executor is None:
+        _save_executor = ThreadPoolExecutor(max_workers=1)
+    _save_futures[:] = [f for f in _save_futures if not f.done()]
+    fut = _save_executor.submit(_write_save, data)
+    _save_futures.append(fut)
+    return fut.result() if wait else True
+
+def flush_saves() -> None:
+    '''Waits until all pending saves are written.'''
+    for f in list(_save_futures):
+        f.result()
 
 def _read_save_file(path: str):
     with open(path, "r") as f:
@@ -1278,6 +1473,7 @@ def migrate_cosmetic_ids_to_current_version() -> None:
                  localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_VALUE_ID)
     shift_values(localdata.changed_unlockings, localdata.CHANGED_UNLOCKINGS_R_LENGTH,
                  localdata.CHANGED_UNLOCKINGS_C_TYPE, localdata.CHANGED_UNLOCKINGS_C_VALUE_ID)
+    shift_values(localdata.acked_unlockings, 3, 0, 2)
 
 def load_localdata_from_file() -> bool:
     '''
@@ -1345,6 +1541,15 @@ def get_weapon_attachment_lines(weapon_id: int, assault_lvl: int = 0, accuracy_l
     rows = data_filter(weapon_supported_attachements.data, weapon_supported_attachements.R_LENGTH, weapon_supported_attachements.C_WEAPON_ID, weapon_id) if weapon_id >= 0 else []
     if rows.__len__() == 0:
         return list(STANDARD_ATTACHMENT_LINES)
+    best = _best_attachements(rows, assault_lvl, accuracy_lvl, stealth_lvl)
+    lines = []
+    for at_type in sorted(best):
+        tname = weapon_attachement_types.data[at_type*weapon_attachement_types.R_LENGTH+weapon_attachement_types.C_NAME]
+        aname = weapon_attachements.data[best[at_type][1]*weapon_attachements.R_LENGTH+weapon_attachements.C_NAME]
+        lines.append(f"[{tname.upper()}]: {aname.upper()}")
+    return lines
+
+def _best_attachements(rows, assault_lvl: int, accuracy_lvl: int, stealth_lvl: int) -> dict:
     levels = {weapon_upgrade_types.ASSAULT: assault_lvl, weapon_upgrade_types.ACCURACY: accuracy_lvl, weapon_upgrade_types.STEALTH: stealth_lvl}
     best = {}  # attachement type id -> (order, attachement id)
     for v in data_iterate_set(rows, weapon_supported_attachements.R_LENGTH):
@@ -1352,9 +1557,20 @@ def get_weapon_attachment_lines(weapon_id: int, assault_lvl: int = 0, accuracy_l
         order = v[weapon_supported_attachements.C_UPGRADE_ORDER_NUM]
         if levels.get(v[weapon_supported_attachements.C_UPGRADE_TYPE], 0) >= v[weapon_supported_attachements.C_UPGRADE_LVL_TO_REACH] and best.get(at_type, (-1,))[0] < order:
             best[at_type] = (order, v[weapon_supported_attachements.C_ATTACHEMENT_ID])
-    lines = []
-    for at_type in sorted(best):
-        tname = weapon_attachement_types.data[at_type*weapon_attachement_types.R_LENGTH+weapon_attachement_types.C_NAME]
-        aname = weapon_attachements.data[best[at_type][1]*weapon_attachements.R_LENGTH+weapon_attachements.C_NAME]
-        lines.append(f"[{tname.upper()}]: {aname.upper()}")
-    return lines
+    return best
+
+def get_weapon_attachment_ids(weapon_id: int, assault_lvl: int = 0, accuracy_lvl: int = 0, stealth_lvl: int = 0) -> list:
+    '''Attachement ids belonging to the lines of get_weapon_attachment_lines (empty for weapons without attachement data).'''
+    rows = data_filter(weapon_supported_attachements.data, weapon_supported_attachements.R_LENGTH, weapon_supported_attachements.C_WEAPON_ID, weapon_id) if weapon_id >= 0 else []
+    best = _best_attachements(rows, assault_lvl, accuracy_lvl, stealth_lvl) if rows.__len__() else {}
+    return [best[t][1] for t in sorted(best)]
+
+def get_weapon_levels_from_attachements(weapon_id: int, att_ids: list) -> tuple:
+    '''(assault, accuracy, stealth) level of a weapon, derived from the attachements it wears (highest level any worn attachement needs).'''
+    lv = {weapon_upgrade_types.ASSAULT: 0, weapon_upgrade_types.ACCURACY: 0, weapon_upgrade_types.STEALTH: 0}
+    rows = data_filter(weapon_supported_attachements.data, weapon_supported_attachements.R_LENGTH, weapon_supported_attachements.C_WEAPON_ID, weapon_id) if weapon_id >= 0 else []
+    for v in data_iterate_set(rows, weapon_supported_attachements.R_LENGTH):
+        if v[weapon_supported_attachements.C_ATTACHEMENT_ID] in att_ids:
+            t = v[weapon_supported_attachements.C_UPGRADE_TYPE]
+            lv[t] = max(lv.get(t, 0), v[weapon_supported_attachements.C_UPGRADE_LVL_TO_REACH])
+    return (lv[weapon_upgrade_types.ASSAULT], lv[weapon_upgrade_types.ACCURACY], lv[weapon_upgrade_types.STEALTH])

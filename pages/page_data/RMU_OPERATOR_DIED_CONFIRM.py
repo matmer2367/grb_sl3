@@ -1,13 +1,19 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
-import functions
+import functions, localdata
+from ..bcolors import bcolors
 from . import RMU_REGION_ASK
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "y":
+            if localdata.rebel_active:
+                # the rebel dies where he is: no region question, no revive price
+                self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
+                return
             # first ask where the player is, the death screen then tells him where to teleport
             RMU_REGION_ASK.title = "RESPAWN"
+            RMU_REGION_ASK.pr.color = bcolors.RED   # death: red
             RMU_REGION_ASK.on_done = lambda: "RMU_OPERATOR_DIED_MAIN"
             self.next_prompt_id = "RMU_REGION_ASK"
         if result.result == "n":
@@ -29,7 +35,7 @@ msg = [
         "!!! OPERATOR DIED !!!\n"
         ".................\n"
         "ARE YOU SURE YOUR OPERATOR DIED?\n"
-        "You will pay MED:240. Otherwise your savefile will be reset.\n"
+        f"{'' if localdata.rebel_active else 'You will pay MED:240. Otherwise your savefile will be reset.' + chr(10)}"
         ".................\n"
         "ARE YOU SURE?"
 ]

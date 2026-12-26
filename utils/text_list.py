@@ -1,11 +1,25 @@
+import shutil
 import textwrap
 from pages.bcolors import bcolors
 
-WIDTH = 84  # stays below the prompt line length so the prompt does not re-wrap it
+WIDTH = 84  # content width, follows the console window (refresh_width); stays below the prompt line length
+LINE_LENGTH = 100  # prompt line length, follows the console window
+MIN_COLUMNS = 70
+MAX_COLUMNS = 220
+
+def refresh_width() -> int:
+    """Adapts the text width to the current console window width. Returns the prompt line length."""
+    global WIDTH, LINE_LENGTH
+    cols = shutil.get_terminal_size((100, 30)).columns
+    cols = max(MIN_COLUMNS, min(MAX_COLUMNS, cols))
+    LINE_LENGTH = cols - 1
+    WIDTH = cols - 2
+    return LINE_LENGTH
 GUTTER = "NN | "
 
-def format_item(marker: str, content: str, width: int = WIDTH) -> str:
+def format_item(marker: str, content: str, width: int = None) -> str:
     """One entry: coloured marker, wrapped text with hanging indent, '- ' sub lines indented"""
+    width = width or WIDTH
     body_width = width - len(GUTTER)
     lines = []
     for raw in content.replace("\t", "    ").split("\n"):
@@ -29,8 +43,9 @@ def format_item(marker: str, content: str, width: int = WIDTH) -> str:
             out.append(f"   | {line}")
     return "\n".join(out)
 
-def format_table(headers: list, rows: list, col_widths: list, title: str = "", width: int = WIDTH) -> str:
+def format_table(headers: list, rows: list, col_widths: list, title: str = "", width: int = None) -> str:
     """Table with wrapped cells. rows: list of lists of strings. Column separator is ' | '."""
+    width = width or WIDTH
     import itertools
     bar = "=" * width
     thin = "-" * width
@@ -53,8 +68,9 @@ def format_table(headers: list, rows: list, col_widths: list, title: str = "", w
     out.append(bar)
     return "\n".join(out)
 
-def format_list(title: str, items: list, empty_text: str, numbered: bool = True, width: int = WIDTH) -> str:
+def format_list(title: str, items: list, empty_text: str, numbered: bool = True, width: int = None) -> str:
     """Titled list with separators. numbered=False uses '*' as marker."""
+    width = width or WIDTH
     bar = "=" * width
     thin = "-" * width
     if len(items) == 0:

@@ -599,6 +599,7 @@ data = [
     "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
     "- [MAGAZINES]: STANDARD MAGAZINE\n"
     "If your permitted weapon cannot be fitted with these attachements, confiscate the weapon first and then retrieve it from there. When you retrieve it, the correct attachements for it are shown and set up.",
+    type.RULE_IN_TEXT, cond.BASE, 10, "As soon as you find a permitted weapon and want to use it (equipped with the attachements from rule 9), register it in [REGISTER WEAPONS IN USE]. Do this every time you change the weapons you carry. The registered weapons belong to the character you currently play",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -769,6 +770,7 @@ data = [
     # SCOUT ENGINEERS
     type.COSMETIC, cond.SCOUT_ENGINEERS_BASE, cosmetic_slots.HEAD_PROTECTION, cosmetics.HEAD_PROTECTION_TACTICAL_BANDANA,
     type.COSMETIC, cond.SCOUT_ENGINEERS_BASE, cosmetic_slots.BACKPACK, cosmetics.BACKPACK_FIXITS_PACK,
+    type.SETTING, cond.SCOUT_ENGINEERS_BASE, settings.SETTING_MAIN_WEAPONSLOTS, setting_states.SETSTATE_2,   # the backpack carries a second main weapon
 
     type.WEAPON_USAGE_PERMISSION, cond.SCOUT_ENGINEERS_BASE, weapons.DMR_FRF2, True,
 
@@ -971,6 +973,7 @@ data = [
     type.COSMETIC, cond.SQUAD_SILENT_ARCHIVE, cosmetic_slots.HANDS, cosmetics.HANDS_SOFT_GLOVES,
     type.COSMETIC, cond.SQUAD_SILENT_ARCHIVE, cosmetic_slots.PANTS, cosmetics.PANTS_CHINOS,
     type.COSMETIC, cond.SQUAD_SILENT_ARCHIVE, cosmetic_slots.BACKPACK, cosmetics.BACKPACK_FIXITS_PACK,
+    type.SETTING, cond.SQUAD_SILENT_ARCHIVE, settings.SETTING_MAIN_WEAPONSLOTS, setting_states.SETSTATE_2,   # the backpack carries a second main weapon
     type.COSMETIC, cond.SQUAD_SILENT_ARCHIVE, cosmetic_slots.TOP, cosmetics.TOP_BODARK_COAT,
     type.CLASS_TO_USE, cond.SQUAD_SILENT_ARCHIVE, None, classes.ENGINEER,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_SILENT_ARCHIVE, weapons.HDG_P227_SURVIVAL, False,

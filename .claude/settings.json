@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && if py build_exe.py > ../gbr_sl3_exe_build.log 2>&1; then echo '{\"systemMessage\": \"EXE build OK (../gbr_sl3_exe/GBR_SL3.exe)\"}'; else echo '{\"systemMessage\": \"EXE build FAILED (is GBR_SL3.exe still running? see ../gbr_sl3_exe_build.log)\"}'; fi",
+            "timeout": 600,
+            "statusMessage": "Building GBR_SL3.exe..."
+          }
+        ]
+      }
+    ]
+  }
+}
