@@ -76,6 +76,9 @@ Add the argument `deb` for debug mode.
 
 > Tip: use a wide terminal. The app adapts its layout to the window width,
 > and an empty Enter refreshes the page.
+>
+> Tip for big screens: play Breakpoint in **windowed mode** and put this console
+> right next to the game. That way you can keep an eye on both without alt-tabbing.
 
 ## Good to know
 
