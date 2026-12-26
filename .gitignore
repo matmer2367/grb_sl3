@@ -4,3 +4,5 @@ __pycache__/
 *.bak
 *~
 .vscode/
+save_data.*
+**/save_data.*
