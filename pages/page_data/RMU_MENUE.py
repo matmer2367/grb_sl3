@@ -185,7 +185,7 @@ message = msg[0]
 
 ih = DefInputHandler()
 pr = console_prompt.Cons_Prompt(
-    "RMU-2040 DEVICE",
+    "GBR SL3 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_options=[
             console_prompt.PromptNumeratedOption("[BUY]"),
