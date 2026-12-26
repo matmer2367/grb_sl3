@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" alt="GBR SL3 logo" width="160">
+
 ```
  ██████╗ ██████╗ ██████╗       ███████╗██╗     ██████╗
 ██╔════╝ ██╔══██╗██╔══██╗      ██╔════╝██║     ╚════██╗
@@ -99,3 +101,8 @@ factions are our own and stay at personal level.
 `py main.py`
 
 </div>
+
+## Downloads
+
+- **Stable:** [v1.0.0](https://github.com/matmer2367/grb_sl3/releases/tag/v1.0.0) (main branch)
+- **Beta, with rebel story mode:** [v0.1.0-beta](https://github.com/matmer2367/grb_sl3/releases/tag/v0.1.0-beta)
