@@ -1,12 +1,12 @@
 <div align="center">
 
 ```
- ██████╗ ███╗   ███╗██╗   ██╗      ██████╗  ██████╗ ██╗  ██╗ ██████╗
- ██╔══██╗████╗ ████║██║   ██║      ╚════██╗██╔═████╗██║  ██║██╔═████╗
- ██████╔╝██╔████╔██║██║   ██║█████╗ █████╔╝██║██╔██║███████║██║██╔██║
- ██╔══██╗██║╚██╔╝██║██║   ██║╚════╝██╔═══╝ ████╔╝██║╚════██║████╔╝██║
- ██║  ██║██║ ╚═╝ ██║╚██████╔╝      ███████╗╚██████╔╝     ██║╚██████╔╝
- ╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝       ╚══════╝ ╚═════╝      ╚═╝ ╚═════╝
+ ██████╗ ██████╗ ██████╗       ███████╗██╗     ██████╗
+██╔════╝ ██╔══██╗██╔══██╗      ██╔════╝██║     ╚════██╗
+██║  ███╗██████╔╝██████╔╝█████╗███████╗██║      █████╔╝
+██║   ██║██╔══██╗██╔══██╗╚════╝╚════██║██║      ╚═══██╗
+╚██████╔╝██████╔╝██║  ██║      ███████║███████╗██████╔╝
+ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝      ╚══════╝╚══════╝╚═════╝
 ```
 
 ### **Your Breakpoint run has rules now.**
@@ -20,8 +20,8 @@
 
 ## Stop playing Breakpoint. Start *surviving* it.
 
-You know the loop: kill, loot, repeat, with no stakes. **RMU-2040** changes that.
-Keep this device open next to the game and report what you did. It scores you
+You know the loop: kill, loot, repeat, with no stakes. **GBR SL3** changes that.
+Keep this companion open next to the game and report what you did. It scores you
 and unlocks things you've earned. It also takes things away when you play dirty.
 
 It never touches the game. It's a referee, a quartermaster and a storyteller
@@ -32,7 +32,7 @@ in one terminal window.
 **A score that judges how you play**
 Assault, Technology, Medic, Construction, Brutality, Liberation, Mercyless Killer:
 every action feeds a different score. Headshot specialist, field medic or
-scorched-earth brute? The device notices, and your rules follow.
+scorched-earth brute? It notices, and your rules follow.
 
 **Rules that change with you**
 Unlocks aren't permanent. Conditions are checked after every report, so you
@@ -74,7 +74,7 @@ Or on Windows, double-click **`gbr_sl_3.bat`**. It opens its own console window.
 
 Add the argument `deb` for debug mode.
 
-> Tip: use a wide terminal. The device adapts its layout to the window width,
+> Tip: use a wide terminal. The app adapts its layout to the window width,
 > and an empty Enter refreshes the page.
 
 ## Good to know
@@ -86,7 +86,7 @@ Add the argument `deb` for debug mode.
 ## Disclaimer
 
 Fan-made companion tool. Not affiliated with or endorsed by Ubisoft. *Ghost Recon*
-and *Breakpoint* belong to their respective owners. The device's story and
+and *Breakpoint* belong to their respective owners. The story and
 factions are our own and stay at personal level.
 
 <div align="center">
