@@ -7,6 +7,7 @@ from gamedata import unlockings_scoretable_base as usb
 from utils import weapon_list
 
 current_search_text = ""
+current_group = None   # None = category overview
 _items = None   # [(kind, key, group, name)]  kind 'w' = weapon (key = weapon id), 'c' = cosmetic (key = slot*10000+value)
 
 def _no_clothing_color(slot_id: int) -> bool:
@@ -49,7 +50,26 @@ def set_owned(item, owned: bool) -> None:
 def visible() -> list:
     '''(number, item) of the items matching the search; the number is the index in the full list.'''
     needle = current_search_text.lower()
-    return [(n, it) for n, it in enumerate(get_items()) if needle == "" or needle in it[3].lower() or needle in it[2].lower()]
+    return [(n, it) for n, it in enumerate(get_items())
+            if (current_group is None or it[2] == current_group)
+            and (needle == "" or needle in it[3].lower() or needle in it[2].lower())]
+
+def get_groups() -> list:
+    out = []
+    for it in get_items():
+        if it[2] not in out:
+            out.append(it[2])
+    return out
+
+def in_list_view() -> bool:
+    return current_group is not None or current_search_text != ""
+
+def get_overview_str() -> str:
+    out = ""
+    for i, g in enumerate(get_groups()):
+        its = [it for it in get_items() if it[2] == g]
+        out += f"[{i:>2}] {g:<22} {sum(is_owned(x) for x in its):>3}/{len(its)}\n"
+    return out
 
 def apply_changes() -> None:
     pending = list(localdata.changed_unlockings)   # ownership changes are the player's own, not news
@@ -77,26 +97,40 @@ def get_count_str() -> str:
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
+        global current_group, current_search_text
         if result.result == "q":
-            self.next_prompt_id = "RMU_MENUE"
+            if in_list_view():
+                current_group = None
+                current_search_text = ""
+                self.next_prompt_id = "RMU_OWNED"
+            else:
+                self.next_prompt_id = "RMU_MENUE"
             return
-        if result.result in ("a", "n"):
+        if result.result in ("a", "n") and in_list_view():
             for _, it in visible():
                 set_owned(it, result.result == "a")
             apply_changes()
         self.next_prompt_id = "RMU_OWNED"
 
     def handleOptionInput(self, result: UserInputResult):
+        global current_group
         items = get_items()
         n = result.result
-        if 0 <= n < len(items):
+        if not in_list_view():
+            groups = get_groups()
+            if 0 <= n < len(groups):
+                current_group = groups[n]
+        elif 0 <= n < len(items) and (current_group is None or items[n][2] == current_group):
             set_owned(items[n], not is_owned(items[n]))
             apply_changes()
         self.next_prompt_id = "RMU_OWNED"
 
     def handleStringInput(self, result: UserInputResult):
-        global current_search_text
-        current_search_text = result.result
+        global current_search_text, current_group
+        text = result.result.strip()
+        if text == "" and current_search_text == "":
+            current_group = None  # Enter on an empty search leaves the category
+        current_search_text = text
         self.next_prompt_id = "RMU_OWNED"
 
     def on_next_prompt_id_changed(self):
@@ -109,11 +143,11 @@ msg = [
         "MARK WHAT YOU HAVE ALREADY UNLOCKED IN THE GAME [x].\n"
         "THE TOOL ONLY DEMANDS OR ROLLS ITEMS YOU OWN.\n"
         "----------------------------------------------\n"
-        f"{get_list_str()}"
+        f"{get_list_str() if in_list_view() else get_overview_str()}"
         "----------------------------------------------\n"
         f"{get_count_str()}\n"
-        "TYPE IN NUMBER TO TOGGLE AN ITEM:\n"
-        "TYPE TEXT TO SEARCH (NAME OR GROUP, EMPTY TEXT CLEARS):\n"
+        f"{'TYPE IN NUMBER TO TOGGLE AN ITEM, Q GOES BACK:' if in_list_view() else 'TYPE IN NUMBER TO OPEN A CATEGORY:'}\n"
+        "TYPE TEXT TO SEARCH (NAME OR GROUP, ENTER CLEARS):\n"
         f"{weapon_list.search_field_str(current_search_text)}\n"
         "TYPE A TO MARK ALL SHOWN ITEMS AS OWNED, N TO MARK THEM AS NOT OWNED\n"
 ]
