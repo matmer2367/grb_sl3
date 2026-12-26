@@ -2,7 +2,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import unlocking_conditions, unlocking_types, cosmetic_slots, cosmetics, weapons
+from gamedata import unlocking_conditions, unlocking_types, cosmetic_slots, cosmetics, weapons, items as items_data, settings as settings_data, setting_states
 from gamedata import unlockings_scoretable_base as usb
 from utils import weapon_list
 
@@ -10,11 +10,11 @@ current_search_text = ""
 current_group = None   # None = category overview
 _items = None   # [(kind, key, group, name)]  kind 'w' = weapon (key = weapon id), 'c' = cosmetic (key = slot*10000+value)
 
-def _no_clothing_color(slot_id: int) -> bool:
-    return cosmetic_slots.data[slot_id*cosmetic_slots.R_LENGTH+cosmetic_slots.C_COSMETIC_TYPE] in (1, 2)
+def _tracked_slot(slot_id: int) -> bool:
+    return functions.is_tracked_cosmetic_slot(slot_id)
 
 def get_items() -> list:
-    '''All weapons and all cosmetics the tool can demand (colors, body looks and forced team patches are not part of it).'''
+    '''All weapons and all cosmetics the tool can demand (gear, colors, patches, tattoos and paints; not hair/face and not \"none\"/\"default\").'''
     global _items
     if _items is not None:
         return _items
@@ -24,17 +24,17 @@ def get_items() -> list:
     d, R = usb.data, usb.R_LENGTH
     seen = set()
     for i in range(d.__len__() // R):
-        if d[i*R+usb.C_UNLOCKING_TYPE] != unlocking_types.COSMETIC or d[i*R+usb.C_UNLOCKING_CONDITION_ID] == 0:
-            continue   # base rows are the defaults every player has
-        slot, value = d[i*R+usb.C_SLOT_ID], d[i*R+usb.C_VALUE_ID]
-        if slot == cosmetic_slots.PATCHES or not _no_clothing_color(slot) or (slot, value) in seen:
+        if d[i*R+usb.C_UNLOCKING_TYPE] != unlocking_types.COSMETIC:
             continue
+        slot, value = d[i*R+usb.C_SLOT_ID], d[i*R+usb.C_VALUE_ID]
+        if not _tracked_slot(slot) or (slot, value) in seen or functions.is_always_available_cosmetic(value):
+            continue   # human body (hair, face...) and "none"/"default" are always there
         seen.add((slot, value))
         items.append(("c", slot*functions.COSMETIC_KEY_FACTOR+value,
                       cosmetic_slots.data[slot*cosmetic_slots.R_LENGTH+cosmetic_slots.C_NAME].upper(),
                       cosmetics.data[value*cosmetics.R_LENGTH+cosmetics.C_NAME]))
     for cid in range(len(localdata_conditions_range())):
-        if unlocking_conditions.is_story_gated(cid):
+        if unlocking_conditions.is_story_gated(cid) and condition_label(cid):
             items.append(("u", cid, "STORY / FEATURES", condition_label(cid)))
     _items = items
     return items
@@ -42,17 +42,82 @@ def get_items() -> list:
 def localdata_conditions_range():
     return range(unlocking_conditions.data.__len__() // unlocking_conditions.R_LENGTH)
 
+CONDITION_LABELS = {   # setting unlocks -> exact setting names as in the Ghost Recon Breakpoint options; gear is read from the unlock table
+    22: "SETTING: CLASS TECHNIQUE",
+    23: "SETTING: MINIMAP",
+    24: "SETTING: USE NIGHTVISION",
+    25: "SETTING: DETECTION GAUGE",
+    26: "SETTING: USE OPTICAL CAMOUFLAGE",
+    27: "SETTING: USE DRONE",
+    50: "SETTING: CAN SWITCH MUZZLE",
+    51: "SETTING: MINIMAP - DETECTION CLOUDS",
+    52: "SETTING: AMMO LOSS ON RELOAD = OFF",
+    53: "SETTING: SYRINGES HEAL INJURY = ON (POLICE)",
+    54: "SETTING: HEALTH REGENERATION = ORIGINAL (TEAM ECHELON)",
+    55: "SETTING: HEALTH REGENERATION = PARTIAL (COUNTERMEASURE)",
+    56: "SETTING: HEALTH REGENERATION = PARTIAL (REBELLION)",
+    61: "SQUAD SETTING: USE CLOSE COMBAT",
+    62: "SQUAD SETTING: GRAB ENEMIES",
+    63: "REBEL SETTING: USE CLOSE COMBAT",
+    64: "REBEL SETTING: GRAB ENEMIES",
+    65: "REBEL SETTING: USE DRONE",
+    66: "REBEL SETTING: USE NIGHTVISION",
+}
+
+def _unlock_parts(cid: int) -> tuple:
+    '''Concrete things a condition unlocks (clothing, weapons, items, features), read from the unlock table.'''
+    d, R = usb.data, usb.R_LENGTH
+    UT = unlocking_types
+    cosm, colors, wpns, itms, sets = [], [], [], [], []
+    for i in range(len(d) // R):
+        if d[i*R+usb.C_UNLOCKING_CONDITION_ID] != cid:
+            continue
+        t, a, v = d[i*R+usb.C_UNLOCKING_TYPE], d[i*R+usb.C_SLOT_ID], d[i*R+usb.C_VALUE_ID]
+        if t == UT.COSMETIC:
+            if not _tracked_slot(a) or functions.is_always_available_cosmetic(v):
+                continue
+            slot = cosmetic_slots.data[a*cosmetic_slots.R_LENGTH+cosmetic_slots.C_NAME].upper()
+            txt = f"{slot}: {cosmetics.data[v*cosmetics.R_LENGTH+cosmetics.C_NAME].upper()}"
+            (colors if slot.endswith("COLOR") else cosm).append(txt)
+        elif t in (UT.WEAPON_BUY_PERMISSION, UT.WEAPON_USAGE_PERMISSION):
+            if v and weapon_list.get_name(a).upper() not in wpns:
+                wpns.append(weapon_list.get_name(a).upper())
+        elif t == UT.ITEM_BUY_PERMISSION and v:
+            n = items_data.data[a*items_data.R_LENGTH+items_data.C_NAME].upper()
+            if n not in itms:
+                itms.append(n)
+        elif t == UT.SETTING:
+            n = settings_data.data[a*settings_data.R_LENGTH+settings_data.C_TITLE].upper()
+            st = setting_states.data[v*setting_states.R_LENGTH+setting_states.C_NAME]
+            st = str(st).upper()
+            txt = n if st.startswith("<") or st.isdigit() else f"{n} {st}"
+            if txt.startswith("CAN USE CLASS TECHNIQUE") or txt.startswith("CLASS TECHNIQUE"):
+                txt = "CLASS TECHNIQUE"
+            if txt not in sets:
+                sets.append(txt)
+    return cosm + (colors if cosm or not (wpns or itms) else []) + wpns + itms, sets   # (gear, features)
+
 def condition_label(cid: int) -> str:
-    '''Readable name of a condition id (from the constant names; upgrade blocks are numbered).'''
+    '''Readable, item-based name of a condition: what it unlocks (clothing, weapons, items, features).'''
     uc = unlocking_conditions
-    for prefix in ("POLICE_SCOUT", "REBELLION_ASSAULT", "SCOUT_ENGINEERS", "TEAM_ECHELON", "ECHELON_COUNTERMEASURE", "GOVERNMENT_AGENCY"):
-        start, ln = getattr(uc, prefix+"_UPGRADES_I_START"), getattr(uc, prefix+"_UPGRADES_LEN")
+    prefix = ""
+    for pre in ("POLICE_SCOUT", "REBELLION_ASSAULT", "SCOUT_ENGINEERS", "TEAM_ECHELON", "ECHELON_COUNTERMEASURE", "GOVERNMENT_AGENCY"):
+        start, ln = getattr(uc, pre+"_UPGRADES_I_START"), getattr(uc, pre+"_UPGRADES_LEN")
         if start <= cid < start+ln:
-            return f"{prefix.replace('_', ' | ', 1).replace('_', ' ')} UPGRADE {cid-start+1}"
-    for name, val in vars(uc).items():
-        if name.isupper() and type(val) is int and val == cid and not name.endswith(("_LEN", "_MIN")) and "START" not in name:
-            return name.replace("NT_", "").replace("_", " ")
-    return f"CONDITION {cid}"
+            prefix = f"{pre.replace('_', ' ')} UPGRADE"
+    if not prefix:
+        for name, val in vars(uc).items():
+            if name.isupper() and type(val) is int and val == cid and not name.endswith(("_LEN", "_MIN")) and "START" not in name:
+                prefix = (name[3:] if name.startswith("NT_") else name).replace("_", " ")
+                break
+    gear, feats = _unlock_parts(cid)
+    if cid in CONDITION_LABELS:   # feature (setting) unlock, plus the gear that comes with it
+        return CONDITION_LABELS[cid] + (f" + {', '.join(gear[:2])}" if gear else "")
+    parts = gear + feats
+    if not parts:
+        return ""   # nothing concrete behind it
+    shown = ", ".join(parts[:3]) + (f" (+{len(parts)-3} MORE)" if len(parts) > 3 else "")
+    return f"{prefix}: {shown}" if "BASE" in prefix or "UPGRADE" in prefix else shown
 
 # what a beginner should have unlocked in the game so the tool is playable (weapon ids / cosmetic keys)
 # only the handgun is mandatory in GBR (primary / secondary may stay empty)
@@ -147,7 +212,7 @@ class DefInputHandler(InputHandler):
             else:
                 self.next_prompt_id = "RMU_MENUE"
             return
-        if result.result in ("a", "n") and in_list_view():
+        if result.result in ("a", "n"):   # overview = all items, list view = shown items
             for _, it in visible():
                 set_owned(it, result.result == "a")
             apply_changes()
@@ -193,7 +258,7 @@ msg = [
         f"{'TYPE IN NUMBER TO TOGGLE AN ITEM, Q GOES BACK:' if in_list_view() else 'TYPE IN NUMBER TO OPEN A CATEGORY:'}\n"
         "TYPE TEXT TO SEARCH (NAME OR GROUP, ENTER CLEARS):\n"
         f"{weapon_list.search_field_str(current_search_text)}\n"
-        "TYPE A TO MARK ALL SHOWN ITEMS AS OWNED, N TO MARK THEM AS NOT OWNED\n"
+        "TYPE A TO MARK ALL SHOWN ITEMS AS OWNED, N TO MARK THEM AS NOT OWNED (IN THE OVERVIEW: EVERYTHING)\n"
 ]
 
 message = msg[0]

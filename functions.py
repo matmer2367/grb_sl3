@@ -289,6 +289,15 @@ COSMETIC_KEY_FACTOR = 10000
 def is_weapon_owned(wid: int) -> bool:
     return wid not in localdata.not_owned_weapons
 
+HUMAN_BODY_SLOTS = (0, 1, 2, 3, 4, 5)   # gender, face, eyecolor, hair, facial hair, hair color: part of the person, not an item
+
+def is_tracked_cosmetic_slot(slot_id: int) -> bool:
+    return slot_id not in HUMAN_BODY_SLOTS
+
+def is_always_available_cosmetic(value_id: int) -> bool:
+    from gamedata import cosmetics
+    return cosmetics.data[value_id*cosmetics.R_LENGTH+cosmetics.C_NAME].lower() in ("none", "default")
+
 def is_cosmetic_owned(slot_id: int, value_id: int) -> bool:
     return slot_id*COSMETIC_KEY_FACTOR+value_id not in localdata.not_owned_cosmetics
 
@@ -311,7 +320,7 @@ def missing_blueprints_for_conditions(cond_ids) -> tuple:
                 if n not in weps:
                     weps.append(n)
         elif t == unlocking_types.COSMETIC and not is_cosmetic_owned(slot, val):
-            if slot in (cosmetic_slots.PATCHES,) or cosmetic_slots.data[slot*cosmetic_slots.R_LENGTH+cosmetic_slots.C_COSMETIC_TYPE] in (1, 2):
+            if not is_tracked_cosmetic_slot(slot) or is_always_available_cosmetic(val):
                 continue
             n = cosmetics.data[val*cosmetics.R_LENGTH+cosmetics.C_NAME]
             if n not in cosm:
