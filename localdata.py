@@ -138,6 +138,7 @@ switch_pending = False       # a character switch waits for the last STOCK MARKE
 rebel_cooldown = 0           # reports left until the awakening chance is back to normal (after the rebel died)
 not_owned_weapons = []        # checklist: weapon ids the player has NOT unlocked in the game yet (empty = owns everything)
 not_owned_cosmetics = []      # checklist: cosmetics the player does NOT own, encoded slot*10000+value
+ownership_initialized = False   # not saved: True once the checklist was filled/kept for a fresh start
 dev_mode = False             # easter egg: shows the developer keys (toggled by a secret command in the main menu)
 rebel_unlocked = False      # the awakening event happened (switching is possible from now on)
 rebel_inherited_look = []    # [slot, value] pairs: the look of the retired rebel, taken over once by the next new squad person

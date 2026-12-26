@@ -1412,7 +1412,7 @@ SAVE_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode"
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics"
 ]
 
 _save_executor = None
@@ -1511,6 +1511,8 @@ def load_localdata_from_file() -> bool:
             print(f"WARNING: could not read {path} ({e})")
     if data is None:
         print("No save file found, starting with a fresh state.")
+        if not localdata.ownership_initialized:
+            reset_ownership_to_nothing()
         return False
     for k in SAVE_KEYS:
         if k in data:
@@ -1523,6 +1525,13 @@ def load_localdata_from_file() -> bool:
     sync_scores_with_scoretypes()
     sync_unlocking_scoretable_with_base()
     return True
+
+def reset_ownership_to_nothing() -> None:
+    '''A new player has unlocked nothing yet: every checklist item (weapons and cosmetics) is marked as not owned.'''
+    from pages.page_data import RMU_OWNED
+    localdata.not_owned_weapons = [it[1] for it in RMU_OWNED.get_items() if it[0] == "w"]
+    localdata.not_owned_cosmetics = [it[1] for it in RMU_OWNED.get_items() if it[0] == "c"]
+    localdata.ownership_initialized = True
 
 def peek_dev_mode() -> bool:
     '''Reads only the dev_mode flag from the save (the start screen is shown before the save is loaded).'''
@@ -1555,6 +1564,7 @@ def reset_save_data() -> None:
     localdata.dev_mode = dev_mode
     localdata.not_owned_weapons = not_owned_weapons
     localdata.not_owned_cosmetics = not_owned_cosmetics
+    localdata.ownership_initialized = True   # keep what the player already ticked
     register_generated_squads()
 
 

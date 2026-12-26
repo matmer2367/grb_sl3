@@ -142,6 +142,7 @@ msg = [
         "OWNED ITEMS CHECKLIST\n"
         "MARK WHAT YOU HAVE ALREADY UNLOCKED IN THE GAME [x].\n"
         "THE TOOL ONLY DEMANDS OR ROLLS ITEMS YOU OWN.\n"
+        "NEW SAVE = NOTHING MARKED: UNLOCK WEAPONS IN THE GAME FIRST, THEN MARK THEM HERE.\n"
         "----------------------------------------------\n"
         f"{get_list_str() if in_list_view() else get_overview_str()}"
         "----------------------------------------------\n"
