@@ -48,6 +48,7 @@ class DefInputHandler(InputHandler):
             RMU_REGION_ASK.title = "BACK TO THE SQUAD OPERATIVE"
             RMU_REGION_ASK.pr.color = bcolors.PURPLE
             RMU_REGION_ASK.on_done = retire_and_return
+            RMU_REGION_ASK.cancellable = False
             self.next_prompt_id = "RMU_REGION_ASK"
         else:
             step += 1

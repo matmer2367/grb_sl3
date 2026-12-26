@@ -5,10 +5,11 @@ from gamedata import region
 
 on_done = lambda: "RMU_MENUE"   # set by the caller: runs after the region is known, returns the next page id
 title = "WHERE ARE YOU RIGHT NOW?"
+cancellable = True   # False: the step is mandatory (finale, respawn), [r] does nothing
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
-        if result.result == "r":
+        if result.result == "r" and cancellable:
             self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):

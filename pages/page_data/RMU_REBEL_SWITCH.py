@@ -39,6 +39,7 @@ def prepare_region_ask() -> None:
     RMU_REGION_ASK.title = "SWITCH CHARACTER"
     RMU_REGION_ASK.pr.color = bcolors.PURPLE
     RMU_REGION_ASK.on_done = do_switch
+    RMU_REGION_ASK.cancellable = True
 
 def to_rebel() -> bool:
     return not localdata.rebel_active

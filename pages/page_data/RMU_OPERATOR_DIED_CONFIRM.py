@@ -15,6 +15,7 @@ class DefInputHandler(InputHandler):
             RMU_REGION_ASK.title = "RESPAWN"
             RMU_REGION_ASK.pr.color = bcolors.RED   # death: red
             RMU_REGION_ASK.on_done = lambda: "RMU_OPERATOR_DIED_MAIN"
+            RMU_REGION_ASK.cancellable = False
             self.next_prompt_id = "RMU_REGION_ASK"
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"
