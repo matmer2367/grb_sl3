@@ -284,6 +284,14 @@ def unlocking_type_is_randomize_req(type_id: int) -> bool:
     size = d.__len__() // rlen
     return d[type_id*rlen+unlocking_types.C_RANDOMIZATION_REQ]
 
+COSMETIC_KEY_FACTOR = 10000
+
+def is_weapon_owned(wid: int) -> bool:
+    return wid not in localdata.not_owned_weapons
+
+def is_cosmetic_owned(slot_id: int, value_id: int) -> bool:
+    return slot_id*COSMETIC_KEY_FACTOR+value_id not in localdata.not_owned_cosmetics
+
 def get_randomized_cosmetic_slot(unlock_type: int, id: int) -> int:
     if unlocking_type_is_randomize_req(unlock_type):
         random_id_list = []
@@ -480,7 +488,7 @@ def get_new_teammate_random_weapon_id() -> int:
     allowed_weapon_types_teammates = data_select_columns(teammates_allowed_weapontypes.data, teammates_allowed_weapontypes.R_LENGTH, teammates_allowed_weapontypes.C_TYPE_ID)
     res = []
     for wp_id in allowed_weapons:
-        if wp_id in TEAMMATE_EXCLUDED_WEAPON_IDS or wp_id in teammate_rejected_weapons:
+        if wp_id in TEAMMATE_EXCLUDED_WEAPON_IDS or wp_id in teammate_rejected_weapons or not is_weapon_owned(wp_id):
             continue
         if weapons.data[wp_id*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] in allowed_weapon_types_teammates:
             res.append(wp_id)
@@ -502,7 +510,8 @@ def get_teammate_weapon_id_with_fallback() -> int:
     types = data_select_columns(teammates_allowed_weapontypes.data, teammates_allowed_weapontypes.R_LENGTH, teammates_allowed_weapontypes.C_TYPE_ID)
     total = weapons.data.__len__() // weapons.R_LENGTH
     candidates = [i for i in range(total) if weapons.data[i*weapons.R_LENGTH+weapons.C_WEAPON_TYPE] in types and i not in TEAMMATE_EXCLUDED_WEAPON_IDS]
-    return random.choice([i for i in candidates if i not in teammate_rejected_weapons] or candidates)
+    owned = [i for i in candidates if is_weapon_owned(i)] or candidates
+    return random.choice([i for i in owned if i not in teammate_rejected_weapons] or owned)
 
 def get_new_teammate_random__top_color_id():
     return random.choice(teammates_clothing_colors.data)
@@ -572,6 +581,12 @@ def unblock_unlockings():
         cond_id = usbd[i*udbrlen+localdata.UNLOCKING_SCORETABLE_C_CONDITION_ID]
         slot_id = usbd[i*udbrlen+localdata.UNLOCKING_SCORETABLE_C_SLOT_ID]
         value_id = usbd[i*udbrlen+localdata.UNLOCKING_SCORETABLE_C_VALUE_ID]
+
+        # ownership checklist: the player can not use what he has not unlocked in the game yet
+        if unlock_type == unlocking_types.COSMETIC and not is_cosmetic_owned(slot_id, value_id):
+            continue
+        if unlock_type in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION) and not is_weapon_owned(slot_id):
+            value_id = False
 
         il_id = localdata.unlockings_id_list_get_id(unlock_type, slot_id)
         unlock_index = localdata.unlockings_id_list.get(il_id)
@@ -1397,7 +1412,7 @@ SAVE_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds"
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode"
 ]
 
 _save_executor = None
@@ -1509,6 +1524,19 @@ def load_localdata_from_file() -> bool:
     sync_unlocking_scoretable_with_base()
     return True
 
+def peek_dev_mode() -> bool:
+    '''Reads only the dev_mode flag from the save (the start screen is shown before the save is loaded).'''
+    import os
+    if localdata.dev_mode:
+        return True
+    for path in (SAVE_FILE, SAVE_BACKUP_FILE):
+        if os.path.exists(path):
+            try:
+                return bool(_read_save_file(path).get("dev_mode", False))
+            except Exception:
+                continue
+    return False
+
 def reset_save_data() -> None:
     '''
     Resets the running game WITHOUT any backup: deletes the save files and resets all
@@ -1519,8 +1547,14 @@ def reset_save_data() -> None:
         if os.path.exists(path):
             os.remove(path)
     skip_load = localdata.skip_load
+    dev_mode = localdata.dev_mode   # the easter egg survives a save reset
+    not_owned_weapons = list(localdata.not_owned_weapons)       # what the player owns in the game does not change with a new run
+    not_owned_cosmetics = list(localdata.not_owned_cosmetics)
     importlib.reload(localdata)
     localdata.skip_load = skip_load
+    localdata.dev_mode = dev_mode
+    localdata.not_owned_weapons = not_owned_weapons
+    localdata.not_owned_cosmetics = not_owned_cosmetics
     register_generated_squads()
 
 

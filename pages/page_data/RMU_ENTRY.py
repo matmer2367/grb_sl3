@@ -26,7 +26,7 @@ class DefInputHandler(InputHandler):
             else:
                 self.next_prompt_id = functions.start_page_after_load()
         
-        if result.result == "r":
+        if result.result == "r" and functions.peek_dev_mode():
             functions.load_localdata_from_file()
             functions.reload_unlocking_table_keep_identity()
             functions.update_job_and_offerings()
@@ -53,7 +53,19 @@ class DefInputHandler(InputHandler):
 
 #mandatory
 
-message = lambda: "PRESS C TO START"
+RELOAD_KEY = console_prompt.templates.PromptKeyOptionsTemplate.RELOAD_SCORETABLE
+
+def update_dev_keys() -> str:
+    '''The reload key is a developer key: only visible in developer mode.'''
+    if "pr" in globals():
+        visible = RELOAD_KEY in pr.key_options
+        if functions.peek_dev_mode() and not visible:
+            pr.key_options.append(RELOAD_KEY)
+        elif not functions.peek_dev_mode() and visible:
+            pr.key_options.remove(RELOAD_KEY)
+    return ""
+
+message = lambda: update_dev_keys() + "PRESS C TO START"
 
 ih = DefInputHandler()
 pr = console_prompt.Cons_Prompt(
@@ -61,8 +73,7 @@ pr = console_prompt.Cons_Prompt(
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
             console_prompt.templates.PromptKeyOptionsTemplate.CONTINUE,
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
-            console_prompt.templates.PromptKeyOptionsTemplate.RELOAD_SCORETABLE
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT
     ]
 )
 

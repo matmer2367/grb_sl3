@@ -136,7 +136,10 @@ generated_squads = []        # squads founded at the rebel finale (shared by bot
 # REBEL CIVILIAN (second character, see gamedata/rebel.py)
 switch_pending = False       # a character switch waits for the last STOCK MARKET report (not saved)
 rebel_cooldown = 0           # reports left until the awakening chance is back to normal (after the rebel died)
-rebel_unlocked = False       # the awakening event happened (switching is possible from now on)
+not_owned_weapons = []        # checklist: weapon ids the player has NOT unlocked in the game yet (empty = owns everything)
+not_owned_cosmetics = []      # checklist: cosmetics the player does NOT own, encoded slot*10000+value
+dev_mode = False             # easter egg: shows the developer keys (toggled by a secret command in the main menu)
+rebel_unlocked = False      # the awakening event happened (switching is possible from now on)
 rebel_inherited_look = []    # [slot, value] pairs: the look of the retired rebel, taken over once by the next new squad person
 rebel_retired = False        # the rebel finished his story: he is not played any more
 rebel_active = False         # True while the rebel is played

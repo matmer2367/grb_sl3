@@ -12,6 +12,12 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_EXIT_MESSAGE"
         if result.result == "w" and localdata.rebel_unlocked:
             self.next_prompt_id = "RMU_REBEL_SWITCH"
+        if result.result == DEV_COMMAND:
+            global dev_notice
+            localdata.dev_mode = not localdata.dev_mode
+            functions.save_localdata_to_file()
+            dev_notice = f"DEVELOPER MODE {'ENABLED' if localdata.dev_mode else 'DISABLED'}\n"
+            self.next_prompt_id = "RMU_MENUE"
         if result.result == "m":
             # marks every remaining notification as read
             functions.acknowledge_all_unlockings()
@@ -69,6 +75,8 @@ class DefInputHandler(InputHandler):
         if result.result == 16:
             from pages.page_data import RMU_LOADOUT
             self.next_prompt_id = RMU_LOADOUT.start("RMU_MENUE")
+        if result.result == 17:
+            self.next_prompt_id = "RMU_OWNED"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -127,8 +135,8 @@ def get_updates():
     
     return str
 
-ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]"]
-MENU_ORDER = [0, 1, 2, 3, 4, 16, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]   # entry ids in display order (16 sits below the cosmetics)
+ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]", "[OWNED ITEMS]"]
+MENU_ORDER = [0, 1, 2, 3, 4, 16, 17, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]   # entry ids in display order (16 sits below the cosmetics)
 VISIBLE_ENTRIES = list(MENU_ORDER)   # fixed ids of the entries that are shown now (menu number -> entry id)
 JOBS_OPTION_INDEX = 8
 TEAMMATE_OPTION_INDEX = 9
@@ -167,6 +175,13 @@ def get_character_line() -> str:
     return f"CHARACTER: {'REBEL (CIVILIAN)' if localdata.rebel_active else 'SQUAD OPERATIVE'}  ([w] to switch)\n"
 
 SWITCH_KEY = console_prompt.PromptKeyOption(30, "W", "SWITCH CHARACTER")
+DEV_COMMAND = "iddqd"   # secret: toggles the persistent developer mode
+dev_notice = ""
+
+def take_dev_notice() -> str:
+    global dev_notice
+    text, dev_notice = dev_notice, ""
+    return text
 
 #mandatory
 msg = [
@@ -179,6 +194,7 @@ msg = [
         f"{get_current_teammate_line()}"
         f"{functions.get_inherited_rewards_line()}"
         f"{get_updates()}"
+        f"{take_dev_notice()}"
     ]
 
 message = msg[0]
@@ -214,4 +230,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("m"), userInput.CharCondition("w")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("m"), userInput.CharCondition("w"), userInput.CharCondition(DEV_COMMAND)]}
