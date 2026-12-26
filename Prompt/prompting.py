@@ -53,6 +53,7 @@ class PromptHandler:
         self.current_input_conditions = None
         self.set_current_prompt(initial_prompt) if initial_prompt is not None else None
         self.debug_mode = False
+        self.refresh_callback = None   # called to rebuild the page text (e.g. on empty Enter)
 
     def set_current_prompt(self, new_prompt: Prompt, line_length: int = 100):
         self.currentPrompt = new_prompt
@@ -79,6 +80,9 @@ class PromptHandler:
                 os.system("cls")
             self.current_drawer.print_message()
             userInputResult = recieve_user_input(self.current_input_conditions)
+            if (check_flag(userInputResult.flags, ResultFlags.INVALID) or userInputResult.result == "") and self.refresh_callback is not None:
+                self.refresh_callback()
+                continue
             self.routeInputHandling(userInputResult, self.currentPrompt.input_handler)
             if self.read_requested_next_prompt_id() != -1:
                 self.currentPrompt.input_handler.on_next_prompt_id_changed()

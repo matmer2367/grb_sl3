@@ -43,6 +43,13 @@ def autosave():
     if not localdata.skip_load:
         functions.save_localdata_to_file()
 
+def refresh_page(pid):
+    """Empty Enter: rebuild the page text and width"""
+    line_length = text_list.refresh_width()
+    if pid in prompt_string_messages.keys():
+        prompts_list[pid].console_prompt.update_message_text(prompt_string_messages[pid]())
+    ph.set_current_prompt(prompts_list[pid], line_length)
+
 try:
     while True:
         # Quit if prompot id is Quit
@@ -57,6 +64,7 @@ try:
             prompts_list[current_prompt_id].console_prompt.update_message_text(prompt_string_messages[current_prompt_id]())
 
         ph.set_current_prompt(prompts_list[current_prompt_id], line_length)
+        ph.refresh_callback = lambda pid=current_prompt_id: refresh_page(pid)
         ph.run_current_prompt()
         previous_prompt_id = current_prompt_id
         last_prompt_id = current_prompt_id
