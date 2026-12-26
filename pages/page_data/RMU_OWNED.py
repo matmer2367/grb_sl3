@@ -112,11 +112,11 @@ def condition_label(cid: int) -> str:
                 break
     gear, feats = _unlock_parts(cid)
     if cid in CONDITION_LABELS:   # feature (setting) unlock, plus the gear that comes with it
-        return CONDITION_LABELS[cid] + (f" + {', '.join(gear[:2])}" if gear else "")
+        return CONDITION_LABELS[cid] + (f" + {', '.join(gear)}" if gear else "")
     parts = gear + feats
     if not parts:
         return ""   # nothing concrete behind it
-    shown = ", ".join(parts[:3]) + (f" (+{len(parts)-3} MORE)" if len(parts) > 3 else "")
+    shown = ", ".join(parts)
     return f"{prefix}: {shown}" if "BASE" in prefix or "UPGRADE" in prefix else shown
 
 # what a beginner should have unlocked in the game so the tool is playable (weapon ids / cosmetic keys)
@@ -189,7 +189,21 @@ def get_list_str() -> str:
             group = it[2]
             out += f"-- {group} --\n"
         mark = f"{bcolors.GREEN}[x]{bcolors.ENDC}" if is_owned(it) else "[ ]"
-        out += f"{mark} {n:>3}  {it[3]}\n"
+        label = it[3]
+        head, rest = label, ""
+        if it[0] == "u" and len(label) > 60:
+            if ": " in label and ("BASE" in label.split(": ")[0] or "UPGRADE" in label.split(": ")[0]):
+                head, _, rest = label.partition(": ")
+                head += ":"
+            elif " + " in label:
+                head, _, rest = label.partition(" + ")
+                head += " +"
+        if rest:
+            out += f"{mark} {n:>3}  {head}\n"
+            for part in rest.split(", "):
+                out += f"          - {part}\n"
+        else:
+            out += f"{mark} {n:>3}  {label}\n"
     return out or "NOTHING MATCHES THE SEARCH\n"
 
 def get_count_str() -> str:
