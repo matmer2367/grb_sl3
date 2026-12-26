@@ -1,0 +1,98 @@
+<div align="center">
+
+```
+ ██████╗ ███╗   ███╗██╗   ██╗      ██████╗  ██████╗ ██╗  ██╗ ██████╗
+ ██╔══██╗████╗ ████║██║   ██║      ╚════██╗██╔═████╗██║  ██║██╔═████╗
+ ██████╔╝██╔████╔██║██║   ██║█████╗ █████╔╝██║██╔██║███████║██║██╔██║
+ ██╔══██╗██║╚██╔╝██║██║   ██║╚════╝██╔═══╝ ████╔╝██║╚════██║████╔╝██║
+ ██║  ██║██║ ╚═╝ ██║╚██████╔╝      ███████╗╚██████╔╝     ██║╚██████╔╝
+ ╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝       ╚══════╝ ╚═════╝      ╚═╝ ╚═════╝
+```
+
+### **Your Breakpoint run has rules now.**
+*A console companion for Ghost Recon Breakpoint that turns every mission into a roguelike run.*
+
+`Python 3` · `runs in any terminal` · `your save stays on your machine`
+
+</div>
+
+---
+
+## Stop playing Breakpoint. Start *surviving* it.
+
+You know the loop: kill, loot, repeat, with no stakes. **RMU-2040** changes that.
+Keep this device open next to the game and report what you did. It scores you
+and unlocks things you've earned. It also takes things away when you play dirty.
+
+It never touches the game. It's a referee, a quartermaster and a storyteller
+in one terminal window.
+
+## What's inside
+
+**A score that judges how you play**
+Assault, Technology, Medic, Construction, Brutality, Liberation, Mercyless Killer:
+every action feeds a different score. Headshot specialist, field medic or
+scorched-earth brute? The device notices, and your rules follow.
+
+**Rules that change with you**
+Unlocks aren't permanent. Conditions are checked after every report, so you
+have to *keep* earning your privileges. Play clean and doors open. Go too far
+and they close. Your **Liberation** resets each report, while your **Brutality** stays with you.
+
+**A living world**
+The world level isn't a setting, it's a reaction. It moves with your score
+and has hysteresis, so it doesn't flicker back and forth. Climb high enough
+and the island starts to fight back.
+
+**Market, loadout, confiscation**
+Sell your haul, register the weapons you're allowed to carry and store the
+rest. Confiscate enemy gear, but remember that *who* takes it matters. A
+beginner who takes from the enemy is a liberator. A veteran doing the same
+is a looter.
+
+**Outposts, jobs, squads, teammates**
+Register outposts, take jobs with requirements, assemble a squad, and
+deal with what happens when someone doesn't come back.
+
+**Death means something**
+Lose your operator and the consequences are real: weapons, score, a
+revive price. Nothing is free.
+
+**Story mode: the rebels**
+A personal-level story told in film-style scenes, with cold opens and a title
+card. Two playable characters share one world and you can switch between
+them. The story never forces your hand. The choices stay yours.
+
+## Quick start
+
+```bash
+pip install pyyaml
+py main.py
+```
+
+Or on Windows, double-click **`gbr_sl_3.bat`**. It opens its own console window.
+
+Add the argument `deb` for debug mode.
+
+> Tip: use a wide terminal. The device adapts its layout to the window width,
+> and an empty Enter refreshes the page.
+
+## Good to know
+
+- Your save (`save_data.yml`) is created locally and is **not** part of this repo.
+- To add a page, drop a file into `pages/page_data/` and register it in `pages/__init__.py`.
+- Game data (weapons, items, teammates, unlock conditions) lives in `gamedata/`.
+
+## Disclaimer
+
+Fan-made companion tool. Not affiliated with or endorsed by Ubisoft. *Ghost Recon*
+and *Breakpoint* belong to their respective owners. The device's story and
+factions are our own and stay at personal level.
+
+<div align="center">
+
+**Ready, operator?**
+
+`py main.py`
+
+</div>
