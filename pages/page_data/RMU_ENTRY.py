@@ -65,7 +65,15 @@ def update_dev_keys() -> str:
             pr.key_options.remove(RELOAD_KEY)
     return ""
 
-message = lambda: update_dev_keys() + "PRESS C TO START"
+def new_save_hint() -> str:
+    '''A brand new player gets told right away which items to unlock in the game first.'''
+    import os
+    if os.path.exists(functions.SAVE_FILE) or os.path.exists(functions.SAVE_BACKUP_FILE):
+        return ""
+    from . import RMU_OWNED
+    return RMU_OWNED.get_starter_hint_str(always=True) + "TICK WHAT YOU HAVE IN [OWNED ITEMS] (MAIN MENU).\n\n"
+
+message = lambda: update_dev_keys() + new_save_hint() + "PRESS C TO START"
 
 ih = DefInputHandler()
 pr = console_prompt.Cons_Prompt(

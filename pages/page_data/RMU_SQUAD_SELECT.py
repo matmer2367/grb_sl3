@@ -37,6 +37,9 @@ def get_squads_str() -> str:
         partner = teammates.data[squads.data[i+squads.C_TEAMMATE_ID]*teammates.R_LENGTH+teammates.C_NAME].upper()
         marker = "(CURRENT) " if sid == localdata.current_squad_id else ""
         line = f"[{sid}] {marker}{name}\n    {squads.data[i+squads.C_LORE]}\n    PARTNER: {partner} (PERMANENT)\n    REQUIREMENTS: {squads.data[i+squads.C_REQ_TEXT]}"
+        warn = functions.blueprint_warning_str(functions.missing_blueprints_for_squad(sid)) if sid < squads.BASE_ROWS else ""
+        if warn:
+            line += "\n" + warn.rstrip("\n")
         out += (line if met else f"{bcolors.RED}{line}{bcolors.ENDC}") + "\n"
     if out == "":
         out = "NO SQUADS LEFT\n"

@@ -53,6 +53,7 @@ def recieve_current_job_offerings_options():
     for i in functions.data_iterate_index(localdata.job_offerings, localdata.JOB_OFFERINGS_R_LENGTH):
         name = localdata.job_offerings[i+localdata.JOB_OFFERINGS_C_NAME]
         str += f"[{i//localdata.JOB_OFFERINGS_R_LENGTH}] {name}\n"
+        str += functions.blueprint_warning_str(functions.missing_blueprints_for_team(localdata.job_offerings[i+localdata.JOB_OFFERINGS_C_ID]))
     return str
 
 def get_lay_low_text() -> str:

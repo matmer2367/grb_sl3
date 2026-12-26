@@ -292,6 +292,48 @@ def is_weapon_owned(wid: int) -> bool:
 def is_cosmetic_owned(slot_id: int, value_id: int) -> bool:
     return slot_id*COSMETIC_KEY_FACTOR+value_id not in localdata.not_owned_cosmetics
 
+def missing_blueprints_for_conditions(cond_ids) -> tuple:
+    '''(weapon names, cosmetic names) that the given conditions grant but the player has not unlocked in the game yet.'''
+    from utils import weapon_list
+    cond_ids = set(cond_ids)
+    usbd = localdata.unlocking_scoretable
+    rl = localdata.UNLOCKING_SCORETABLE_R_LENGTH
+    weps, cosm = [], []
+    for i in range(usbd.__len__() // rl):
+        if usbd[i*rl+localdata.UNLOCKING_SCORETABLE_C_CONDITION_ID] not in cond_ids:
+            continue
+        t = usbd[i*rl+localdata.UNLOCKING_SCORETABLE_C_TYPE]
+        slot = usbd[i*rl+localdata.UNLOCKING_SCORETABLE_C_SLOT_ID]
+        val = usbd[i*rl+localdata.UNLOCKING_SCORETABLE_C_VALUE_ID]
+        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION):
+            if val is True and not is_weapon_owned(slot):
+                n = weapon_list.get_name(slot)
+                if n not in weps:
+                    weps.append(n)
+        elif t == unlocking_types.COSMETIC and not is_cosmetic_owned(slot, val):
+            if slot in (cosmetic_slots.PATCHES,) or cosmetic_slots.data[slot*cosmetic_slots.R_LENGTH+cosmetic_slots.C_COSMETIC_TYPE] in (1, 2):
+                continue
+            n = cosmetics.data[val*cosmetics.R_LENGTH+cosmetics.C_NAME]
+            if n not in cosm:
+                cosm.append(n)
+    return weps, cosm
+
+def missing_blueprints_for_squad(squad_id: int) -> tuple:
+    return missing_blueprints_for_conditions([c for c, s in unlocking_conditions.REQUIRED_SQUAD.items() if s == squad_id])
+
+def missing_blueprints_for_team(team_id: int) -> tuple:
+    d, R = unlocking_conditions.data, unlocking_conditions.R_LENGTH
+    return missing_blueprints_for_conditions([c for c in range(d.__len__() // R) if d[c*R+unlocking_conditions.C_REQUIRED_TEAM] == team_id])
+
+def blueprint_warning_str(missing: tuple, indent: str = "    ") -> str:
+    weps, cosm = missing
+    out = ""
+    if weps:
+        out += f"{indent}UNLOCK THE BLUEPRINTS IN THE GAME FIRST - WEAPONS: {', '.join(weps)}\n"
+    if cosm:
+        out += f"{indent}UNLOCK IN THE GAME FIRST - COSMETICS: {', '.join(cosm)}\n"
+    return out
+
 def get_randomized_cosmetic_slot(unlock_type: int, id: int) -> int:
     if unlocking_type_is_randomize_req(unlock_type):
         random_id_list = []
@@ -393,6 +435,13 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
     if localdata.squad_phase and cond_id in localdata.inherited_conditions:
         team_fullfilled = True
     lambda_fullfilled = lambda_func(*get_score_values_types_rawstr(req_scoretypes_str)) if req_scoretypes_str is not None else True
+    if cond_id in localdata.locked_conditions:
+        team_fullfilled = False     # the player has not reached this feature in the game yet (checklist)
+    # "item owned" condition: every listed item must be ticked in the owned-items checklist
+    for kind, key in unlocking_conditions.REQUIRED_OWNED.get(cond_id, []):
+        owned = is_weapon_owned(key) if kind == "w" else is_cosmetic_owned(key // COSMETIC_KEY_FACTOR, key % COSMETIC_KEY_FACTOR)
+        if not owned:
+            team_fullfilled = False
     if cond_id in unlocking_conditions.WORLD_HOLD_CONDITIONS and cond_id in localdata.held_world_conds:
         lambda_fullfilled = True    # held world level: the relaxed check was already done in update_held_world_conditions
     if unlock_index == None:
@@ -1412,7 +1461,7 @@ SAVE_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
     "cosmetic_id_version", "round_number",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics"
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]
 
 _save_executor = None
@@ -1531,6 +1580,7 @@ def reset_ownership_to_nothing() -> None:
     from pages.page_data import RMU_OWNED
     localdata.not_owned_weapons = [it[1] for it in RMU_OWNED.get_items() if it[0] == "w"]
     localdata.not_owned_cosmetics = [it[1] for it in RMU_OWNED.get_items() if it[0] == "c"]
+    localdata.locked_conditions = [c for c in range(unlocking_conditions.data.__len__() // unlocking_conditions.R_LENGTH) if unlocking_conditions.is_story_gated(c)]
     localdata.ownership_initialized = True
 
 def peek_dev_mode() -> bool:
@@ -1559,11 +1609,13 @@ def reset_save_data() -> None:
     dev_mode = localdata.dev_mode   # the easter egg survives a save reset
     not_owned_weapons = list(localdata.not_owned_weapons)       # what the player owns in the game does not change with a new run
     not_owned_cosmetics = list(localdata.not_owned_cosmetics)
+    locked_conditions = list(localdata.locked_conditions)
     importlib.reload(localdata)
     localdata.skip_load = skip_load
     localdata.dev_mode = dev_mode
     localdata.not_owned_weapons = not_owned_weapons
     localdata.not_owned_cosmetics = not_owned_cosmetics
+    localdata.locked_conditions = locked_conditions
     localdata.ownership_initialized = True   # keep what the player already ticked
     register_generated_squads()
 

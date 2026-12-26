@@ -124,6 +124,16 @@ REBEL_NIGHTVISION_UNLOCK = 66      # rebel story act 2 (network): night vision
 REBEL_ONLY = [REBEL_CLOSE_COMBAT_UNLOCK, REBEL_GRAB_ENEMIES_UNLOCK]
 REBEL_NETWORK_ONLY = [REBEL_DRONE_UNLOCK, REBEL_NIGHTVISION_UNLOCK]   # rebel with act 2 done
 
+# "Item owned" condition: a condition id listed here is only met while the player ticked ALL listed items in
+# [OWNED ITEMS] (= unlocked in the game). Checked on top of team/score, so a row can be unlocked by the game AND the tool.
+# Entries: ("w", weapon id) or ("c", slot_id*10000+value). Example: SOME_COND_ID: [("w", 64), ("c", 140260)]
+REQUIRED_OWNED = {}
+
+# conditions the player has to tick in the checklist ("reached in the game"): features, teams and upgrades.
+# Pure score states (BR/world levels/MLK, squads) are not gated.
+def is_story_gated(cond_id: int) -> bool:
+    return 15 <= cond_id <= 45 or 50 <= cond_id <= 56 or 61 <= cond_id <= 66
+
 MLK_WORLD_LVL_1_MIN = 0.05
 MLK_WORLD_LVL_2_MIN = 0.10
 MLK_WORLD_LVL_3_MIN = 0.20
