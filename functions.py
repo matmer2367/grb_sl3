@@ -926,9 +926,20 @@ def split_yield(buyer_i: int, total: float) -> dict:
     s = sum(w.values())
     return {k: int(math.floor(total * v / s)) for k, v in w.items()}
 
-def get_share_price(buyer_i: int) -> dict:
-    '''Buy price of 1 % of a firm: score -> points (one or several score types).'''
-    return split_by_share_scores(buyer_i, get_stock_price(buyer_i) / 100)
+def get_share_price(buyer_i: int, owned: int = None) -> dict:
+    '''Buy price of the next 1 % of a firm: score -> points. The more you already own, the dearer (control package).'''
+    o = get_shares(buyer_i) if owned is None else owned
+    stair = 1 + buyers.SHARE_STAIR * (o / 100) ** 2
+    return split_by_share_scores(buyer_i, get_stock_price(buyer_i) / 100 * stair)
+
+def get_share_price_total(buyer_i: int, percent: int) -> dict:
+    '''Price of buying `percent` more percent, every single percent at its own stair price.'''
+    o = get_shares(buyer_i)
+    total = {}
+    for i in range(percent):
+        for k, v in get_share_price(buyer_i, o + i).items():
+            total[k] = total.get(k, 0) + v
+    return total
 
 def get_share_sell_price(buyer_i: int) -> dict:
     return split_by_share_scores(buyer_i, get_stock_price(buyer_i) / 100 * (1 - buyers.SHARE_SPREAD), False)
@@ -943,8 +954,7 @@ def buy_shares(buyer_i: int, percent: int) -> bool:
     percent = min(percent, 100 - get_shares(buyer_i))
     if percent <= 0 or not firm_exists(buyer_i):
         return False
-    price = get_share_price(buyer_i)
-    raw = price_to_raw(price, percent)
+    raw = price_to_raw(get_share_price_total(buyer_i, percent))
     if not check_score_values_price_buyable_rawstr(raw):
         return False
     subtract_from_scores_rawstr(raw)
