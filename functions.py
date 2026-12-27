@@ -153,6 +153,10 @@ def set_score(type: str, num: int) -> None:
 def get_score_overview_store_string() -> str:
     return f"CURRENT SCORE: [CNTR:{get_score_value('CNTR')},CL:{get_score_value('CL')},TCH:{get_score_value('TCH')}]"
 
+def get_score_overview_all_string() -> str:
+    codes = [scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_CODE] for i in range(scoretypes.data.__len__() // scoretypes.R_LENGTH)]
+    return "CURRENT SCORE: [" + ",".join(f"{c}:{get_score_value(c) or 0}" for c in codes) + "]"
+
 def get_score_overview_death_screen_string() -> str:
     return f"CURRENT SCORE: [MED:{get_score_value('MED')}]"
 

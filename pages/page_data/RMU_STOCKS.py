@@ -72,17 +72,21 @@ def status_str(b: int) -> str:
     return ",".join(tags)
 
 def get_table_str() -> str:
-    heads = ["[NO.]", "FIRM", "SIZE", "PRICE", "CHANGE", "STATUS"]
+    heads = ["[NO.]", "FIRM", "", "SIZE", "PRICE", "CHANGE", "STATUS"]   # column 2: GOOD / EVIL (4 characters, colored)
     rows = []
     any_status = any(status_str(b) for b in functions.get_active_buyers())
     if not any_status:
-        heads[5] = ""   # no column header as long as no firm has a status
+        heads[6] = ""   # no column header as long as no firm has a status
     for b in functions.get_active_buyers():
         mark = ">" if b == selected else " "
-        rows.append([f"{mark}[{b+1}]", buyers.name(b), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b), status_str(b)])
-    w = [max(len(heads[c]), *(len(r[c]) for r in rows)) for c in range(6)]
+        good = functions.is_good_firm(b)
+        kind = f"{bcolors.GREEN}GOOD{bcolors.ENDC}" if good else f"{bcolors.RED}EVIL{bcolors.ENDC}"
+        rows.append([f"{mark}[{b+1}]", buyers.name(b), kind, f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b), status_str(b)])
+    w = [max(len(heads[c]), *(len(r[c]) for r in rows)) for c in range(7)]
+    w[2] = 4
     def fmt(cells):
-        return " ".join([cells[0].ljust(w[0]), cells[1].ljust(w[1]), cells[2].rjust(w[2]), cells[3].rjust(w[3]), cells[4].rjust(w[4]), cells[5].ljust(w[5])]).rstrip()
+        return " ".join([cells[0].ljust(w[0]), cells[1].ljust(w[1]), cells[2], cells[3].rjust(w[3]), cells[4].rjust(w[4]), cells[5].rjust(w[5]), cells[6].ljust(w[6])]).rstrip()
+    heads[2] = "    "
     return fmt(heads) + "\n" + "".join(fmt(r) + "\n" for r in rows)
 
 def get_chart_str() -> str:
@@ -115,21 +119,26 @@ def get_shares_str() -> str:
     out += f"PAYOUT/REPORT: {functions.price_to_str(functions.get_payout(b)) or 'NONE'}\n"
     if b < 2:
         out += f"MAX {buyers.GIANT_MAX_SHARE}%, PAID IN BR\n"
-    mine = functions.get_player_firms()
-    if mine:
-        out += "MINE: " + ", ".join(f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine) + "\n"
     if functions.get_own_firm() == b:
         out += f"EMPLOYED HERE (>{buyers.MANAGER_SHARE}% = MANAGER)\n"
     return out
+
+def get_mine_str() -> str:
+    mine = functions.get_player_firms()
+    if not mine:
+        return ""
+    return "MINE: " + ", ".join(f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine) + "\n" + "-" * text_list.WIDTH + "\n"
 
 def get_stocks_str() -> str:
     bar = "=" * text_list.WIDTH
     thin = "-" * text_list.WIDTH
     return (
         f"{bar}\n STOCKS   (AFTER REPORT {localdata.round_number})\n{bar}\n"
+        + f"{functions.get_score_overview_all_string()}\n" + thin + "\n"
         + get_table_str() + thin + "\n"
         + get_chart_str() + thin + "\n"
         + get_shares_str() + thin + "\n"
+        + get_mine_str()
         + (f"{last_action}\n" if last_action else "") +
         f"[B] BUY {SHARE_STEP}%  [V] SELL {SHARE_STEP}%\n"
         "[NUMBER] SHOW FIRM  [H] HELP  [Q] BACK\n"
