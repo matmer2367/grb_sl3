@@ -18,9 +18,9 @@ class DefInputHandler(InputHandler):
         localdata.cqc_current = result.result
         localdata.cqc_surplus = cqc_surplus
         if localdata.squad_phase:
-            functions.add_score_surplus("BR", cqc_surplus * BR_PER_CQC_KILL_SQUAD)
+            functions.add_score_surplus("BR", cqc_surplus * BR_PER_CQC_KILL_SQUAD, "CQC KILLS")
         else:
-            functions.add_score_surplus("MLK", cqc_surplus * MLK_PER_CQC_KILL)
+            functions.add_score_surplus("MLK", cqc_surplus * MLK_PER_CQC_KILL, "CQC KILLS")
         self.next_prompt_id = "REGISTER_HEADSHOTS_CURRENT"
 
     def handleStringInput(self, result: UserInputResult):

@@ -1,6 +1,6 @@
 # Arbeitsregeln für KI-Assistenten (Entwurf)
 
-Stand: 2026-12-15. Entwurf zu Abschnitt 8 aus `offene_dokumentation.md`. Die Punkte unter „Offene Entscheidungen für Mattia“ sind noch nicht festgelegt. Bis dahin gilt der jeweils vorsichtigere Weg, der hier beschrieben ist.
+Stand: 2026-12-15 (teils überholt, siehe `arbeitsweise_mattia.md`). Entwurf zu Abschnitt 8 aus `offene_dokumentation.md`. Die Punkte unter „Offene Entscheidungen für Mattia“ sind noch nicht festgelegt. Bis dahin gilt der jeweils vorsichtigere Weg, der hier beschrieben ist.
 
 ---
 

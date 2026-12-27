@@ -6,6 +6,9 @@ Dieser Ordner enthält Dokumentation für KI-Assistenten (z. B. Claude Code), da
 
 - `README.md` – dieser Überblick
 - `projektueberblick.md` – Aufbau des Projekts und Einstiegspunkte
+- `arbeitsweise_mattia.md` – Zusammenarbeit, Test-/Build-Regeln, Spielregeln (aktueller als `arbeitsregeln.md`)
+- `markt_und_scores.md` – Firmen, Aktien, Score- und Report-Ablauf, Quellenliste
+- `arbeitsregeln.md` – älterer Entwurf der Arbeitsregeln
 - `offene_dokumentation.md` – Liste dessen, was noch dokumentiert werden muss, inklusive bekannter Probleme
 
 ## Konventionen

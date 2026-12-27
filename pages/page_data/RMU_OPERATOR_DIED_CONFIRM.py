@@ -2,6 +2,22 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import functions, localdata
 
+def pay_notice() -> str:
+    if localdata.rebel_active:
+        return ""
+    # last squad of the squad phase: no revive is possible
+    if localdata.squad_phase and set(localdata.squads_alive) <= {localdata.current_squad_id}:
+        if localdata.rebel_stash:
+            return "This is your last squad. No revive is paid, you continue as the rebel.\n"
+        return "This is your last squad. No revive is possible, your savefile will be reset.\n"
+    return "You will pay MED:240. Otherwise your savefile will be reset.\n"
+
+def score_line() -> str:
+    '''The score only matters for the revive price: no score line when no revive is possible.'''
+    if "will pay" in pay_notice():
+        return f"{functions.get_score_overview_death_screen_string()}\n"
+    return ""
+
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "y":
@@ -25,11 +41,11 @@ class DefInputHandler(InputHandler):
 #mandatory
 msg = [
     lambda:
-        f"{functions.get_score_overview_death_screen_string()}\n"
+        f"{score_line()}"
         "!!! OPERATOR DIED !!!\n"
         ".................\n"
         "ARE YOU SURE YOUR OPERATOR DIED?\n"
-        f"{'' if localdata.rebel_active else 'You will pay MED:240. Otherwise your savefile will be reset.' + chr(10)}"
+        f"{pay_notice()}"
         ".................\n"
         "ARE YOU SURE?"
 ]

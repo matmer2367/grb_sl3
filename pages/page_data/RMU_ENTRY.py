@@ -4,7 +4,7 @@ from gamedata import scoretypes
 import functions
 import localdata
 from ..bcolors import bcolors
-from . import REGISTER_KILLS_PIVOT, REGISTER_CQC_PIVOT
+from . import REGISTER_KILLS_PIVOT, REGISTER_CQC_PIVOT, RMU_NEW_GAME_STEPS
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -19,7 +19,8 @@ class DefInputHandler(InputHandler):
             functions.load_localdata_from_file()
             if not localdata.kills_pivot_is_set:
                 localdata.weapons_instruction_pending = True
-                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+                RMU_NEW_GAME_STEPS.next_id = "REGISTER_KILLS_PIVOT"
+                self.next_prompt_id = "RMU_NEW_GAME_STEPS"
             elif not localdata.cqc_pivot_is_set:
                 REGISTER_CQC_PIVOT.next_id = functions.pivots_done_next_page()
                 self.next_prompt_id = "REGISTER_CQC_PIVOT"
@@ -35,7 +36,8 @@ class DefInputHandler(InputHandler):
 
             if not localdata.kills_pivot_is_set:
                 localdata.weapons_instruction_pending = True
-                self.next_prompt_id = "REGISTER_KILLS_PIVOT"
+                RMU_NEW_GAME_STEPS.next_id = "REGISTER_KILLS_PIVOT"
+                self.next_prompt_id = "RMU_NEW_GAME_STEPS"
             elif not localdata.cqc_pivot_is_set:
                 REGISTER_CQC_PIVOT.next_id = functions.pivots_done_next_page()
                 self.next_prompt_id = "REGISTER_CQC_PIVOT"

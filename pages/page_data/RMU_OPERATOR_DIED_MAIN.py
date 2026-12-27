@@ -4,7 +4,7 @@ from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import region, teams, teammates
-from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_TELEPORT_NOTICE
+from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_NEW_GAME_STEPS, RMU_TELEPORT_NOTICE
 
 revive_price = "MED:240"
 MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the next death is the real one
@@ -54,6 +54,12 @@ class DefInputHandler(InputHandler):
                 REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
                 self.next_prompt_id = "RMU_CAPTURED" if captured else "REGISTER_KILLS_PIVOT"
             else:
+                if squad_game_over and rebel_waiting():
+                    # the operative lost his last squad, the rebel lives on: continue as the rebel (operative is gone)
+                    functions.operative_died()
+                    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+                    self.next_prompt_id = "RMU_TELEPORT_NOTICE"
+                    return
                 # the last person dies: personal closing report (nothing about the island)
                 all_dead = not other_person_alive()
                 if not all_dead and localdata.rebel_active:
@@ -63,6 +69,7 @@ class DefInputHandler(InputHandler):
                     RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
                     self.next_prompt_id = "RMU_TELEPORT_NOTICE"
                     return
+                steps_first = all_dead and is_last_squad()   # no steps were shown on the last-squad death screen
                 if all_dead:
                     RMU_FINAL_REPORT.stats = {
                         "rounds": localdata.round_number, "captures": localdata.captures,
@@ -131,6 +138,10 @@ class DefInputHandler(InputHandler):
                     localdata.rebel_inherited_look = []
                     functions.register_generated_squads()
                     functions.save_localdata_to_file()
+                    if steps_first and not final_capture:
+                        # total reset: the start steps are the first instruction of the new game
+                        RMU_NEW_GAME_STEPS.next_id = after
+                        after = "RMU_NEW_GAME_STEPS"
                     RMU_FINAL_REPORT.next_id = after
                     self.next_prompt_id = "RMU_FINAL_REPORT"
                 else:
@@ -151,6 +162,31 @@ def other_person_alive() -> bool:
     if not localdata.rebel_active or not st:
         return False
     return not (st.get("squad_phase") and not st.get("squads_alive"))
+
+def rebel_waiting() -> bool:
+    '''The operative is played and the rebel lives in the stash.'''
+    return not localdata.rebel_active and bool(localdata.rebel_stash)
+
+def is_last_squad() -> bool:
+    '''Squad phase and the current squad is the only one left.'''
+    return localdata.squad_phase and not localdata.rebel_active and set(localdata.squads_alive) <= {localdata.current_squad_id}
+
+def death_notes() -> str:
+    if is_last_squad() and rebel_waiting():
+        return ("LAST SQUAD: Skell Tech wipes out your last squad. This is the end of this operative.\n"
+                "The rebel lives on: you continue as the rebel.\n"
+                "---NOTICE-------------------------------------------\n"
+                "No revive is paid, the operative is gone for good.\n")
+    if is_last_squad():
+        return ("LAST SQUAD: Skell Tech wipes out your last squad. This is the end of this person.\n"
+                "No revive is possible, your savefile is lost.\n"
+                "---NOTICE-------------------------------------------\n")
+    return (f"{'SQUAD PHASE: Skell Tech wipes out your squad. Choose from the remaining squads afterwards.' + chr(10) if localdata.squad_phase else ''}"
+            f"{squad_loss_notice()}"
+            f"{no_squad_notice()}"
+            "---NOTICE-------------------------------------------\n"
+            f"If you have still {revive_price} available you will pay this amount\n"
+            "of scoretype so that you will not have to lose all your savefile\n")
 
 def no_squad_notice() -> str:
     if not localdata.teams_destroyed or localdata.squad_phase:
@@ -174,33 +210,40 @@ def recieve_current_spawn_location():
 
 #mandatory
 def rebel_death_text() -> str:
-    return (f"{functions.get_score_overview_death_screen_string()}\n"
+    return ("!!! THE CIVILIAN DIED !!!\n"
             ".................\n"
             "The civilian is gone.\n"
             "You continue as the squad operative.\n"
             ".................\n"
             "PRESS CONTINUE")
 
+def last_squad_text() -> str:
+    '''No revive and no new start steps: no score line, no spawn steps.'''
+    return ("!!! LAST SQUAD WIPED OUT !!!\n"
+            ".................\n"
+            f"{death_notes()}"
+            ".................\n"
+            "PRESS CONTINUE")
+
+def steps_text() -> str:
+    return (f"Spawn region: {recieve_current_spawn_location().upper()}\n"
+            "---STEPS--------------------------------------------\n"
+            f"1. {functions.teleport_text()}\n"
+            "2. Go to inventory and check for any intel grenades and throw them away\n"
+            "3. Open Biwak tent\n"
+            "4. Sell all items in inventory\n"
+            "5. Insert current kills and headshots stats\n"
+            "6. Go to menue and apply all pending changes to be made\n"
+            "7. If possible use CheatEngine to reset your ammunition\n")
+
 msg = [
     lambda:
         rebel_death_text() if localdata.rebel_active else
+        last_squad_text() if is_last_squad() else
         f"{functions.get_score_overview_death_screen_string()}\n"
         ".................\n"
-        f"Spawn region: {recieve_current_spawn_location().upper()}\n"
-        "---STEPS--------------------------------------------\n"
-        f"1. {functions.teleport_text()}\n"
-        "2. Go to inventory and check for any intel grenades and throw them away\n"
-        "3. Open Biwak tent\n"
-        "4. Sell all items in inventory\n"
-        "5. Insert current kills and headshots stats\n"
-        "6. Go to menue and apply all pending changes to be made\n"
-        "7. If possible use CheatEngine to reset your ammunition\n"
-        f"{'SQUAD PHASE: Skell Tech wipes out your squad. Choose from the remaining squads afterwards.' + chr(10) if localdata.squad_phase else ''}"
-        f"{squad_loss_notice()}"
-        f"{no_squad_notice()}"
-        "---NOTICE-------------------------------------------\n"
-        f"If you have still {revive_price} available you will pay this amount\n"
-        "of scoretype so that you will not have to lose all your savefile\n"
+        f"{steps_text()}"
+        f"{death_notes()}"
         ".................\n"
         "PRESS CONTINUE"
     ]

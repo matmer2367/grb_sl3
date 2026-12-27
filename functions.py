@@ -160,7 +160,10 @@ def get_score_overview_all_string() -> str:
 def get_score_overview_death_screen_string() -> str:
     return f"CURRENT SCORE: [MED:{get_score_value('MED')}]"
 
-def add_score_surplus(type: str, num: int) -> None:
+# Where the surpluses of this report come from: [(label, score code, value)]. Not saved (display only).
+score_sources = []
+
+def add_score_surplus(type: str, num: int, source: str = "") -> None:
     d = localdata.score_surpluses
     rlen = localdata.SCORE_SURPLUS_R_LENGTH
     size = d.__len__() // rlen
@@ -169,6 +172,8 @@ def add_score_surplus(type: str, num: int) -> None:
             if scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_IS_COMPUTED]:
                 return
             d[i*rlen+localdata.SCORE_SURPLUS_C_NUM_VALUE] += int(num)
+            if source and int(num) != 0:
+                score_sources.append((source, type, int(num)))
             return
 
 def get_score_surplus_value(type: str) -> int:
@@ -190,6 +195,7 @@ def add_surpluses_to_scores():
         ds[i*dsrlen+localdata.SCORE_C_NUM_VALUE] += dss[i*dsrlen+localdata.SCORE_SURPLUS_C_NUM_VALUE]
 
 def reset_score_surpluses():
+    score_sources.clear()
     dss = localdata.score_surpluses
     dssrlen = localdata.SCORE_SURPLUS_R_LENGTH
     dsssize = dss.__len__() // dssrlen
@@ -500,7 +506,7 @@ def credit_confiscation_points(weapon_id: int, amount: int = 1) -> tuple:
     '''Credits the points as score surplus. Returns (score code, points).'''
     code = "BR" if confiscation_is_evil() else "LB"
     points = get_confiscation_points(weapon_id) * amount
-    add_score_surplus(code, points)
+    add_score_surplus(code, points, "CONFISCATION")
     return code, points
 
 def get_cheapest_usable_hdg_weapon_id() -> int:
@@ -792,8 +798,8 @@ def add_sell_values_to_score_surpluses() -> list:
         apply_competitor_penalty(b, cat)
         grow_by_delivery(b, cat, sum(v for _, v in vals))
         for score_code, value in vals:
-            add_score_surplus(score_code, value)
-        add_score_surplus(mcode, mval)
+            add_score_surplus(score_code, value, f"SOLD ITEMS ({buyers.name(b)})")
+        add_score_surplus(mcode, mval, f"MORAL BONUS ({buyers.name(b)})")
         out.append((read_item_id, read_item_amount, b, mcode, mval))
     return out
 
@@ -974,7 +980,7 @@ def sell_shares(buyer_i: int, percent: int) -> bool:
     if percent <= 0:
         return False
     for k, v in get_share_sell_price(buyer_i).items():
-        add_score_surplus(k, v * percent)
+        add_score_surplus(k, v * percent, f"SHARES SOLD ({buyers.name(buyer_i)})")
     localdata.shares[str(buyer_i)] = get_shares(buyer_i) - percent
     return True
 
@@ -1005,7 +1011,7 @@ def pay_dividends() -> None:
     '''Called at each report: every firm pays its payout (dividend + own-growth yield) in the scores of the firm.'''
     for b in get_active_buyers():
         for k, amount in get_payout(b).items():
-            add_score_surplus(k, amount)
+            add_score_surplus(k, amount, f"PAYOUT ({buyers.name(b)})")
 
 HELP_EVENT_TOPICS = {"raid": "raid", "buyout": "raid", "absorbed": "raid", "offer": "raid", "bankrupt": "bankrupt",
                      "embargo": "giants", "exclusive": "giants", "exclusive_voluntary": "giants"}
@@ -1118,8 +1124,8 @@ def accept_skell_offer(b: int) -> None:
     '''The player sells: pays out, BR for helping Skell, the firm turns evil (drained from then on).'''
     value = get_stock_price(b) / 100 * get_shares(b)
     for k, v in get_skell_offer_value(b).items():
-        add_score_surplus(k, v)
-    add_score_surplus("BR", value * buyers.MORAL_SURCHARGE)
+        add_score_surplus(k, v, f"SKELL OFFER ({buyers.name(b)})")
+    add_score_surplus("BR", value * buyers.MORAL_SURCHARGE, f"MORAL BONUS ({buyers.name(b)})")
     localdata.shares.pop(str(b), None)
     localdata.firm_penalty.pop(str(b), None)
     localdata.firms_taken[str(b)] = localdata.round_number
@@ -1405,8 +1411,8 @@ def sell_weapon_from_storage(storage_index: int, buyer_i: int) -> tuple:
     apply_competitor_penalty(b, get_weapon_category(wid))
     grow_by_delivery(b, get_weapon_category(wid), sum(v for _, v in vals))
     for c, v in vals:
-        add_score_surplus(c, v)
-    add_score_surplus(mcode, mval)
+        add_score_surplus(c, v, f"SOLD WEAPONS ({buyers.name(b)})")
+    add_score_surplus(mcode, mval, f"MORAL BONUS ({buyers.name(b)})")
     del localdata.weapons_storage[storage_index*r:(storage_index+1)*r]
     return wid, b, vals, mcode, mval
 
@@ -1736,10 +1742,14 @@ def rebel_retire() -> bool:
     # the look of the rebel (he is played now) is kept for the next new squad person
     localdata.rebel_inherited_look = [[localdata.unlocking_scoretable[i+2], localdata.unlocking_scoretable[i+3]]
                                       for i in _base_cosmetic_rows(localdata.unlocking_scoretable)]
-    switch_character()
+    new_person = switch_character()  # True: the operative is gone (operative_died), a fresh person was created
     localdata.rebel_stash = {}
     localdata.rebel_unlocked = False
     localdata.rebel_retired = True
+    if new_person and localdata.generated_squads:
+        # the new person goes directly into the squad the rebel just founded
+        start_squad_phase()
+        join_squad(len(squads.data) // squads.R_LENGTH - 1)
     save_localdata_to_file()
     return True
 
@@ -1750,6 +1760,13 @@ def rebel_died() -> None:
     localdata.rebel_stash = {}
     localdata.rebel_unlocked = False
     localdata.rebel_cooldown = rebel.REBEL_COOLDOWN_REPORTS
+    save_localdata_to_file()
+
+def operative_died() -> None:
+    '''The operative lost his last squad while the rebel lives on (stash): back to the rebel, the operative is gone.
+    The rebel founds a new squad at his finale, a new person follows then (see rebel_retire).'''
+    switch_character()
+    localdata.rebel_stash = {}
     save_localdata_to_file()
 
 # state that belongs to one character (everything else, like the round number, is shared)

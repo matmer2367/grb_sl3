@@ -16,7 +16,7 @@ class DefInputHandler(InputHandler):
         dsize = d.__len__() // drlen
 
         value = d[result.result*drlen+base_types.C_SCORE_VALUE] if result.result*drlen+base_types.C_SCORE_VALUE < d.__len__() else 0
-        functions.add_score_surplus("LB", value)
+        functions.add_score_surplus("LB", value, "OUTPOST CLEARED")
         functions.add_surpluses_to_scores()
         functions.reset_score_surpluses()
 

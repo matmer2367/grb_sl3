@@ -9,7 +9,7 @@ from pages.page_data import RMU_SELL_SUMMARY
 def get_scores_dict() -> dict:
     return dict(zip(localdata.score[::2], localdata.score[1::2]))
 
-def fill_sell_summary(scores_before: dict, surpluses: dict):
+def fill_sell_summary(scores_before: dict, surpluses: dict, sources: list = ()):
     """Earned = surplus for per-round scores (they are reset), otherwise the change of the total"""
     per_round = {}
     d = scoretypes.data
@@ -26,6 +26,7 @@ def fill_sell_summary(scores_before: dict, surpluses: dict):
         earned.append((code, value, after))
 
     RMU_SELL_SUMMARY.earned = earned
+    RMU_SELL_SUMMARY.sources = list(sources)
     RMU_SELL_SUMMARY.kills_gained = localdata.kills_surplus
     RMU_SELL_SUMMARY.headshots_gained = localdata.headshots_surplus
 
@@ -53,12 +54,13 @@ class DefInputHandler(InputHandler):
         #   BR  = BR  + newBR * (1 - PK)   (sloppy play: normal kills between the headshots)
         #   MLK = MLK + newBR * PK         (almost only headshots)
         pk = functions.get_temp_value("PK", 0)
-        functions.add_score_surplus("BR", new_br * (1 - pk))
-        functions.add_score_surplus("MLK", new_br * pk)
+        functions.add_score_surplus("BR", new_br * (1 - pk), "KILLS / HEADSHOTS")
+        functions.add_score_surplus("MLK", new_br * pk, "KILLS / HEADSHOTS")
 
         # remember the state for the sell summary
         scores_before = get_scores_dict()
         surpluses = dict(zip(localdata.score_surpluses[::2], localdata.score_surpluses[1::2]))
+        sources = list(functions.score_sources)
 
         #finalize
         functions.reset_score_preound_valid()
@@ -78,7 +80,7 @@ class DefInputHandler(InputHandler):
         functions.snapshot_buyer_growth()
         functions.pay_dividends()
 
-        fill_sell_summary(scores_before, surpluses)
+        fill_sell_summary(scores_before, surpluses, sources)
         functions.clear_temp_values()
 
         if had_teammates:

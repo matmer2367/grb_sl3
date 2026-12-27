@@ -3,7 +3,7 @@ from Prompt.userInput.Result import UserInputResult
 import localdata, functions
 from gamedata import squads, teammates
 from ..bcolors import bcolors
-from pages.page_data import RMU_NEW_TEAMMATE_NOTIFY
+from pages.page_data import RMU_NEW_TEAMMATE_NOTIFY, RMU_LAST_SQUAD_WARNING
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -19,7 +19,12 @@ class DefInputHandler(InputHandler):
             functions.join_squad(sid)
             # the permanent partner has to be set up in the lobby: same instructions as for an outpost teammate
             RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id = squads.data[sid*squads.R_LENGTH+squads.C_TEAMMATE_ID]
-            self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
+            if set(localdata.squads_alive) <= {sid}:
+                # the last squad alive: warn about the danger first
+                RMU_LAST_SQUAD_WARNING.next_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
+                self.next_prompt_id = "RMU_LAST_SQUAD_WARNING"
+            else:
+                self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
 
     def handleStringInput(self, result: UserInputResult):
         pass

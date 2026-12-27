@@ -9,6 +9,7 @@ import localdata
 sold_items = []     # [(item name, amount)]
 earned = []         # [(score code, earned value, new total)]
 sold_lines = []     # [(buyer name, moral code, moral value)] per sale
+sources = []        # [(label, score code, value)] where the surpluses of this report came from
 sold_weapons = []   # [(weapon name, buyer name index, [(code, value)], moral code, moral value)]
 kills_gained = 0
 headshots_gained = 0
@@ -70,9 +71,27 @@ def get_summary_str() -> str:
     shown = [(c, e, t) for (c, e, t) in earned if e != 0]
     if shown.__len__() == 0:
         text += "  (no score earned)\n"
+    computed = {scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_CODE] for i in range(scoretypes.data.__len__() // scoretypes.R_LENGTH) if scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_IS_COMPUTED]}
+    grand = 0
     for code, value, total in shown:
         sign = "+" if value > 0 else ""
         text += f"  {score_name(code)} [{code}]".ljust(32, ".") + f"{sign}{value}".rjust(8) + f"   (TOTAL: {total})\n"
+        by_label = {}
+        for label, c, v in sources:
+            if c == code:
+                by_label[label] = by_label.get(label, 0) + v
+        rest = value - sum(by_label.values())
+        if code in computed:
+            by_label["RECALCULATED FROM OTHER SCORES"] = rest
+        elif rest != 0:
+            by_label["OTHER (SHARE PURCHASES, EARLIER SESSION)"] = rest
+        for label, v in by_label.items():
+            if v != 0:
+                text += f"      {label}".ljust(46, ".") + f"{v:+d}".rjust(8) + "\n"
+        if code not in computed:
+            grand += value
+    if shown.__len__() > 0:
+        text += thin + "\n" + "  SUM OF ALL SCORES (WITHOUT COMPUTED)".ljust(32, ".") + f"{grand:+d}".rjust(16) + "\n"
     if functions.raid_can_be_delayed():
         text += f"\n[v] COVER TRACKS ({squads.COVER_TRACKS_PRICE}): no chance of being found after this report"
         if localdata.cover_reports > 0:

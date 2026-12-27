@@ -5,7 +5,7 @@ import functions
 import localdata
 from gamedata import rebel_story
 from ..bcolors import bcolors
-from . import RMU_REGION_ASK, RMU_TELEPORT_NOTICE
+from . import RMU_REGION_ASK, RMU_TELEPORT_NOTICE, REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT
 
 # Act 3: the rebel takes the depot and founds a new squad. Afterwards he is retired and the operative is played again.
 step = 0
@@ -21,8 +21,16 @@ def spec() -> dict:
 
 def retire_and_return() -> str:
     '''After the region is known: the rebel is retired, the operative continues.'''
+    operative_gone = not localdata.rebel_stash  # the operative died before: a new person follows
     functions.rebel_retire()
-    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+    if operative_gone:
+        # a new person starts like after a death: kills/headshots are entered first, then the weapons
+        localdata.weapons_instruction_pending = True
+        REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
+        REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
+        RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
+    else:
+        RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
     return "RMU_TELEPORT_NOTICE"
 
 def story() -> list:
@@ -33,7 +41,9 @@ def story() -> list:
 def end_text() -> str:
     return (f"A NEW SQUAD IS FOUNDED: {spec()['name'].upper()}.\n"
             f"JOIN REQUIREMENT: {', '.join(f'{c}:{t}' for c, t in zip(spec()['codes'], spec()['thr']))}\n"
-            "THE REBEL IS NOT PLAYED ANY MORE. YOU CONTINUE WITH THE SQUAD OPERATIVE.")
+            + ("THE REBEL IS NOT PLAYED ANY MORE. A NEW PERSON JOINS THE NEW SQUAD."
+               if not localdata.rebel_stash else
+               "THE REBEL IS NOT PLAYED ANY MORE. YOU CONTINUE WITH THE SQUAD OPERATIVE."))
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):

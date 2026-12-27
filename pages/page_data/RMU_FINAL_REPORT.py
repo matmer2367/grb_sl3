@@ -30,21 +30,49 @@ class DefInputHandler(InputHandler):
     def on_next_prompt_id_changed(self):
         pass
 
+RANKS = [(0, "GHOST"), (10, "ROOKIE"), (25, "SURVIVOR"), (50, "VETERAN"), (100, "LEGEND")]
+
+def rank() -> str:
+    r = stats["rounds"]
+    return [name for need, name in RANKS if r >= need][-1]
+
+def bar(value: int, maximum: int, width: int = 20) -> str:
+    filled = min(width, round(width * value / maximum)) if maximum else 0
+    return "[" + "#" * filled + "." * (width - filled) + "]"
+
+def report_text() -> str:
+    rows = [
+        f"  RANK ............ {rank()}",
+        f"  ROUNDS PLAYED ... {stats['rounds']}",
+        f"  CAPTURED ........ {stats['captures']}x",
+    ]
+    if stats["captures"]:
+        rows.append(
+            "    Skell Tech caught you while no squad knew you yet.\n"
+            "    You survived as a prisoner, but each capture brings\n"
+            "    the real death closer. The third one is final."
+        )
+    if stats["rebel"]:
+        rows.append(f"  REBEL STORY ..... ACT {stats['rebel_act']}/3 {bar(stats['rebel_act'], 3, 12)}")
+    if stats["squads"]:
+        rows.append("  SQUADS .......... LOST WITH YOU")
+    return "\n".join(rows) + "\n"
+
 #mandatory
 msg = [
     lambda:
-        "!!! FILES CLOSED !!!\n"
-        "......\n"
+        "=========================================\n"
+        "          !!! FILES CLOSED !!!\n"
+        "=========================================\n"
         "There is no one left who carries this name.\n"
         "Your files are closed.\n"
         f"{'The squads that followed the operative are gone as well.' + chr(10) if stats['squads'] else ''}"
         f"{rebel_line()}"
-        "......\n"
-        "---REPORT-------------------------------------------\n"
-        f"ROUNDS PLAYED: {stats['rounds']}\n"
-        f"TIMES CAPTURED: {stats['captures']}\n"
-        f"{'REBEL STORY ACT REACHED: ' + str(stats['rebel_act']) + '/3' + chr(10) if stats['rebel'] else ''}"
-        "......\n"
+        "\n"
+        "---------------- REPORT -----------------\n"
+        f"{report_text()}"
+        "-----------------------------------------\n"
+        "\n"
         "What happens on the island is not part of these files.\n"
         "A new person begins.\n"
         "PRESS CONTINUE"
