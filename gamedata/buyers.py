@@ -42,6 +42,7 @@ PENALTY_DEMAND = 0.85   # demand factor of the own firm during that time
 FOUNDER_SHARE = 40   # percent of a new good firm (2-4) the founding player owns at the start
 OWNER_CHANCE = 0.5   # after a death: chance per small firm that the next person owns shares of it (and 40 % that he owns none at all)
 NO_SHARES_CHANCE = 0.4
+GIANT_MAX_SHARE = 49   # Skell/Sentinel: minority holding only, no control; the dividend is paid in BR
 SHARE_STAIR = 3.0   # buy price of a share rises by this factor squared with the owned part: x1 at 0 %, x1.75 at 50 %, x4 at 100 %
 SHARE_SPREAD = 0.10   # selling shares pays this much less than buying costs
 TAKEOVER_BASE = 0.10   # takeover chance per report of a good firm that fully competes with Skell and is as big as TAKEOVER_SIZE_RATIO of Skell

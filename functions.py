@@ -926,6 +926,10 @@ def split_yield(buyer_i: int, total: float) -> dict:
     s = sum(w.values())
     return {k: int(math.floor(total * v / s)) for k, v in w.items()}
 
+def get_max_shares(buyer_i: int) -> int:
+    '''Skell and Sentinel are only buyable as a minority holding.'''
+    return buyers.GIANT_MAX_SHARE if buyer_i < 2 else 100
+
 def get_share_price(buyer_i: int, owned: int = None) -> dict:
     '''Buy price of the next 1 % of a firm: score -> points. The more you already own, the dearer (control package).'''
     o = get_shares(buyer_i) if owned is None else owned
@@ -951,7 +955,7 @@ def price_to_str(price: dict) -> str:
     return ", ".join(f"{k}:{v}" for k, v in price.items())
 
 def buy_shares(buyer_i: int, percent: int) -> bool:
-    percent = min(percent, 100 - get_shares(buyer_i))
+    percent = min(percent, get_max_shares(buyer_i) - get_shares(buyer_i))
     if percent <= 0 or not firm_exists(buyer_i):
         return False
     raw = price_to_raw(get_share_price_total(buyer_i, percent))
@@ -982,6 +986,10 @@ def pay_dividends() -> None:
     '''Called at each report: every held share pays a small dividend (in the scores of the firm).'''
     for b in get_active_buyers():
         dividend = get_stock_price(b) * get_shares(b) / 100 * buyers.DIVIDEND_RATE
+        if b < 2:   # the giants pay their minority holders in BR (blood money)
+            if dividend >= 1:
+                add_score_surplus("BR", int(dividend))
+            continue
         for k, amount in split_by_share_scores(b, dividend, False).items():
             if amount > 0:
                 add_score_surplus(k, amount)

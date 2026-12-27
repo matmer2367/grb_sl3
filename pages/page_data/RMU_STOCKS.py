@@ -95,7 +95,9 @@ def get_shares_str() -> str:
     have = ", ".join(f"{k}:{functions.get_score_value(k)}" for k in buyers.share_scores(b))
     out = (f"{buyers.name(b).upper()}: YOU OWN {own}%   PER 1%  BUY {functions.price_to_str(functions.get_share_price(b))}"
            f"  SELL {functions.price_to_str(functions.get_share_sell_price(b))}  (HAVE {have})\n")
-    if b >= 2:
+    if b < 2:
+        out += f"MINORITY HOLDING ONLY (MAX {buyers.GIANT_MAX_SHARE}%). DIVIDEND IS PAID IN BR.\n"
+    else:
         out += (f"AUTONOMY {100 - own}%   YIELD PER REPORT: "
                 f"{functions.price_to_str(functions.split_yield(b, functions.get_autonomous_yield(b))) or 'NONE'}\n")
     mine = functions.get_player_firms()
