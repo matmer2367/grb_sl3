@@ -102,4 +102,7 @@ data = [
     "Blue Lotus", item_types.RESSOURCE, "MED:60",
     "Yerba Mate", item_types.RESSOURCE, "MED:30,CL:15",
     "Shellfish", item_types.RESSOURCE, "MED:30",
+    "Animal Protein", item_types.RESSOURCE, "MED:30",
+    "Obsidian", item_types.RESSOURCE, "CNTR:285",
+    "Pepper", item_types.RESSOURCE, "MED:60",
 ]

@@ -3,8 +3,8 @@ from Prompt.userInput.Result import UserInputResult
 import functions
 from ..bcolors import bcolors
 import localdata
-from pages.page_data import RMU_JOB_HDG_NOTICE
-from gamedata import teams, squads
+from pages.page_data import RMU_JOB_CONFIRM
+from gamedata import teams, squads, buyers
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -30,17 +30,8 @@ class DefInputHandler(InputHandler):
 
     def handleOptionInput(self, result: UserInputResult):
         if localdata.job_offerings.__len__() > 0 and localdata.job_offerings.__len__() // localdata.JOB_OFFERINGS_R_LENGTH > result.result:
-            localdata.current_team_id = localdata.job_offerings[result.result*localdata.JOB_OFFERINGS_R_LENGTH+localdata.JOB_OFFERINGS_C_ID]
-            localdata.job_offerings_notification = False
-            functions.update_job_and_offerings()
-            functions.unblock_unlockings()
-            functions.update_rules_text()
-            wid = functions.hdg_notice_needed()
-            if wid != -1:
-                RMU_JOB_HDG_NOTICE.weapon_id = wid
-                self.next_prompt_id = "RMU_JOB_HDG_NOTICE"
-            else:
-                self.next_prompt_id = "RMU_MENUE"
+            RMU_JOB_CONFIRM.team_id = localdata.job_offerings[result.result*localdata.JOB_OFFERINGS_R_LENGTH+localdata.JOB_OFFERINGS_C_ID]
+            self.next_prompt_id = "RMU_JOB_CONFIRM"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -52,8 +43,12 @@ def recieve_current_job_offerings_options():
     str = ""
     for i in functions.data_iterate_index(localdata.job_offerings, localdata.JOB_OFFERINGS_R_LENGTH):
         name = localdata.job_offerings[i+localdata.JOB_OFFERINGS_C_NAME]
+        tid = localdata.job_offerings[i+localdata.JOB_OFFERINGS_C_ID]
         str += f"[{i//localdata.JOB_OFFERINGS_R_LENGTH}] {name}\n"
-        str += functions.blueprint_warning_str(functions.missing_blueprints_for_team(localdata.job_offerings[i+localdata.JOB_OFFERINGS_C_ID]))
+        firm = buyers.job_firm_of(tid)
+        if firm >= 0:
+            str += f"    RECRUITING FIRM: {buyers.name(firm).upper()}\n"
+        str += functions.blueprint_warning_str(functions.missing_blueprints_for_team(tid))
     return str
 
 def get_lay_low_text() -> str:

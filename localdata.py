@@ -108,6 +108,7 @@ headshots_current = 0
 
 # CQC kills (close combat) as last reported total, see REGISTER_CQC_CURRENT
 cqc_current = 0
+reports_survived = 0          # reports this person got through without dying (white hair after HAIR_WHITE_REPORTS, once in the squad phase)
 cqc_pivot = 0
 cqc_pivot_is_set = False
 # True while the pivots are entered after a death / lost save: the weapon instruction page follows them (not saved)
@@ -131,10 +132,9 @@ firm_exclusive = {}   # "buyer" -> "forced"|"voluntary": exclusive contract with
 help_unlocked = []   # stocks help topics seen so far ("raid", "offshore", "bankrupt", "giants")
 firms_replace = []   # report numbers at which a new good firm replaces a bankrupt one
 firms_declined = {}   # "buyer" -> report number: the player refused a Skell offer, Skell will raid the firm
-newgen_firms = []   # generated covert firms [name, text, categories, size, good (optional, True = offshore good firm)] (id = buyers.NEWGEN_FIRST + index)
+newgen_firms = []   # generated firms [name, text, categories, size, offshore (optional, True = offshore firm)] (id = buyers.NEWGEN_FIRST + index)
 newgen_target = 0   # planned number of newgen firms (2-3), 0 = not planned yet
 newgen_start = -1   # report number from which newgen firms may appear (-1 = no raid yet)
-newgen_boost_until = -1   # until this report number the other newgen firms are exposed more easily
 firms_raided = {}   # "buyer" -> report number of the Skell raid (the firm is gone)
 firm_penalty = {}   # "buyer" -> reports the demand of the firm stays dampened
 

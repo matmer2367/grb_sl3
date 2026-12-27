@@ -15,6 +15,7 @@ current_search_text = ""
 buyer_choice = -1       # -1 = best price, otherwise the buyer index; applies only to items put into the cart afterwards
 chart_index = 0
 weapon_cart = {}        # storage row -> buyer index chosen when the weapon was put into the cart (sold with C, reset with R)
+pending_stats = None    # (cart, round) of the sale whose statistics line is written when the report is final
 sold_weapons = []       # weapons sold in this visit: (name, buyer, [(code, value)], moral code, moral value)
 
 class DefInputHandler(InputHandler):
@@ -44,8 +45,11 @@ class DefInputHandler(InputHandler):
         if result.result == "h":
             self.next_prompt_id = "RMU_MARKET_HELP"
         if result.result == "c":
-            # the sold items belong to the round that is being reported next (round_number + 1)
-            item_statistics.log_sold_items(localdata.market_cart, localdata.SELLING_CART_R_LENGHT, localdata.round_number + 1)
+            # the kill entry screens can jump back (Return): remember everything before the sale is booked
+            functions.take_sell_snapshot({"weapon_cart": dict(weapon_cart), "sold_weapons": list(sold_weapons)})
+            # the sold items belong to the round that is being reported next (round_number + 1); logged once the report is final
+            global pending_stats
+            pending_stats = (list(localdata.market_cart), localdata.round_number + 1)
             sold_items = get_sold_items_for_summary()
             lines = functions.add_sell_values_to_score_surpluses()
             sell_weapon_cart()
@@ -134,8 +138,10 @@ def get_buyers_str() -> str:
         mark = ">" if buyer_choice == b else " "
         kind = f"{bcolors.GREEN}GOOD{bcolors.ENDC}" if functions.is_good_firm(b) else f"{bcolors.RED}EVIL{bcolors.ENDC}"
         out += f"{mark} {buyers.name(b):<22} {kind}\n"
-    sel = "BEST PRICE" if buyer_choice not in opts else buyers.name(buyer_choice)
-    out += f"SELECTED BUYER (FOR ITEMS ADDED NEXT): {sel} (GOOD BUYERS: +{int(buyers.MORAL_SURCHARGE*100)}% LB, EVIL: +{int(buyers.MORAL_SURCHARGE*100)}% BR)\n"
+    sel = "BEST PRICE (THE BUYER WITH THE HIGHEST OFFER)" if buyer_choice not in opts else buyers.name(buyer_choice).upper()
+    m = int(buyers.MORAL_SURCHARGE*100)
+    out += f"\nYOUR CHOICE: {sel}\n  Applies to the items you add next. Change it with [b].\n"
+    out += f"  BONUS ON TOP OF THE PRICE: SALE TO A GOOD BUYER = {m}% OF THE VALUE AS LB, TO AN EVIL BUYER = {m}% AS BR\n"
     return out
 
 def get_demand_str() -> str:
@@ -172,7 +178,7 @@ def get_chart_str() -> str:
     first = localdata.round_number - hist.__len__() + 2   # the last point is the price of the report that comes next (header: REPORT n+1)
     axis = "      +" + "---" * hist.__len__()
     labels = "       " + "".join(f"{(first + i) % 100:>2} " for i in range(hist.__len__()))
-    who = "BEST OFFER" if buyer_choice < 0 else buyers.name(buyer_choice).upper()
+    who = "BEST OFFER" if buyer_choice not in functions.get_sellable_buyers(cat) else buyers.name(buyer_choice).upper()   # a buyer who does not buy the category falls back to the best offer
     return f"PRICE CHART {cat_label(cat)} ({who}, LAST {hist.__len__()} REPORTS)   [t] NEXT CATEGORY\n" + "\n".join(rows) + f"\n{axis}\n{labels}\n"
 
 def get_items_str() -> str:
@@ -184,10 +190,12 @@ def get_items_str() -> str:
         name = items.data[i*items.R_LENGTH+items.C_NAME]
         cart_amount = get_item_cart_amount(i)
         b, vals, _, _ = functions.get_item_sell_offer(i, 1, buyer_choice)
-        _, factor = functions.resolve_buyer(functions.get_item_category(i), buyer_choice)
+        _, dem = functions.get_item_code_demand(i, buyer_choice)
+        # one demand per score code (MED and CL of the same item can differ)
+        demand = pct(dem[0][1]) if len(dem) == 1 else " ".join(f"{c} {pct(f)}" for c, f in dem)
         price = ",".join(f"{c}:{v}" for c, v in vals)
         # i is the item id, the selection in add_to_sell_item relies on it
-        rows.append((i, [f"[{i:>2}]", name, price, buyers.name(b), pct(factor), f"x{cart_amount}" if cart_amount > 0 else ""]))
+        rows.append((i, [f"[{i:>2}]", name, price, buyers.name(b), demand, f"x{cart_amount}" if cart_amount > 0 else ""]))
     if not rows:
         return "NO ITEM MATCHES THE SEARCH\n"
     heads = ["[ID]", "NAME", "PRICE (PER PIECE)", "BUYER", "DEMAND", ""]
@@ -308,3 +316,19 @@ pr = console_prompt.Cons_Prompt(
 #mandatory
 initial_pr = False
 pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.StringCondition(), userInput.CharCondition("b"), userInput.CharCondition("t"), userInput.CharCondition("s"), userInput.CharCondition("h")]}
+
+
+def log_pending_stats() -> None:
+    global pending_stats
+    if pending_stats:
+        item_statistics.log_sold_items(pending_stats[0], localdata.SELLING_CART_R_LENGHT, pending_stats[1])
+    pending_stats = None
+
+def undo_sale() -> None:
+    """Return from the kill entry screens: the sale is taken back, the cart is as it was."""
+    global pending_stats
+    extra = functions.restore_sell_snapshot()
+    weapon_cart.clear()
+    weapon_cart.update(extra.get("weapon_cart", {}))
+    sold_weapons[:] = extra.get("sold_weapons", [])
+    pending_stats = None

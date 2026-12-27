@@ -29,9 +29,7 @@ def get_text() -> str:
             header = True
         n = buyers.name(b).upper()
         mine = functions.get_shares(b)
-        if kind == "raid" and b >= buyers.NEWGEN_FIRST and not buyers.is_offshore(b):
-            out += f"  {n} WAS A COVERT FIRM. IT WAS EXPOSED AND RAIDED. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
-        elif kind == "raid":
+        if kind == "raid":
             out += f"  {n} WAS RAIDED AND IS GONE. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
         elif kind == "bankrupt":
             out += f"  {n} WENT BANKRUPT. YOUR SHARES ARE WORTHLESS. A NEW FIRM WILL FILL THE GAP SOON.\n"
@@ -45,6 +43,7 @@ def get_text() -> str:
         else:
             out += (f"  {n} WAS BOUGHT BY SKELL AND NOW WORKS FOR THE OTHER SIDE. SKELL WILL DRAIN IT OVER THE NEXT REPORTS. SELLING TO IT COSTS BR INSTEAD OF EARNING LB.\n"
                     f"    YOU KEEP YOUR SHARES: {mine}%\n")
+            out += "    ON THE STOCKS PAGE THE FIRM IS NOW MARKED EVIL.\n"
     return out
 
 #mandatory

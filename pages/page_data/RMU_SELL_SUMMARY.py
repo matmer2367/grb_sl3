@@ -13,11 +13,14 @@ sources = []        # [(label, score code, value)] where the surpluses of this r
 sold_weapons = []   # [(weapon name, buyer name index, [(code, value)], moral code, moral value)]
 kills_gained = 0
 headshots_gained = 0
+hair_turned_white = False   # the person survived long enough: the hair color changed this report
 next_id = "RMU_MENUE"
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
+            global hair_turned_white
+            hair_turned_white = False
             sold_lines.clear()
             sold_weapons.clear()
             self.next_prompt_id = functions.next_page_after_round(next_id)
@@ -66,6 +69,9 @@ def get_summary_str() -> str:
         for (bname, mcode), mval in seen.items():
             text += f"  {bname}".ljust(40, ".") + f"+{mval} {mcode}\n"
     text += f"{thin}\nKILLS: {kills_gained:+d}   HEADSHOTS: {headshots_gained:+d}\n{thin}\n"
+
+    if hair_turned_white:
+        text += "YOUR HAIR TURNED WHITE.\n  So many reports survived, the underground has marked you.\n  Change the hair color to WHITE in the character creator.\n" + thin + "\n"
 
     text += "SCORE EARNED:\n"
     shown = [(c, e, t) for (c, e, t) in earned if e != 0]

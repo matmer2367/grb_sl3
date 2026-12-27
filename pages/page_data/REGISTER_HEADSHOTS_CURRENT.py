@@ -32,6 +32,11 @@ def fill_sell_summary(scores_before: dict, surpluses: dict, sources: list = ()):
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
+        if result.result == "r":
+            from pages.page_data import RMU_MARKET
+            RMU_MARKET.undo_sale()
+            self.next_prompt_id = "RMU_MARKET"
+            return
         if result.result == "c":
             self.next_prompt_id = "RMU_MENUE"
 
@@ -63,6 +68,8 @@ class DefInputHandler(InputHandler):
         sources = list(functions.score_sources)
 
         #finalize
+        from pages.page_data import RMU_MARKET
+        RMU_MARKET.log_pending_stats()
         functions.reset_score_preound_valid()
         functions.add_surpluses_to_scores()
         functions.reset_score_surpluses()
@@ -76,6 +83,7 @@ class DefInputHandler(InputHandler):
         functions.unblock_unlockings()
 
         localdata.round_number += 1
+        RMU_SELL_SUMMARY.hair_turned_white = functions.age_person_after_report()
         functions.recover_market_saturation()
         functions.snapshot_buyer_growth()
         functions.pay_dividends()
@@ -96,7 +104,7 @@ class DefInputHandler(InputHandler):
         takeovers = functions.skell_takeover_roll()
         takeovers += [e for e in functions.giants_counter_roll() if not any(t[0] == e[0] for t in takeovers)]
         takeovers += functions.firm_crisis_roll()
-        functions.found_replacement_firms()
+        appeared = functions.found_replacement_firms()
         functions.unlock_help_for_events(takeovers)
         if takeovers:
             offers = [b for b, kind in takeovers if kind == "offer"]
@@ -111,7 +119,13 @@ class DefInputHandler(InputHandler):
                 RMU_FIRM_TAKEOVER.events = takeovers
                 RMU_FIRM_TAKEOVER.next_id = RMU_SELL_SUMMARY.next_id
                 RMU_SELL_SUMMARY.next_id = "RMU_FIRM_TAKEOVER"
-        functions.spawn_newgen_firms()
+        appeared += functions.spawn_newgen_firms()
+        appeared = [b for b in appeared if b is not None]
+        if appeared:
+            from pages.page_data import RMU_FIRM_NEWS
+            RMU_FIRM_NEWS.firms = appeared
+            RMU_FIRM_NEWS.next_id = RMU_SELL_SUMMARY.next_id
+            RMU_SELL_SUMMARY.next_id = "RMU_FIRM_NEWS"
         self.next_prompt_id = "RMU_SELL_SUMMARY"
 
         functions.save_localdata_to_file()
@@ -136,10 +150,11 @@ pr = console_prompt.Cons_Prompt(
     "GBR SL3 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.RETURN
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("r")]}

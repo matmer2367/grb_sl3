@@ -381,6 +381,7 @@ CQC_SERRATED_EDGE_BROWN = 379
 CQC_LYCAN = 380
 CQC_NIGHTMARE = 381
 CQC_UTILITY = 382
+HAIR_COLOR_WHITE = 383
 
 
 C_NAME = 0
@@ -771,4 +772,5 @@ data = [
 	"lycan",
 	"nightmare",
 	"utility",
+	"color white",
 ]

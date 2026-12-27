@@ -182,17 +182,15 @@ def interests(i: int, ratio: float = 1.0) -> list:
         return keys
     return keys[:CORE_INTERESTS + max(0, int((ratio - 1) / INTEREST_STEP + 1e-9))]
 
-# Newgen firms: covert militant firms that appear after the raid aftermath has cooled down. Generated per run, saved in localdata.
+# Newgen firms: good firms that appear after the raid aftermath has cooled down (lore: after the raid people are too scared to found firms for RAID_COOLDOWN reports; then they dare again). They behave like the first good firms. Generated per run, saved in localdata.
 BASE_COUNT = data.__len__() // R_LENGTH
 NEWGEN_FIRST = BASE_COUNT   # ids of the generated firms start here
-NEWGEN_MAX = 3
-OFFSHORE_MAX = 2   # good firms overseas, out of Skell's reach: they appear after the presquad raid
-OFFSHORE_SPAWN_CHANCE = 0.5   # per report after the cooldown, until OFFSHORE_MAX exist
+# good firms overseas, out of Skell's reach: they appear after the presquad raid. No hard cap, only the worth of the products regulates it.
+OFFSHORE_SPAWN_CHANCE = 0.5   # per report after the cooldown, at most (scaled down by NEWGEN_PROFIT_MIN like NewGen firms)
 OFFSHORE_FACTOR = 0.2   # Skell's takeover chance on them compared to a comparable firm on Auroa
 OFFSHORE_BASE_CHANCE = 0.10   # stands in for the competition value (they have no weapon demand)
 OFFER_SURCHARGE = 0.25   # Skell pays this much on top of the share value when it buys the player's shares
 DECLINED_RAID_CHANCE = 0.25   # per report: Skell raids a firm whose owner refused the offer
-MAX_COUNT = BASE_COUNT + NEWGEN_MAX + OFFSHORE_MAX   # (records of gone firms stay, so the real count can be higher: use count())
 CRISIS_CHANCE = 0.05   # per report: a good firm runs into a crisis on its own (bad harvest, lost shipment, unrest ...), independent of the player
 CRISIS_CHANCE_UNSUPPLIED = 0.08   # same, if the player delivered nothing the firm needs for SUPPLY_REPORTS reports (it buys elsewhere, dearer)
 SUPPLY_REPORTS = 4
@@ -213,29 +211,34 @@ CRISIS_SHRINK = 0.15   # the firm shrinks by this much of its size per report of
 BANKRUPT_RATIO = 0.5   # bankrupt below this share of the base size
 CRISIS_WARN_RATIO = 0.7   # below this share of the base size the firm is marked as in crisis
 REPLACE_DELAY = (3, 6)   # reports until a new good firm is founded after a bankruptcy (min, max)
-NEWGEN_SIZE_CAP = 0.35   # they never get bigger than this share of Skell: they avoid attention on purpose
-NEWGEN_SPAWN_CHANCE = 0.3   # per report after the cooldown, until the planned number of firms exists
-NEWGEN_DISCOVERY_BASE = 0.03   # discovery chance per report at the start size ...
-NEWGEN_DISCOVERY_SIZE = 0.12   # ... plus this much at the size cap
-NEWGEN_BOOST = 6   # discovery chance of the other newgen firms after one was exposed ...
-NEWGEN_BOOST_REPORTS = 12   # ... for this many reports (restarts with every further discovery)
+NEWGEN_SPAWN_CHANCE = 0.3   # per report after the cooldown, at most (scaled down by NEWGEN_PROFIT_MIN)
+NEWGEN_PROFIT_MIN = 0.65   # worth of the chosen products (best price factor / (1 + firms serving it)) at which a founding is worth it fully; below, the chance shrinks proportionally
 _BASE_DATA = list(data)
 NEWGEN_NAMES = (["Black", "Iron", "Silent", "Grey", "Northern", "Vantage", "Cobalt", "Ridge", "Halcyon", "Obsidian", "Kestrel", "Meridian Gate"],
                 ["Holdings", "Dynamics", "Freight", "Consulting", "Industries", "Partners", "Ventures", "Solutions"])
-NEWGEN_TEXT = "Quiet contractor with military interests. Keeps a low profile on purpose."
+NEWGEN_TEXT = "Young contractor with military interests. Started after the raids, once people dared again."
+NEWGEN_TEXT_MIXED = "Young contractor with a wide shopping list. Started after the raids, once people dared again."
+NEWGEN_EXTRA_KEYS = ["CNTR", "MED", "CL", "CV"]   # besides weapons and TCH, generated firms may also demand the supply products
 OFFSHORE_NAMES = ["Pacific Aid Network", "Coral Sea Trading", "Harbourlight Relief", "Southern Cross Co-op", "Meridian Isles Market", "Tidewater Supply",
                  "Reef Harvest Union", "Lagoon Medical Supply", "Windward Traders", "Palm Bay Co-op", "Seabird Relief Fund", "Atoll Goods Exchange"]
 OFFSHORE_TEXT = "Good firm overseas. Skell's drones and bases do not reach this far, so it is hard to take over."
-OFFSHORE_CATS = [{"MED": 1.3, "CL": 1.15}, {"CNTR": 1.2, "CL": 1.1}, {"CL": 1.2, "CV": 1.1}]
+OFFSHORE_CATS = [{"MED": 1.3, "CL": 1.15}, {"CNTR": 1.2, "CL": 1.1}, {"CL": 1.2, "CV": 1.1},
+                 {"MED": 1.25, "CV": 1.15}, {"MED": 1.2, "CNTR": 1.15}, {"CNTR": 1.25, "CV": 1.1},
+                 {"MED": 1.2, "CL": 1.1, "CV": 1.05}, {"CNTR": 1.15, "CL": 1.1, "MED": 1.05}]
+OFFSHORE_JITTER = 0.06   # each multiplier of a template is shifted by up to this much, so no two firms are identical
+
+_OFFSHORE = set()   # ids of the generated firms that are offshore (the others are plain newgen firms)
 
 def rebuild(records: list) -> None:
     '''Appends the generated firms (records: [name, text, categories, size]) to the static firm data.'''
     data[:] = _BASE_DATA
+    _OFFSHORE.clear()
     for rec in records:
         name_, text_, cats, size_ = rec[:4]
-        good_ = bool(rec[4]) if len(rec) > 4 else False   # 5th element: offshore firms are good
-        data.extend([name_, text_, good_, 1.0, dict(cats), 0.85, size_])
+        if len(rec) > 4 and rec[4]:   # 5th element: offshore firm
+            _OFFSHORE.add(NEWGEN_FIRST + len(data) // R_LENGTH - BASE_COUNT)
+        data.extend([name_, text_, True, 1.0, dict(cats), 0.85, size_])   # generated firms are not evil
 
 def is_offshore(i: int) -> bool:
-    return i >= NEWGEN_FIRST and bool(data[i*R_LENGTH+C_GOOD])
+    return i in _OFFSHORE
 

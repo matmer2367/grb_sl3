@@ -7,6 +7,11 @@ from gamedata import scoretype_per_round_effects
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
+        if result.result == "r":
+            from pages.page_data import RMU_MARKET
+            RMU_MARKET.undo_sale()
+            self.next_prompt_id = "RMU_MARKET"
+            return
         if result.result == "c":
             self.next_prompt_id = "REGISTER_HEADSHOTS_CURRENT"
 
@@ -38,10 +43,11 @@ pr = console_prompt.Cons_Prompt(
     "GBR SL3 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT
+            console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
+            console_prompt.templates.PromptKeyOptionsTemplate.RETURN
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999)]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 999999), userInput.CharCondition("r")]}
