@@ -982,17 +982,18 @@ def get_autonomous_yield(buyer_i: int) -> float:
     own = get_shares(buyer_i) / 100
     return own * (1 - own) * buyers.AUTONOMOUS_GROWTH * get_stock_price(buyer_i)
 
+def get_dividend(b: int) -> dict:
+    '''Dividend per report of the held shares: score -> points. The giants pay in BR.'''
+    d = get_stock_price(b) * get_shares(b) / 100 * buyers.DIVIDEND_RATE
+    if b < 2:
+        return {"BR": int(d)} if d >= 1 else {}
+    return {k: v for k, v in split_by_share_scores(b, d, False).items() if v > 0}
+
 def pay_dividends() -> None:
     '''Called at each report: every held share pays a small dividend (in the scores of the firm).'''
     for b in get_active_buyers():
-        dividend = get_stock_price(b) * get_shares(b) / 100 * buyers.DIVIDEND_RATE
-        if b < 2:   # the giants pay their minority holders in BR (blood money)
-            if dividend >= 1:
-                add_score_surplus("BR", int(dividend))
-            continue
-        for k, amount in split_by_share_scores(b, dividend, False).items():
-            if amount > 0:
-                add_score_surplus(k, amount)
+        for k, amount in get_dividend(b).items():
+            add_score_surplus(k, amount)
         for k, amount in split_yield(b, get_autonomous_yield(b)).items():
             if amount > 0:
                 add_score_surplus(k, amount)
