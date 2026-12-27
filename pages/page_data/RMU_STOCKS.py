@@ -57,6 +57,9 @@ def status_str(b: int) -> str:
 def get_table_str() -> str:
     heads = ["[NO.]", "FIRM", "SIZE", "PRICE", "CHANGE", "STATUS"]
     rows = []
+    any_status = any(status_str(b) for b in functions.get_active_buyers())
+    if not any_status:
+        heads[5] = ""   # no column header as long as no firm has a status
     for b in functions.get_active_buyers():
         mark = ">" if b == selected else " "
         rows.append([f"{mark}[{b+1}]", buyers.name(b), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b), status_str(b)])
