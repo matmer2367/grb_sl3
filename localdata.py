@@ -117,7 +117,19 @@ cqc_surplus = 0
 
 # number of reported rounds (every finished headshots report); used by the item statistics
 round_number = 0
-market_saturation = {}  # "buyer,category" -> base value sold lately (global, both characters trade on the same market)
+market_saturation = {}   # "buyer,category" -> base value sold lately (global, both characters trade on the same market)
+buyer_growth = {}   # "buyer" -> accumulated paid (demand weighted) value delivered
+buyer_growth_hist = {}   # "buyer" -> growth after each report
+firms_founded = {}   # job firm (str buyer) -> report number of founding
+firms_dissolved = False   # raid phase: firms >= 2 are deleted
+shares = {}   # "buyer" -> owned percent of the firm
+firms_taken = {}   # "buyer" -> report number of the Skell buyout (the firm is evil from then on)
+newgen_firms = []   # generated covert firms [name, text, categories, size] (id = buyers.NEWGEN_FIRST + index)
+newgen_target = 0   # planned number of newgen firms (2-3), 0 = not planned yet
+newgen_start = -1   # report number from which newgen firms may appear (-1 = no raid yet)
+newgen_boost_until = -1   # until this report number the other newgen firms are exposed more easily
+firms_raided = {}   # "buyer" -> report number of the Skell raid (the firm is gone)
+firm_penalty = {}   # "buyer" -> reports the demand of the firm stays dampened
 
 kills_surplus = 0
 headshots_surplus = 0
@@ -127,6 +139,7 @@ squad_hint_seen = False       # the early hint story about the squads was shown 
 teammate_setups = {}            # teammate id -> [weapon id, top color id] (fixed when he joins, shown again in the menu)
 cover_reports = 0              # reports without a raid chance left (bought with LAY LOW / COVER TRACKS)
 captures = 0                   # times captured by Skell Tech while no squad knew the player (3rd = real death)
+raid_round = -1000            # report number of the Skell raid on the old teams (cooldown of the "wiped out" label)
 teams_destroyed = False        # True after a Skell Tech raid without squad: all old teams/jobs are gone until death
 inherited_conditions = []      # team-bound reward conditions of the last team, kept active in the squad phase
 held_world_conds = []          # world parameter conditions that are active now (hysteresis: kept until clearly below the threshold)

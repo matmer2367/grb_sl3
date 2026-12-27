@@ -93,6 +93,7 @@ class DefInputHandler(InputHandler):
                 localdata.squad_phase = False
                 localdata.inherited_conditions = []
                 localdata.teams_destroyed = False
+                localdata.raid_round = -1000
                 localdata.captures = 0
                 localdata.rebel_act = 0
                 localdata.cover_reports = 0
@@ -100,6 +101,7 @@ class DefInputHandler(InputHandler):
                 localdata.squads_alive = []
                 localdata.current_squad_id = -1
 
+                functions.redistribute_shares()
                 functions.load_score()
 
                 functions.reset_score_preound_valid()

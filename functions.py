@@ -1,5 +1,6 @@
 import localdata
 import random
+import math
 from gamedata import cosmetic_slots, cosmetics, scoretypes, scoretype_per_round_effects, teammates, teammates_allowed_weapontypes, teammates_clothing_colors, teams, unlocking_conditions, unlocking_types, unlocking_types_conversion_at_load, cosmetic_random_sets, unlockings_scoretable_base, items, weapon_types, weapons, temporary_values
 import yaml
 import os as _os
@@ -783,6 +784,9 @@ def add_sell_values_to_score_surpluses() -> list:
         read_item_amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
         b, vals, mcode, mval = get_item_sell_offer(read_item_id, read_item_amount, d[i*drlen+localdata.SELLING_CART_BUYER])
         book_market_sale(b, get_item_category(read_item_id), sum(v for _, v in convert_sell_scorepoints_str_list(items.data[read_item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS], read_item_amount)))
+        cat = get_item_category(read_item_id)
+        apply_competitor_penalty(b, cat)
+        grow_by_delivery(b, cat, sum(v for _, v in vals))
         for score_code, value in vals:
             add_score_surplus(score_code, value)
         add_score_surplus(mcode, mval)
@@ -799,23 +803,328 @@ def get_weapon_category(weapon_id: int) -> str:
 
 def get_demand_factor(buyer_i: int, category: str, round_no: int = None) -> float:
     '''Price factor of a buyer for a category in the current round: fixed part times a damped random wobble of +-15%.'''
+    if category not in get_firm_interests(buyer_i, round_no):
+        return 0.0
     rng = random.Random(f"{localdata.round_number if round_no is None else round_no}-{buyer_i}-{category}")
-    return buyers.category_factor(buyer_i, category) * (0.85 + rng.random() * 0.30)
+    f = buyers.category_factor(buyer_i, category) * (0.85 + rng.random() * 0.30) * get_growth_pressure(buyer_i, round_no)
+    f *= get_competition_factor(buyer_i, category, round_no)
+    if localdata.firm_penalty.get(str(buyer_i), 0) > 0:
+        f *= buyers.PENALTY_DEMAND   # hidden consequence of a betrayed firm
+    return f
+
+def get_firm_interests(buyer_i: int, round_no: int = None) -> list:
+    '''Product categories a firm demands. Young firms only need their core products, more interests develop with growth.'''
+    return buyers.interests(buyer_i, get_firm_size(buyer_i, round_no) / buyers.size(buyer_i))
+
+def get_rivals(buyer_i: int, category: str, round_no: int = None) -> list:
+    '''Other founded firms (>= 2) with the same product interest.'''
+    return [b for b in get_active_buyers() if b >= 2 and b != buyer_i and category in get_firm_interests(b, round_no)]
+
+def get_competition_factor(buyer_i: int, category: str, round_no: int = None) -> float:
+    '''Firms with the same product interest push each other's prices down. The bigger firm displaces the smaller one more strongly.'''
+    if buyer_i < 2:
+        return 1.0
+    own = get_firm_size(buyer_i, round_no)
+    loss = 0.0
+    for b in get_rivals(buyer_i, category, round_no):
+        other = get_firm_size(b, round_no)
+        loss += buyers.COMPETITION_PRICE * 2 * other / (own + other)
+    return max(0.5, 1 - loss)
+
+def get_growth_pressure(buyer_i: int, round_no: int = None) -> float:
+    '''Young firms (>= 2) have an enormous growth pressure and so a large demand, until they stand on their own feet.'''
+    if buyer_i < 2:
+        return 1.0
+    progress = (get_firm_size(buyer_i, round_no) / buyers.size(buyer_i) - 1) / (buyers.AUTONOMY_FACTOR - 1)
+    return 1 + buyers.PRESSURE_DEMAND * max(0.0, 1 - progress)
+
+def firm_exists(buyer_i: int) -> bool:
+    '''Skell and Sentinel always exist. The other firms are founded one after another and deleted at raid start.'''
+    if buyer_i < 2:
+        return True
+    if buyer_i >= buyers.NEWGEN_FIRST:
+        return str(buyer_i) in localdata.firms_founded and str(buyer_i) not in localdata.firms_raided
+    if localdata.firms_dissolved or str(buyer_i) in localdata.firms_raided:
+        return False
+    if buyer_i in buyers.FOUNDING_ROUND:
+        return localdata.round_number >= buyers.FOUNDING_ROUND[buyer_i]
+    return str(buyer_i) in localdata.firms_founded
+
+def is_good_firm(buyer_i: int) -> bool:
+    '''Good by nature, unless Skell bought the firm.'''
+    return buyers.is_good(buyer_i) and str(buyer_i) not in localdata.firms_taken
+
+def get_active_buyers() -> list:
+    return [b for b in range(buyers.count()) if firm_exists(b)]
+
+def get_shares(buyer_i: int) -> int:
+    return int(localdata.shares.get(str(buyer_i), 0))
+
+def get_own_firm() -> int:
+    '''Firm that employs the player (-1 = none or not existing).'''
+    if localdata.current_team_id != teams.NO_TEAM:
+        own = buyers.job_firm_of(localdata.current_team_id)
+        if own >= 0 and firm_exists(own):
+            return own
+    return -1
+
+def is_manager() -> bool:
+    '''The player counts as manager of the employing firm only with more than MANAGER_SHARE % of its shares.'''
+    own = get_own_firm()
+    return own >= 0 and get_shares(own) > buyers.MANAGER_SHARE
+
+def get_sellable_buyers(category: str = None) -> list:
+    '''Firms that demand the category. The employed player delivers what his firm needs to his firm only,
+    unless he owns more than MANAGER_SHARE % of its shares.'''
+    active = get_active_buyers()
+    if category is not None:
+        active = [b for b in active if get_demand_factor(b, category) > 0] or active
+    own = get_own_firm()
+    if own >= 0 and own in active and category is not None and not is_manager():
+        return [own]
+    return active
+
+def apply_competitor_penalty(buyer_i: int, category: str) -> None:
+    '''A manager sells to a competitor what his own firm needs: the own firm shrinks and its demand drops for a while (never announced).'''
+    own = get_own_firm()
+    if own < 0 or buyer_i == own or not is_manager() or category not in get_firm_interests(own):
+        return
+    grow_buyer(own, -buyers.PENALTY_SHRINK * get_firm_size(own) * 1000 / (buyers.size(own) * buyers.growth_rate(own)))
+    localdata.firm_penalty[str(own)] = buyers.PENALTY_REPORTS
+
+def grow_by_delivery(buyer_i: int, category: str, paid_value: float) -> None:
+    '''Growth from a delivery is split between the firms with the same product interest, by size.'''
+    group = [buyer_i] + (get_rivals(buyer_i, category) if buyer_i >= 2 else [])
+    total = sum(get_firm_size(b) for b in group)
+    for b in group:
+        grow_buyer(b, paid_value * get_firm_size(b) / total)
+
+# ---- shares ----
+def split_by_share_scores(buyer_i: int, total: float, up: bool = True) -> dict:
+    '''Splits a value in score points over the scores a share of the firm costs (weighted by the firm's need).'''
+    w = buyers.share_scores(buyer_i)
+    s = sum(w.values())
+    f = math.ceil if up else math.floor
+    return {k: max(1 if up else 0, int(f(total * v / s))) for k, v in w.items()}
+
+def split_yield(buyer_i: int, total: float) -> dict:
+    '''Yield split over the scores the firm yields in at its current size (more score types when bigger).'''
+    w = buyers.yield_scores(buyer_i, get_firm_size(buyer_i))
+    s = sum(w.values())
+    return {k: int(math.floor(total * v / s)) for k, v in w.items()}
+
+def get_share_price(buyer_i: int) -> dict:
+    '''Buy price of 1 % of a firm: score -> points (one or several score types).'''
+    return split_by_share_scores(buyer_i, get_stock_price(buyer_i) / 100)
+
+def get_share_sell_price(buyer_i: int) -> dict:
+    return split_by_share_scores(buyer_i, get_stock_price(buyer_i) / 100 * (1 - buyers.SHARE_SPREAD), False)
+
+def price_to_raw(price: dict, percent: int = 1) -> str:
+    return ",".join(f"{k}:{v * percent}" for k, v in price.items())
+
+def price_to_str(price: dict) -> str:
+    return ", ".join(f"{k}:{v}" for k, v in price.items())
+
+def buy_shares(buyer_i: int, percent: int) -> bool:
+    percent = min(percent, 100 - get_shares(buyer_i))
+    if percent <= 0 or not firm_exists(buyer_i):
+        return False
+    price = get_share_price(buyer_i)
+    raw = price_to_raw(price, percent)
+    if not check_score_values_price_buyable_rawstr(raw):
+        return False
+    subtract_from_scores_rawstr(raw)
+    localdata.shares[str(buyer_i)] = get_shares(buyer_i) + percent
+    grow_buyer(buyer_i, get_stock_price(buyer_i) / 100 * percent)   # the money feeds the firm
+    return True
+
+def sell_shares(buyer_i: int, percent: int) -> bool:
+    percent = min(percent, get_shares(buyer_i))
+    if percent <= 0:
+        return False
+    for k, v in get_share_sell_price(buyer_i).items():
+        add_score_surplus(k, v * percent)
+    localdata.shares[str(buyer_i)] = get_shares(buyer_i) - percent
+    return True
+
+def get_autonomous_yield(buyer_i: int) -> float:
+    '''Yield per report: the player's share of what the firm produced on its own (the part he does not already drive himself).'''
+    if buyer_i < 2:
+        return 0
+    own = get_shares(buyer_i) / 100
+    return own * (1 - own) * buyers.AUTONOMOUS_GROWTH * get_stock_price(buyer_i)
+
+def pay_dividends() -> None:
+    '''Called at each report: every held share pays a small dividend (in the scores of the firm).'''
+    for b in get_active_buyers():
+        dividend = get_stock_price(b) * get_shares(b) / 100 * buyers.DIVIDEND_RATE
+        for k, amount in split_by_share_scores(b, dividend, False).items():
+            if amount > 0:
+                add_score_surplus(k, amount)
+        for k, amount in split_yield(b, get_autonomous_yield(b)).items():
+            if amount > 0:
+                add_score_surplus(k, amount)
+
+def found_new_firms() -> list:
+    '''Called at each report: firms 2-4 that exist now but were not seen yet. The founding player gets FOUNDER_SHARE % of each.'''
+    new = []
+    for b in buyers.FOUNDING_ROUND:
+        if firm_exists(b) and str(b) not in localdata.shares:
+            localdata.shares[str(b)] = buyers.FOUNDER_SHARE
+            new.append(b)
+    return new
+
+def skell_takeover_roll() -> list:
+    '''Called at each report: Skell may take over good firms that compete with it. Returns [(firm, "raid"|"buyout"|"absorbed")]. Bought firms are drained at every report until absorbed.
+    Raid: the firm is gone with the shares of the player. Buyout: the firm turns evil, the player keeps the shares.'''
+    events = newgen_discovery_roll()
+    if localdata.firms_dissolved:
+        return events
+    for b in get_active_buyers():
+        if 2 <= b < buyers.NEWGEN_FIRST and str(b) in localdata.firms_taken:
+            # vampire: Skell sucks the bought firm dry, the value moves to Skell
+            size = get_firm_size(b)
+            value = size * buyers.DRAIN_RATE
+            grow_buyer(b, -value * 1000 / (buyers.size(b) * buyers.growth_rate(b)))
+            grow_buyer(0, value * 1000 / (buyers.size(0) * buyers.growth_rate(0)))
+            if size - value < buyers.size(b) * buyers.ABSORB_RATIO:
+                localdata.firms_raided[str(b)] = localdata.round_number
+                localdata.shares.pop(str(b), None)
+                localdata.firm_penalty.pop(str(b), None)
+                events.append((b, "absorbed"))
+    for b in get_active_buyers():
+        if b < 2 or b >= buyers.NEWGEN_FIRST or not is_good_firm(b) or str(b) in localdata.firms_taken:
+            continue
+        size = get_firm_size(b)
+        if random.random() >= buyers.takeover_chance(b, size):
+            continue
+        if buyers.is_military_or_tech(b) or random.random() < buyers.raid_share(size):
+            localdata.firms_raided[str(b)] = localdata.round_number
+            localdata.shares.pop(str(b), None)
+            localdata.firm_penalty.pop(str(b), None)
+            events.append((b, "raid"))
+        else:
+            localdata.firms_taken[str(b)] = localdata.round_number
+            events.append((b, "buyout"))
+    return events
+
+def newgen_discovery_roll() -> list:
+    '''Covert newgen firms may be exposed; Skell always raids them. An exposure makes the other newgen firms easier to find for NEWGEN_BOOST_REPORTS reports (restarts with every further exposure).'''
+    events = []
+    cap = buyers.NEWGEN_SIZE_CAP * get_firm_size(0)
+    boost = buyers.NEWGEN_BOOST if localdata.round_number <= localdata.newgen_boost_until else 1
+    for b in get_active_buyers():
+        if b < buyers.NEWGEN_FIRST:
+            continue
+        chance = min(0.95, (buyers.NEWGEN_DISCOVERY_BASE + buyers.NEWGEN_DISCOVERY_SIZE * min(1.0, get_firm_size(b) / cap)) * boost)
+        if random.random() < chance:
+            localdata.firms_raided[str(b)] = localdata.round_number
+            localdata.shares.pop(str(b), None)
+            localdata.firm_penalty.pop(str(b), None)
+            localdata.newgen_boost_until = localdata.round_number + buyers.NEWGEN_BOOST_REPORTS
+            events.append((b, "raid"))
+    return events
+
+def spawn_newgen_firms() -> None:
+    '''Called at each report: after the raid aftermath has cooled down, 2-3 covert militant firms appear one by one (silently).'''
+    if localdata.newgen_start < 0 or localdata.round_number < localdata.newgen_start:
+        return
+    if localdata.newgen_target <= 0:
+        localdata.newgen_target = random.randint(2, buyers.NEWGEN_MAX)
+    if len(localdata.newgen_firms) >= localdata.newgen_target:
+        return
+    keys = ["W%d" % t for t in (weapon_types.SMG, weapon_types.SNR, weapon_types.DMR, weapon_types.ASR, weapon_types.LMG, weapon_types.STG, weapon_types.GRL, weapon_types.HDG)] + ["TCH"]
+    cats = {k: round(random.uniform(1.05, 1.3), 2) for k in random.sample(keys, random.randint(3, 4))}
+    # the more active firms already serve the same products, the less likely a new one dares to start
+    active = get_active_buyers()
+    crowd = sum(1 for k in cats for b in active if k in buyers.data[b*buyers.R_LENGTH+buyers.C_CAT]) / len(cats)
+    if random.random() >= buyers.NEWGEN_SPAWN_CHANCE / (1 + crowd):
+        return
+    used = {buyers.name(b) for b in range(buyers.count())}
+    for _ in range(50):
+        nm = f"{random.choice(buyers.NEWGEN_NAMES[0])} {random.choice(buyers.NEWGEN_NAMES[1])}"
+        if nm not in used:
+            break
+    localdata.newgen_firms.append([nm, buyers.NEWGEN_TEXT, cats, random.randrange(150, 251, 10)])
+    buyers.rebuild(localdata.newgen_firms)
+    localdata.firms_founded[str(buyers.NEWGEN_FIRST + len(localdata.newgen_firms) - 1)] = localdata.round_number
+
+def get_player_firms() -> list:
+    return [b for b in get_active_buyers() if b >= 2 and get_shares(b) > 0]
+
+def redistribute_shares() -> None:
+    '''Death: the next person owns shares of some small firms or none at all (random).'''
+    rnd = random.Random()
+    localdata.shares.clear()
+    for b in buyers.FOUNDING_ROUND:
+        if firm_exists(b):
+            localdata.shares[str(b)] = 0
+    if rnd.random() < buyers.NO_SHARES_CHANCE:
+        return
+    for b in buyers.FOUNDING_ROUND:
+        if firm_exists(b) and rnd.random() < buyers.OWNER_CHANCE:
+            localdata.shares[str(b)] = rnd.randrange(5, buyers.FOUNDER_SHARE + 1, 5)
 
 def get_best_factor_history(category: str, rounds: int = 12, buyer_i: int = -1) -> list:
     '''Price factor of a category in the last rounds (oldest first), for the market chart: of the given buyer,
     or the best offer of all buyers (buyer_i -1).'''
     cur = localdata.round_number
     rs = range(max(0, cur-rounds+1), cur+1)
-    if 0 <= buyer_i < buyers.count():
+    sellable = get_sellable_buyers(category)
+    if buyer_i in sellable:
         return [get_demand_factor(buyer_i, category, r) for r in rs]
-    return [max(get_demand_factor(b, category, r) for b in range(buyers.count())) for r in rs]
+    return [max(get_demand_factor(b, category, r) for b in sellable) for r in rs]
 
 def get_saturation_factor(buyer_i: int, category: str, base_value: float = 0) -> float:
     '''Price factor (<= 1) from what was sold lately to this buyer in this category. The bigger the buyer, the less a sale matters.
     base_value = value of the sale itself (its middle counts, so a big sale is cheaper on average).'''
     sold = localdata.market_saturation.get(f"{buyer_i},{category}", 0)
-    return 1 / (1 + (sold + base_value / 2) / buyers.size(buyer_i))
+    return 1 / (1 + (sold + base_value / 2) / get_firm_size(buyer_i))
+
+def get_buyer_growth(buyer_i: int, round_no: int = None) -> float:
+    '''Accumulated paid value delivered to the firm: live value now, the snapshot of that report in the past.'''
+    cur = localdata.round_number
+    if round_no is None or round_no >= cur:
+        return localdata.buyer_growth.get(str(buyer_i), 0)
+    hist = localdata.buyer_growth_hist.get(str(buyer_i), [])
+    idx = len(hist) - 1 - (cur - round_no)
+    return hist[idx] if 0 <= idx < len(hist) else 0
+
+def get_firm_size(buyer_i: int, round_no: int = None) -> float:
+    '''Firm size: base size, grown by long supply of what the firm demands.'''
+    size = buyers.size(buyer_i) * (1 + buyers.growth_rate(buyer_i) * get_buyer_growth(buyer_i, round_no) / 1000)
+    if buyer_i >= buyers.NEWGEN_FIRST:
+        size = min(size, buyers.NEWGEN_SIZE_CAP * get_firm_size(0, round_no))   # covert firms stay small on purpose
+    return size
+
+def get_stock_price(buyer_i: int, round_no: int = None) -> float:
+    '''Stock price = firm size with a market wobble of +-STOCK_WOBBLE per report.'''
+    r = localdata.round_number if round_no is None else round_no
+    wobble = (random.Random(f"stock-{r}-{buyer_i}").random() * 2 - 1) * buyers.STOCK_WOBBLE
+    return get_firm_size(buyer_i, r) * (1 + wobble)
+
+def get_stock_history(buyer_i: int, rounds: int = 12) -> list:
+    cur = localdata.round_number
+    return [get_stock_price(buyer_i, r) for r in range(max(0, cur-rounds+1), cur+1)]
+
+def grow_buyer(buyer_i: int, paid_value: float) -> None:
+    k = str(buyer_i)
+    localdata.buyer_growth[k] = localdata.buyer_growth.get(k, 0) + paid_value
+
+def snapshot_buyer_growth() -> None:
+    '''Called at each report: remembers the growth of every firm for the stock chart.'''
+    for k in list(localdata.firm_penalty):
+        localdata.firm_penalty[k] -= 1
+        if localdata.firm_penalty[k] <= 0:
+            del localdata.firm_penalty[k]
+    for b in get_active_buyers():
+        if b >= 2 and get_shares(b) < 100:
+            # autonomy: the less of the firm the player owns, the more it grows on its own
+            grow_buyer(b, (1 - get_shares(b) / 100) * buyers.AUTONOMOUS_GROWTH * get_firm_size(b) * 1000 / (buyers.size(b) * buyers.growth_rate(b)))
+        h = localdata.buyer_growth_hist.setdefault(str(b), [])
+        h.append(localdata.buyer_growth.get(str(b), 0))
+        del h[:-60]
 
 def book_market_sale(buyer_i: int, category: str, base_value: float) -> None:
     k = f"{buyer_i},{category}"
@@ -834,17 +1143,17 @@ def get_price_factor(buyer_i: int, category: str, base_value: float = 0) -> floa
     return get_demand_factor(buyer_i, category) * get_saturation_factor(buyer_i, category, base_value)
 
 def get_best_buyer(category: str, base_value: float = 0) -> tuple:
-    best = max(range(buyers.count()), key=lambda b: (get_price_factor(b, category, base_value), -b))
+    best = max(get_sellable_buyers(category), key=lambda b: (get_price_factor(b, category, base_value), -b))
     return best, get_price_factor(best, category, base_value)
 
 def resolve_buyer(category: str, buyer_i: int, base_value: float = 0) -> tuple:
     '''buyer_i -1 = best price. Returns (buyer index, factor incl. saturation).'''
-    if buyer_i < 0 or buyer_i >= buyers.count():
+    if buyer_i not in get_sellable_buyers(category):
         return get_best_buyer(category, base_value)
     return buyer_i, get_price_factor(buyer_i, category, base_value)
 
 def _moral_surcharge(buyer_i: int, total_value: int) -> tuple:
-    code = "LB" if buyers.is_good(buyer_i) else "BR"
+    code = "LB" if is_good_firm(buyer_i) else "BR"
     return code, int(round(total_value * buyers.MORAL_SURCHARGE))
 
 def get_item_sell_offer(item_id: int, amount: int, buyer_i: int) -> tuple:
@@ -878,6 +1187,8 @@ def sell_weapon_from_storage(storage_index: int, buyer_i: int) -> tuple:
     wid = localdata.weapons_storage[storage_index*r+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
     b, vals, mcode, mval, base_value = get_weapon_sell_offer(storage_index, buyer_i)
     book_market_sale(b, get_weapon_category(wid), base_value)
+    apply_competitor_penalty(b, get_weapon_category(wid))
+    grow_by_delivery(b, get_weapon_category(wid), sum(v for _, v in vals))
     for c, v in vals:
         add_score_surplus(c, v)
     add_score_surplus(mcode, mval)
@@ -961,10 +1272,27 @@ def update_job_and_offerings() -> bool:
     '''
     RETURNS TRUE IF YOU ARE STILL QUALIFIED FOR THE QURRENT JOB
     '''
-    if localdata.rebel_active or localdata.squad_phase or localdata.teams_destroyed:
-        # (a civilian has no jobs) the old jobs are gone in the squad phase (squads are handled by RMU_SQUAD_SELECT) and after a raid without squad
+    if localdata.rebel_active or localdata.squad_phase:
+        # (a civilian has no jobs) the old jobs are gone in the squad phase (squads are handled by RMU_SQUAD_SELECT)
         localdata.job_offerings.clear()
         localdata.current_team_id = teams.NO_TEAM
+        return True
+    if localdata.teams_destroyed:
+        # after the raid without squad the job page stays: the remaining offers can still be taken, but no new ones appear
+        dj = localdata.job_offerings
+        keep = []
+        for i in data_iterate_index(dj, localdata.JOB_OFFERINGS_R_LENGTH):
+            tid = dj[i]
+            fb = buyers.job_firm_of(tid)
+            if fb >= 0 and not firm_exists(fb):
+                continue
+            ti = tid*teams.R_LENGTH
+            if teams.data[ti+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[ti+teams.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(teams.data[ti+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])):
+                keep.extend(dj[i:i+localdata.JOB_OFFERINGS_R_LENGTH])
+        dj[:] = keep
+        if localdata.current_team_id != teams.NO_TEAM and not any(dj[i] == localdata.current_team_id for i in data_iterate_index(dj, localdata.JOB_OFFERINGS_R_LENGTH)):
+            localdata.current_team_id = teams.NO_TEAM
+            return False
         return True
     dj = localdata.job_offerings
     # ids offered before this update (job_offerings is saved, so this also holds across sessions)
@@ -974,6 +1302,11 @@ def update_job_and_offerings() -> bool:
     for i in data_iterate_index(teams.data, teams.R_LENGTH):
         if teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])):
             team_id = i//teams.R_LENGTH
+            fb = buyers.job_firm_of(team_id)
+            if fb >= 0 and not firm_exists(fb):
+                if localdata.firms_dissolved:
+                    continue
+                localdata.firms_founded[str(fb)] = localdata.round_number   # the first qualifying job founds its firm
             dj.append(team_id)
             dj.append(teams.data[i+teams.C_NAME])
             dj.append(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA])
@@ -983,6 +1316,10 @@ def update_job_and_offerings() -> bool:
                 localdata.job_offerings_notification = True
     # Check if you still qualified for current job
     i = localdata.current_team_id*teams.R_LENGTH
+    own_firm = buyers.job_firm_of(localdata.current_team_id)
+    if own_firm >= 0 and not firm_exists(own_firm):
+        localdata.current_team_id = teams.NO_TEAM
+        return False
     if not (teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA] != None and teams.data[i+teams.C_LAMBDA_CONDITION](*get_score_values_types_rawstr(teams.data[i+teams.C_REQUIRED_SCORETYPES_FOR_LAMBDA]))):
         localdata.current_team_id = teams.NO_TEAM
         return False
@@ -1231,6 +1568,7 @@ def _fresh_persona() -> None:
     localdata.current_team_id = teams.NO_TEAM
     localdata.squad_phase = False
     localdata.teams_destroyed = False
+    localdata.raid_round = -1000
     localdata.captures = 0
     localdata.rebel_act = 0
     localdata.cover_reports = 0
@@ -1448,9 +1786,29 @@ def get_inherited_rewards_line() -> str:
     active = sum(1 for c in ids if unlock_condition_is_met(c, None))
     return f"INHERITED FROM [{name}]: {active} OF {ids.__len__()} REWARDS ACTIVE\n"
 
+def dissolve_firms() -> None:
+    '''Raid start: the founded firms are deleted for good, their whole value is split between Skell and Sentinel.'''
+    if localdata.firms_dissolved:
+        return
+    total = sum(get_firm_size(b) for b in get_active_buyers() if b >= 2)
+    localdata.firms_dissolved = True
+    localdata.shares.clear()
+    localdata.firm_penalty.clear()
+    for b in (0, 1):
+        # growth that raises the firm size by half of the loot
+        grow_buyer(b, total / 2 * 1000 / (buyers.size(b) * buyers.growth_rate(b)))
+
+RAID_COOLDOWN = 8   # reports until the raid aftermath has cooled down
+
+def raid_is_fresh() -> bool:
+    return localdata.round_number - localdata.raid_round < RAID_COOLDOWN
+
 def dissolve_team_after_raid() -> None:
     '''Raid without squad: the group the player worked for was arrested, the current team is gone.'''
     localdata.teams_destroyed = True
+    localdata.raid_round = localdata.round_number
+    localdata.newgen_start = localdata.round_number + RAID_COOLDOWN
+    dissolve_firms()
     remember_team_rewards()
     localdata.current_team_id = teams.NO_TEAM
     localdata.current_teammates.clear()
@@ -1461,6 +1819,7 @@ def dissolve_team_after_raid() -> None:
 
 def start_squad_phase() -> None:
     localdata.squad_phase = True
+    dissolve_firms()
     remember_team_rewards()
     localdata.squads_alive = list(range(squads.data.__len__() // squads.R_LENGTH))
     localdata.current_squad_id = -1
@@ -1499,8 +1858,8 @@ SAVE_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
-    "cosmetic_id_version", "round_number", "market_saturation",
-    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
+    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "newgen_boost_until",
+    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
     "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]
 
@@ -1606,6 +1965,9 @@ def load_localdata_from_file() -> bool:
     for k in SAVE_KEYS:
         if k in data:
             setattr(localdata, k, data[k])
+    buyers.rebuild(localdata.newgen_firms)
+    if "shares" not in data and "6" in localdata.firms_founded:
+        localdata.firms_founded["7"] = localdata.firms_founded.pop("6")   # old save: the intelligence firm moved from row 6 to 7
     # must run before the sync: rows appended by the sync already use the new IDs
     if data.get("cosmetic_id_version", 1) < localdata.COSMETIC_ID_VERSION:
         migrate_cosmetic_ids_to_current_version()

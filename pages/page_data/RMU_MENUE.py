@@ -48,9 +48,6 @@ class DefInputHandler(InputHandler):
         if result.result == 8:
             if localdata.squad_phase:
                 self.next_prompt_id = "RMU_SQUAD_SELECT"
-            elif localdata.teams_destroyed:
-                # no jobs to choose from: only the explanation
-                self.next_prompt_id = "RMU_JOB_OFFERINGS_REQUIREMENTS_VIEW"
             else:
                 self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
         if result.result == 9:
@@ -89,7 +86,7 @@ def get_current_team_name() -> str:
         if localdata.current_squad_id == -1:
             return "NO SQUAD (CHOOSE ONE IN [JOBS OFFERINGS])"
         return functions.squad_name(localdata.current_squad_id).upper()
-    if localdata.teams_destroyed:
+    if localdata.teams_destroyed and localdata.current_team_id == teams.NO_TEAM and functions.raid_is_fresh():
         return "NO TEAM (WIPED OUT BY SKELL TECH)"
     return teams.data[localdata.current_team_id*teams.R_LENGTH+teams.C_NAME].upper()
 
@@ -145,8 +142,6 @@ def update_jobs_option_label() -> str:
     '''Called on every display of the menu (via the message lambda): the label follows the game state.'''
     if localdata.squad_phase:
         label = "[SQUADS]"
-    elif localdata.teams_destroyed:
-        label = "[ORGANISATIONS]"
     else:
         label = "[JOBS OFFERINGS]"
     if "pr" in globals():  # message() is also called once while pr is being built

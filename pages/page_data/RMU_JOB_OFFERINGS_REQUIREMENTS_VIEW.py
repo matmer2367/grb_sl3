@@ -3,12 +3,12 @@ from Prompt.userInput.Result import UserInputResult
 import functions
 from ..bcolors import bcolors
 import localdata
-from gamedata import teams, squads
+from gamedata import teams, squads, buyers
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "r":
-            self.next_prompt_id = "RMU_MENUE" if localdata.teams_destroyed else "RMU_JOB_OFFERINGS_MAIN"
+            self.next_prompt_id = "RMU_JOB_OFFERINGS_MAIN"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -25,11 +25,10 @@ def recieve_current_job_requirements_str():
         for i in range(squads.data.__len__() // squads.R_LENGTH):
             str += f"[{squads.data[i*squads.R_LENGTH+squads.C_NAME]}]:\n\t{squads.data[i*squads.R_LENGTH+squads.C_REQ_TEXT]}\n"
         return str
-    if localdata.teams_destroyed:
-        return ("All teams were wiped out by Skell Tech. There are no jobs until a new life begins\n"
-                "or a secret organisation takes you in.\n"
-                f"They only notice those with MLK:{squads.HIGH_SCORE_THRESHOLD} OR AS:{squads.HIGH_SCORE_THRESHOLD}.")
-    for v in functions.data_iterate_set(teams.data, teams.R_LENGTH):
+    for tid, v in enumerate(functions.data_iterate_set(teams.data, teams.R_LENGTH)):
+        fb = buyers.job_firm_of(tid)
+        if fb >= 0 and not functions.firm_exists(fb):
+            continue
         name = v[teams.C_NAME]
         req_str = v[teams.C_REQ_TEXT]
         str += f"[{name}]:\n\t{req_str}\n"

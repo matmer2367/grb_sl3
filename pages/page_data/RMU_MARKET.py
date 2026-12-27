@@ -2,7 +2,7 @@ from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from ..bcolors import bcolors
 import localdata, functions
-from gamedata import items, item_types, unlocking_types, buyers, weapon_states, weapon_types
+from gamedata import items, item_types, unlocking_types, buyers, teams, weapon_states, weapon_types
 from utils import item_statistics, text_list, weapon_list
 from pages.page_data import RMU_SELL_SUMMARY
 
@@ -28,11 +28,18 @@ class DefInputHandler(InputHandler):
             reset_sell_card()
             self.next_prompt_id = "RMU_MARKET"
         if result.result == "b":
-            buyer_choice = buyer_choice + 1 if buyer_choice + 1 < buyers.count() else -1
+            opts = functions.get_sellable_buyers()
+            if opts.__len__() < 2:
+                buyer_choice = -1
+            else:
+                nxt = [b for b in opts if b > buyer_choice]
+                buyer_choice = nxt[0] if nxt else -1
             self.next_prompt_id = "RMU_MARKET"
         if result.result == "t":
             chart_index = (chart_index + 1) % CHART_CATEGORIES.__len__()
             self.next_prompt_id = "RMU_MARKET"
+        if result.result == "s":
+            self.next_prompt_id = "RMU_STOCKS"
         if result.result == "c":
             # the sold items belong to the round that is being reported next (round_number + 1)
             item_statistics.log_sold_items(localdata.market_cart, localdata.SELLING_CART_R_LENGHT, localdata.round_number + 1)
@@ -116,11 +123,15 @@ def offer_str(b: int, factor: float) -> str:
 
 def get_buyers_str() -> str:
     out = ""
-    for b in range(buyers.count()):
+    opts = functions.get_sellable_buyers()
+    own = functions.get_own_firm()
+    if own >= 0 and not functions.is_manager():
+        out += f"YOUR EMPLOYER {buyers.name(own).upper()} TAKES WHAT IT NEEDS. YOU ARE NO MANAGER THERE.\n"
+    for b in opts:
         mark = ">" if buyer_choice == b else " "
-        kind = f"{bcolors.GREEN}GOOD{bcolors.ENDC}" if buyers.is_good(b) else f"{bcolors.RED}EVIL{bcolors.ENDC}"
+        kind = f"{bcolors.GREEN}GOOD{bcolors.ENDC}" if functions.is_good_firm(b) else f"{bcolors.RED}EVIL{bcolors.ENDC}"
         out += f"{mark} {buyers.name(b):<22} {kind}  {buyers.text(b)}\n"
-    sel = "BEST PRICE" if buyer_choice < 0 else buyers.name(buyer_choice)
+    sel = "BEST PRICE" if buyer_choice not in opts else buyers.name(buyer_choice)
     out += f"SELECTED BUYER (FOR ITEMS ADDED NEXT): {sel} (GOOD BUYERS: +{int(buyers.MORAL_SURCHARGE*100)}% LB, EVIL: +{int(buyers.MORAL_SURCHARGE*100)}% BR)\n"
     return out
 
@@ -261,7 +272,7 @@ def get_market_str() -> str:
         "CART:\n" + get_cart_str() + thin + "\n"
         f"{bcolors.YELLOW}(NOTICE: SELL ALL THE ITEMS INGAME BEFORE PRESSING CONTINUE; WEAPONS ARE SOLD WITH CONTINUE){bcolors.ENDC}\n"
         "TYPE IN NUMBER: ITEM ID ADDS TO THE CART, NUMBER FROM 100 ADDS/REMOVES THAT STORED WEAPON\n"
-        "TYPE B TO CHANGE THE BUYER (FOR ITEMS ADDED AFTERWARDS), T FOR ANOTHER CHART, R TO RESET THE CART\n"
+        "TYPE B TO CHANGE THE BUYER (FOR ITEMS ADDED AFTERWARDS), T FOR ANOTHER CHART, S FOR THE STOCKS, R TO RESET THE CART\n"
         "TYPE TEXT TO SEARCH (NAME OR TYPE):\n"
         f"{weapon_list.search_field_str(current_search_text)}\n"
         "(EMPTY TEXT CLEARS THE SEARCH)\n"
@@ -284,6 +295,7 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.templates.PromptKeyOptionsTemplate.RESET,
             console_prompt.PromptKeyOption(20, "B", "CHANGE BUYER"),
             console_prompt.PromptKeyOption(21, "T", "CHART"),
+            console_prompt.PromptKeyOption(22, "S", "STOCKS"),
             console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
             console_prompt.templates.PromptKeyOptionsTemplate.TYPE_TEXT
     ]
@@ -291,4 +303,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.StringCondition(), userInput.CharCondition("b"), userInput.CharCondition("t")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(0, 99999), userInput.StringCondition(), userInput.CharCondition("b"), userInput.CharCondition("t"), userInput.CharCondition("s")]}

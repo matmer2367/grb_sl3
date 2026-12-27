@@ -75,6 +75,8 @@ class DefInputHandler(InputHandler):
 
         localdata.round_number += 1
         functions.recover_market_saturation()
+        functions.snapshot_buyer_growth()
+        functions.pay_dividends()
 
         fill_sell_summary(scores_before, surpluses)
         functions.clear_temp_values()
@@ -83,6 +85,19 @@ class DefInputHandler(InputHandler):
             RMU_SELL_SUMMARY.next_id = "RMU_NEW_TEAMMATE_NOTIFY_DEEQUIP"
         else:
             RMU_SELL_SUMMARY.next_id = "RMU_MENUE"
+        new_firms = functions.found_new_firms()
+        if new_firms:
+            from pages.page_data import RMU_FIRM_FOUNDED
+            RMU_FIRM_FOUNDED.firms = new_firms
+            RMU_FIRM_FOUNDED.next_id = RMU_SELL_SUMMARY.next_id
+            RMU_SELL_SUMMARY.next_id = "RMU_FIRM_FOUNDED"
+        takeovers = functions.skell_takeover_roll()
+        if takeovers:
+            from pages.page_data import RMU_FIRM_TAKEOVER
+            RMU_FIRM_TAKEOVER.events = takeovers
+            RMU_FIRM_TAKEOVER.next_id = RMU_SELL_SUMMARY.next_id
+            RMU_SELL_SUMMARY.next_id = "RMU_FIRM_TAKEOVER"
+        functions.spawn_newgen_firms()
         self.next_prompt_id = "RMU_SELL_SUMMARY"
 
         functions.save_localdata_to_file()
