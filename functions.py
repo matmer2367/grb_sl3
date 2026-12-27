@@ -810,6 +810,8 @@ def get_demand_factor(buyer_i: int, category: str, round_no: int = None) -> floa
     f *= get_competition_factor(buyer_i, category, round_no)
     if buyer_i >= 2 and buyers.is_good(buyer_i) and str(buyer_i) not in localdata.firms_taken:
         growth = max(0.0, get_firm_size(buyer_i, round_no) / buyers.size(buyer_i) - 1)
+        if str(buyer_i) in localdata.firm_exclusive:
+            f *= buyers.EXCLUSIVE_PRICE_FACTOR
         f *= 1 - buyers.GIANT_PRICE_PRESSURE * min(1.0, growth / (buyers.GIANT_PRESSURE_RATIO - 1))   # the big ones undercut growing good firms
     if localdata.firm_penalty.get(str(buyer_i), 0) > 0:
         f *= buyers.PENALTY_DEMAND   # hidden consequence of a betrayed firm
@@ -900,7 +902,13 @@ def grow_by_delivery(buyer_i: int, category: str, paid_value: float) -> None:
     group = [buyer_i] + (get_rivals(buyer_i, category) if buyer_i >= 2 else [])
     total = sum(get_firm_size(b) for b in group)
     for b in group:
-        grow_buyer(b, paid_value * get_firm_size(b) / total)
+        g = paid_value * get_firm_size(b) / total
+        if b >= 2 and localdata.round_number < localdata.firm_embargo.get(str(b), 0):
+            g *= buyers.EMBARGO_GROWTH_FACTOR   # transport blocked
+        if b >= 2 and str(b) in localdata.firm_exclusive:
+            grow_buyer(0, g * buyers.EXCLUSIVE_SKELL_SHARE)   # forced contract: part of the growth goes to Skell
+            g *= 1 - buyers.EXCLUSIVE_SKELL_SHARE
+        grow_buyer(b, g)
         if paid_value > 0:
             localdata.firm_supplied[str(b)] = localdata.round_number
 
@@ -1021,6 +1029,45 @@ def skell_takeover_roll() -> list:
             events.append((b, "buyout"))
     return events
 
+def giants_counter_roll() -> list:
+    '''Called at each report: the giants weigh how to deal with a good firm that supplies another good firm (substitute supplier) and pick at most one move:
+    quiet buyout (Skell, cheap for small firms), embargo (Sentinel, temporary, cheap) or exclusive contract (Skell, for big firms that are too expensive to buy; the firm stays good but stops supplying others).
+    Returns [(b, "buyout"|"offer"|"embargo"|"exclusive")].'''
+    if random.random() >= buyers.GIANT_ACT_CHANCE:
+        return []
+    cur = localdata.round_number
+    skell = max(1.0, get_firm_size(0))
+    best = (0.0, None, None)
+    for b in get_active_buyers():
+        if b < 2 or not firm_can_fail(b) or str(b) in localdata.firm_exclusive or not is_substitute_supplier(b):
+            continue
+        r = get_firm_size(b) / skell
+        options = {"exclusive": 0.2 + 0.8 * min(1.0, r * 2.5)}
+        if str(b) not in localdata.firms_declined:
+            options["buyout"] = 0.85 - min(0.85, r * 2)
+        if cur >= localdata.firm_embargo.get(str(b), 0):
+            options["embargo"] = 0.55 + (0.25 if is_firm_in_crisis(b) else 0.0)
+        for kind, score in options.items():
+            score *= random.uniform(0.8, 1.2)
+            if score > best[0]:
+                best = (score, b, kind)
+    score, b, kind = best
+    if b is None or score < buyers.GIANT_ACT_THRESHOLD:
+        return []
+    if kind == "embargo":
+        localdata.firm_embargo[str(b)] = cur + random.randint(*buyers.EMBARGO_LENGTH)
+    elif kind == "exclusive":
+        voluntary = is_firm_in_crisis(b) or random.random() < 0.35   # a firm in trouble seeks Skell's protection, otherwise it is forced
+        localdata.firm_exclusive[str(b)] = "voluntary" if voluntary else "forced"
+        if voluntary:
+            kind = "exclusive_voluntary"
+            localdata.firm_crisis.pop(str(b), None)
+    elif get_shares(b) > 0:
+        kind = "offer"   # the player decides: accept_skell_offer / decline_skell_offer
+    else:
+        localdata.firms_taken[str(b)] = cur
+    return [(b, kind)]
+
 def get_skell_offer_value(b: int) -> dict:
     '''What Skell pays for all shares of the player in firm b: full share value plus a surcharge (no spread).'''
     value = get_stock_price(b) / 100 * get_shares(b) * (1 + buyers.OFFER_SURCHARGE)
@@ -1114,7 +1161,7 @@ def has_substitute_supplier(b: int) -> bool:
     cur = localdata.round_number
     mine = set(get_firm_interests(b))
     for o in range(2, buyers.count()):
-        if o != b and firm_can_fail(o) and cur >= localdata.firm_crisis.get(str(o), 0) and not is_firm_in_crisis(o) \
+        if o != b and firm_can_fail(o) and str(o) not in localdata.firm_exclusive and cur >= localdata.firm_crisis.get(str(o), 0) and not is_firm_in_crisis(o) \
                 and mine & set(get_firm_interests(o)):
             return True
     return False
@@ -1122,6 +1169,8 @@ def has_substitute_supplier(b: int) -> bool:
 def is_substitute_supplier(b: int) -> bool:
     '''Firm b currently supplies another good firm that gets no deliveries from the player (a target for Skell).'''
     cur = localdata.round_number
+    if str(b) in localdata.firm_exclusive:
+        return False
     mine = set(get_firm_interests(b))
     for o in range(2, buyers.count()):
         if o == b or not firm_can_fail(o):
@@ -1143,14 +1192,18 @@ def firm_crisis_roll() -> list:
         last = max(localdata.firm_supplied.get(k, 0), int(localdata.firms_founded.get(k, 0)))
         gap = cur - last
         unsupplied = gap >= buyers.SUPPLY_REPORTS and not (gap >= buyers.SUPPLY_REPORTS + buyers.SUBSTITUTE_DELAY and has_substitute_supplier(b))
+        if localdata.firm_exclusive.get(k) == "voluntary":
+            continue   # protected by Skell (price: discount and share of growth)
         chance = buyers.CRISIS_CHANCE_UNSUPPLIED if unsupplied else buyers.CRISIS_CHANCE   # no delivery: buys elsewhere, dearer, until a substitute supplier is found
+        if cur < localdata.firm_embargo.get(k, 0):
+            chance = min(0.95, chance * buyers.EMBARGO_CRISIS_FACTOR)
         if cur >= localdata.firm_crisis.get(k, 0) and random.random() < chance:
             localdata.firm_crisis[k] = cur + random.randint(*buyers.CRISIS_LENGTH)   # independent of the player
         if cur < localdata.firm_crisis.get(k, 0):
             grow_buyer(b, -buyers.CRISIS_SHRINK * get_firm_size(b) * 1000 / (buyers.size(b) * buyers.growth_rate(b)))
         if get_firm_size(b) < buyers.BANKRUPT_RATIO * buyers.size(b):
             localdata.firms_raided[k] = cur
-            for d in (localdata.shares, localdata.firm_penalty, localdata.firms_declined, localdata.firm_crisis, localdata.firm_supplied):
+            for d in (localdata.shares, localdata.firm_penalty, localdata.firms_declined, localdata.firm_crisis, localdata.firm_supplied, localdata.firm_embargo, localdata.firm_exclusive):
                 d.pop(k, None)
             localdata.firms_replace.append(cur + random.randint(*buyers.REPLACE_DELAY))
             events.append((b, "bankrupt"))
@@ -1973,7 +2026,7 @@ SAVE_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
-    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "newgen_boost_until", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace",
+    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "newgen_boost_until", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace", "firm_embargo", "firm_exclusive",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
     "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]

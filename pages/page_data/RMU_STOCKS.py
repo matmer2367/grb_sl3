@@ -49,7 +49,7 @@ def get_table_str() -> str:
     rows = []
     for b in functions.get_active_buyers():
         mark = ">" if b == selected else " "
-        rows.append([f"{mark}[{b+1}]", buyers.name(b) + (" (CRISIS)" if functions.is_firm_in_crisis(b) else ""), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b)])
+        rows.append([f"{mark}[{b+1}]", buyers.name(b) + (" (CRISIS)" if functions.is_firm_in_crisis(b) else "") + (" (EXCLUSIVE?)" if str(b) in localdata.firm_exclusive else "") + (" (EMBARGO)" if localdata.round_number < localdata.firm_embargo.get(str(b), 0) else ""), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b)])
     w = [max(len(heads[c]), *(len(r[c]) for r in rows)) for c in range(5)]
     def fmt(cells):
         return " ".join([cells[0].ljust(w[0]), cells[1].ljust(w[1]), cells[2].rjust(w[2]), cells[3].rjust(w[3]), cells[4].rjust(w[4])])

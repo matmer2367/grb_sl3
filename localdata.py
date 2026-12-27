@@ -126,6 +126,8 @@ shares = {}   # "buyer" -> owned percent of the firm
 firms_taken = {}   # "buyer" -> report number of the Skell buyout (the firm is evil from then on)
 firm_supplied = {}   # "buyer" -> last report in which the player delivered to the firm (cheap supply)
 firm_crisis = {}   # "buyer" -> report until which the firm is in crisis
+firm_embargo = {}   # "buyer" -> report until which Sentinel blocks the transport of the firm
+firm_exclusive = {}   # "buyer" -> "forced"|"voluntary": exclusive contract with Skell (forced = threatened, voluntary = protection from crises) (no substitute supplier any more)
 firms_replace = []   # report numbers at which a new good firm replaces a bankrupt one
 firms_declined = {}   # "buyer" -> report number: the player refused a Skell offer, Skell will raid the firm
 newgen_firms = []   # generated covert firms [name, text, categories, size, good (optional, True = offshore good firm)] (id = buyers.NEWGEN_FIRST + index)

@@ -23,8 +23,8 @@ class DefInputHandler(InputHandler):
 def get_text() -> str:
     out = ""
     header = False
-    for b, kind in sorted(events, key=lambda e: e[1] != "bankrupt"):
-        if kind != "bankrupt" and not header:
+    for b, kind in sorted(events, key=lambda e: e[1] not in ("bankrupt", "embargo", "exclusive", "exclusive_voluntary")):
+        if kind in ("raid", "buyout", "absorbed") and not header:
             out += ("\n" if out else "") + "SKELL MOVED AGAINST A FIRM THAT WORKED AGAINST ITS INTERESTS:\n"
             header = True
         n = buyers.name(b).upper()
@@ -35,6 +35,11 @@ def get_text() -> str:
             out += f"  {n} WAS RAIDED AND IS GONE. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
         elif kind == "bankrupt":
             out += f"  {n} WENT BANKRUPT. YOUR SHARES ARE WORTHLESS. A NEW FIRM WILL FILL THE GAP SOON.\n"
+        elif kind == "embargo":
+            out += f"  SENTINEL BLOCKED THE TRANSPORT OF {n}. IT WILL BE SHORT OF SUPPLIES FOR A FEW REPORTS AND IS MORE LIKELY TO GET INTO TROUBLE.\n"
+        elif kind in ("exclusive", "exclusive_voluntary"):
+            out += (f"  RUMOR: {n} IS SAID TO BE TIED TO SKELL BY AN EXCLUSIVE CONTRACT. IT SEEMS TO PAY LESS, SHARE ITS GROWTH AND NO LONGER SUPPLY OTHER FIRMS.\n"
+                    "    SOME SAY SKELL THREATENED IT, OTHERS SAY IT SOUGHT PROTECTION. NOBODY CAN CONFIRM WHICH.\n")
         elif kind == "absorbed":
             out += f"  {n} WAS DRAINED BY SKELL OVER THE LAST REPORTS AND IS GONE. YOUR SHARES ARE WORTHLESS.\n"
         else:

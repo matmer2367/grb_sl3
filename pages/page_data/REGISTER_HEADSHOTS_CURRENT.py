@@ -92,6 +92,7 @@ class DefInputHandler(InputHandler):
             RMU_FIRM_FOUNDED.next_id = RMU_SELL_SUMMARY.next_id
             RMU_SELL_SUMMARY.next_id = "RMU_FIRM_FOUNDED"
         takeovers = functions.skell_takeover_roll()
+        takeovers += [e for e in functions.giants_counter_roll() if not any(t[0] == e[0] for t in takeovers)]
         takeovers += functions.firm_crisis_roll()
         functions.found_replacement_firms()
         if takeovers:
