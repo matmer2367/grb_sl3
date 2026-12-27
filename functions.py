@@ -773,15 +773,15 @@ def convert_sell_scorepoints_str_list(input: str, multiplier: int) -> list:
         res.append((score_code, value))
     return res
 
-def add_sell_values_to_score_surpluses(buyer_i: int = -1) -> list:
-    '''Pays the selling cart at the chosen buyer (-1 = best price per item). Returns [(item id, amount, buyer, moral code, moral value)].'''
-    d = localdata.selling_cart
+def add_sell_values_to_score_surpluses() -> list:
+    '''Pays the market cart, every row at the buyer it was added with (-1 = best price). Returns [(item id, amount, buyer, moral code, moral value)].'''
+    d = localdata.market_cart
     drlen = localdata.SELLING_CART_R_LENGHT
     out = []
     for i in range(d.__len__() // drlen):
         read_item_id = d[i*drlen+localdata.SELLING_CART_ITEM_ID]
         read_item_amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
-        b, vals, mcode, mval = get_item_sell_offer(read_item_id, read_item_amount, buyer_i)
+        b, vals, mcode, mval = get_item_sell_offer(read_item_id, read_item_amount, d[i*drlen+localdata.SELLING_CART_BUYER])
         for score_code, value in vals:
             add_score_surplus(score_code, value)
         add_score_surplus(mcode, mval)
@@ -1172,7 +1172,7 @@ def rebel_died() -> None:
 # state that belongs to one character (everything else, like the round number, is shared)
 PERSONA_KEYS = [
     "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings", "acked_unlockings",
-    "team_offerings", "current_team_id", "current_rules_text", "selling_cart",
+    "team_offerings", "current_team_id", "current_rules_text", "market_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus",
@@ -1185,7 +1185,7 @@ def _fresh_persona() -> None:
     '''Empty state of a new person (same reset as after a real death).'''
     localdata.bivouac_region = -1
     for k in ("job_offerings", "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings", "acked_unlockings",
-              "team_offerings", "current_rules_text", "selling_cart", "current_teammates",
+              "team_offerings", "current_rules_text", "market_cart", "current_teammates",
               "weapons_confiscation_cart", "weapons_storage", "registered_outposts", "squads_alive",
               "inherited_conditions"):
         setattr(localdata, k, [])
@@ -1464,7 +1464,7 @@ SAVE_BACKUP_FILE = _os.path.join(app_dir(), "save_data.yml.bak")
 # (localdata attribute names that are persisted)
 SAVE_KEYS = [
     "score", "score_surpluses", "unlocking_scoretable", "unlockings", "changed_unlockings", "acked_unlockings",
-    "team_offerings", "current_team_id", "current_rules_text", "spawn_region", "selling_cart",
+    "team_offerings", "current_team_id", "current_rules_text", "spawn_region", "market_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",

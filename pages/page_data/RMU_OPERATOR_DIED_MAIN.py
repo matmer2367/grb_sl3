@@ -83,7 +83,7 @@ class DefInputHandler(InputHandler):
                 localdata.acked_unlockings = []
                 localdata.team_offerings = []
                 localdata.current_rules_text = []
-                localdata.selling_cart = []
+                localdata.market_cart = []
                 localdata.current_teammates = []
                 localdata.weapons_confiscation_cart = []
                 localdata.weapons_storage = []

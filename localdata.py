@@ -62,8 +62,9 @@ current_region = -1   # where the player stands right now (asked before a charac
 
 SELLING_CART_ITEM_ID = 0
 SELLING_CART_ITEM_AMOUNT = 1
-SELLING_CART_R_LENGHT = SELLING_CART_ITEM_AMOUNT+1
-selling_cart = []
+SELLING_CART_BUYER = 2   # buyer index fixed when the item was put into the cart (-1 = best price)
+SELLING_CART_R_LENGHT = SELLING_CART_BUYER+1
+market_cart = []
 
 WEAPONS_CONFISCATION_CART_C_WEAPON_INDEX = 0
 WEAPONS_CONFISCATION_CART_C_AMOUNT = 1

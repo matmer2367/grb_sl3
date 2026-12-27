@@ -1,22 +1,15 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 import functions, localdata
-from ..bcolors import bcolors
-from . import RMU_REGION_ASK
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "y":
-            if localdata.rebel_active:
-                # the rebel dies where he is: no region question, no revive price
-                self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
-                return
-            # first ask where the player is, the death screen then tells him where to teleport
-            RMU_REGION_ASK.title = "RESPAWN"
-            RMU_REGION_ASK.pr.color = bcolors.RED   # death: red
-            RMU_REGION_ASK.on_done = lambda: "RMU_OPERATOR_DIED_MAIN"
-            RMU_REGION_ASK.cancellable = False
-            self.next_prompt_id = "RMU_REGION_ASK"
+            # the dead person is gone with his bivouac: whoever plays on starts at the spawn region,
+            # so no region question and no stale bivouac/current region
+            localdata.bivouac_region = -1
+            localdata.current_region = -1
+            self.next_prompt_id = "RMU_OPERATOR_DIED_MAIN"
         if result.result == "n":
             self.next_prompt_id = "RMU_MENUE"
 

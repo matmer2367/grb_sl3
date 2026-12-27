@@ -12,9 +12,9 @@ CHART_HEIGHT = 7
 CHART_ROUNDS = 12
 
 current_search_text = ""
-buyer_choice = -1       # -1 = best price, otherwise the buyer index for everything sold in this visit
+buyer_choice = -1       # -1 = best price, otherwise the buyer index; applies only to items put into the cart afterwards
 chart_index = 0
-weapon_cart = []        # storage rows of the weapons chosen for sale (sold with C, reset with R)
+weapon_cart = {}        # storage row -> buyer index chosen when the weapon was put into the cart (sold with C, reset with R)
 sold_weapons = []       # weapons sold in this visit: (name, buyer, [(code, value)], moral code, moral value)
 
 class DefInputHandler(InputHandler):
@@ -35,9 +35,9 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_MARKET"
         if result.result == "c":
             # the sold items belong to the round that is being reported next (round_number + 1)
-            item_statistics.log_sold_items(localdata.selling_cart, localdata.SELLING_CART_R_LENGHT, localdata.round_number + 1)
+            item_statistics.log_sold_items(localdata.market_cart, localdata.SELLING_CART_R_LENGHT, localdata.round_number + 1)
             sold_items = get_sold_items_for_summary()
-            lines = functions.add_sell_values_to_score_surpluses(buyer_choice)
+            lines = functions.add_sell_values_to_score_surpluses()
             sell_weapon_cart()
             RMU_SELL_SUMMARY.sold_items = sold_items
             RMU_SELL_SUMMARY.sold_lines = [(buyers.name(b), mcode, mval) for (_, _, b, mcode, mval) in lines]
@@ -67,25 +67,25 @@ def sell_weapon(storage_row: int):
     if not (0 <= storage_row < localdata.weapons_storage.__len__() // localdata.WEAPONS_STORAGE_R_LENGTH):
         return
     if storage_row in weapon_cart:
-        weapon_cart.remove(storage_row)
+        del weapon_cart[storage_row]
     else:
-        weapon_cart.append(storage_row)
+        weapon_cart[storage_row] = buyer_choice
 
 def sell_weapon_cart():
     """Sells all weapons of the cart (highest row first, so the rows stay valid)."""
     sold_weapons.clear()
     for row in sorted(weapon_cart, reverse=True):
-        wid, b, vals, mcode, mval = functions.sell_weapon_from_storage(row, buyer_choice)
+        wid, b, vals, mcode, mval = functions.sell_weapon_from_storage(row, weapon_cart[row])
         sold_weapons.insert(0, (weapon_list.get_name(wid), b, vals, mcode, mval))
     weapon_cart.clear()
 
 def get_item_cart_amount(item_id: int) -> int:
-    d = localdata.selling_cart
+    d = localdata.market_cart
     drlen = localdata.SELLING_CART_R_LENGHT
     amount = 0
     for i in range(d.__len__() // drlen):
         if d[i*drlen+localdata.SELLING_CART_ITEM_ID] == item_id:
-            amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
+            amount += d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
     return amount
 
 def item_matches_search(item_id: int) -> bool:
@@ -121,7 +121,7 @@ def get_buyers_str() -> str:
         kind = f"{bcolors.GREEN}GOOD{bcolors.ENDC}" if buyers.is_good(b) else f"{bcolors.RED}EVIL{bcolors.ENDC}"
         out += f"{mark} {buyers.name(b):<22} {kind}  {buyers.text(b)}\n"
     sel = "BEST PRICE" if buyer_choice < 0 else buyers.name(buyer_choice)
-    out += f"SELECTED BUYER: {sel}  (GOOD BUYERS: +{int(buyers.MORAL_SURCHARGE*100)}% LB, EVIL: +{int(buyers.MORAL_SURCHARGE*100)}% BR)\n"
+    out += f"SELECTED BUYER (FOR ITEMS ADDED NEXT): {sel} (GOOD BUYERS: +{int(buyers.MORAL_SURCHARGE*100)}% LB, EVIL: +{int(buyers.MORAL_SURCHARGE*100)}% BR)\n"
     return out
 
 def get_demand_str() -> str:
@@ -205,35 +205,34 @@ def get_weapons_str() -> str:
     return fmt(heads) + "\n" + "".join(fmt(r) + "\n" for r in rows)
 
 def get_cart_str() -> str:
-    d = localdata.selling_cart
+    d = localdata.market_cart
     drlen = localdata.SELLING_CART_R_LENGHT
     out = ""
     for i in range(d.__len__() // drlen):
         iid = d[i*drlen+localdata.SELLING_CART_ITEM_ID]
         amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
-        b, vals, mcode, mval = functions.get_item_sell_offer(iid, amount, buyer_choice)
+        b, vals, mcode, mval = functions.get_item_sell_offer(iid, amount, d[i*drlen+localdata.SELLING_CART_BUYER])
         price = ",".join(f"{c}:{v}" for c, v in vals)
         out += f"{amount}x {items.data[iid*items.R_LENGTH+items.C_NAME]}: {price} (+{mval} {mcode}) -> {buyers.name(b)}\n"
     for row in sorted(weapon_cart):
         wid = localdata.weapons_storage[row*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
-        b, vals, mcode, mval = functions.get_weapon_sell_offer(row, buyer_choice)
+        b, vals, mcode, mval = functions.get_weapon_sell_offer(row, weapon_cart[row])
         out += f"{weapon_list.get_name(wid)}: {','.join(f'{c}:{v}' for c, v in vals)} (+{mval} {mcode}) -> {buyers.name(b)}\n"
     return out if out != "" else "(EMPTY)\n"
 
 def add_to_sell_item(item_id: int):
     if item_id >= items.data.__len__() // items.R_LENGTH or item_is_permitted_to_buy(item_id):
         return
-    d = localdata.selling_cart
+    d = localdata.market_cart
     drlen = localdata.SELLING_CART_R_LENGHT
     for i in range(d.__len__() // drlen):
-        if item_id == d[i*drlen+localdata.SELLING_CART_ITEM_ID]:
+        if item_id == d[i*drlen+localdata.SELLING_CART_ITEM_ID] and buyer_choice == d[i*drlen+localdata.SELLING_CART_BUYER]:
             d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT] += 1
             return
-    d.append(item_id)
-    d.append(1)
+    d.extend([item_id, 1, buyer_choice])
 
 def get_sold_items_for_summary() -> list:
-    d = localdata.selling_cart
+    d = localdata.market_cart
     drlen = localdata.SELLING_CART_R_LENGHT
     return [
         (items.data[d[i*drlen+localdata.SELLING_CART_ITEM_ID]*items.R_LENGTH+items.C_NAME], d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT])
@@ -241,7 +240,7 @@ def get_sold_items_for_summary() -> list:
     ]
 
 def reset_sell_card():
-    localdata.selling_cart.clear()
+    localdata.market_cart.clear()
     weapon_cart.clear()
 
 def get_market_str() -> str:
@@ -259,7 +258,7 @@ def get_market_str() -> str:
         "CART:\n" + get_cart_str() + thin + "\n"
         f"{bcolors.YELLOW}(NOTICE: SELL ALL THE ITEMS INGAME BEFORE PRESSING CONTINUE; WEAPONS ARE SOLD WITH CONTINUE){bcolors.ENDC}\n"
         "TYPE IN NUMBER: ITEM ID ADDS TO THE CART, NUMBER FROM 100 ADDS/REMOVES THAT STORED WEAPON\n"
-        "TYPE B TO CHANGE THE BUYER, T FOR ANOTHER CHART, R TO RESET THE CART\n"
+        "TYPE B TO CHANGE THE BUYER (FOR ITEMS ADDED AFTERWARDS), T FOR ANOTHER CHART, R TO RESET THE CART\n"
         "TYPE TEXT TO SEARCH (NAME OR TYPE):\n"
         f"{weapon_list.search_field_str(current_search_text)}\n"
         "(EMPTY TEXT CLEARS THE SEARCH)\n"
