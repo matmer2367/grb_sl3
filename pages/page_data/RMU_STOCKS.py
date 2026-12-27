@@ -44,15 +44,25 @@ def change_str(b: int) -> str:
     prev = functions.get_stock_price(b, cur - 1)
     return f"{(functions.get_stock_price(b) / prev - 1) * 100:+5.1f}%"
 
+def status_str(b: int) -> str:
+    tags = []
+    if functions.is_firm_in_crisis(b):
+        tags.append("CRISIS")
+    if str(b) in localdata.firm_exclusive:
+        tags.append("EXCL?")
+    if localdata.round_number < localdata.firm_embargo.get(str(b), 0):
+        tags.append("EMBARGO")
+    return ",".join(tags)
+
 def get_table_str() -> str:
-    heads = ["[NO.]", "FIRM", "SIZE", "STOCK PRICE", "CHANGE"]
+    heads = ["[NO.]", "FIRM", "SIZE", "PRICE", "CHANGE", "STATUS"]
     rows = []
     for b in functions.get_active_buyers():
         mark = ">" if b == selected else " "
-        rows.append([f"{mark}[{b+1}]", buyers.name(b) + (" (CRISIS)" if functions.is_firm_in_crisis(b) else "") + (" (EXCLUSIVE?)" if str(b) in localdata.firm_exclusive else "") + (" (EMBARGO)" if localdata.round_number < localdata.firm_embargo.get(str(b), 0) else ""), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b)])
-    w = [max(len(heads[c]), *(len(r[c]) for r in rows)) for c in range(5)]
+        rows.append([f"{mark}[{b+1}]", buyers.name(b), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b), status_str(b)])
+    w = [max(len(heads[c]), *(len(r[c]) for r in rows)) for c in range(6)]
     def fmt(cells):
-        return " ".join([cells[0].ljust(w[0]), cells[1].ljust(w[1]), cells[2].rjust(w[2]), cells[3].rjust(w[3]), cells[4].rjust(w[4])])
+        return " ".join([cells[0].ljust(w[0]), cells[1].ljust(w[1]), cells[2].rjust(w[2]), cells[3].rjust(w[3]), cells[4].rjust(w[4]), cells[5].ljust(w[5])]).rstrip()
     return fmt(heads) + "\n" + "".join(fmt(r) + "\n" for r in rows)
 
 def get_chart_str() -> str:
@@ -80,17 +90,15 @@ def get_shares_str() -> str:
     b = selected if functions.firm_exists(selected) else 0
     own = functions.get_shares(b)
     have = ", ".join(f"{k}:{functions.get_score_value(k)}" for k in buyers.share_scores(b))
-    out = (f"YOUR SHARES IN {buyers.name(b).upper()}: {own}%\n"
-           f"PER 1%  BUY: {functions.price_to_str(functions.get_share_price(b))}"
-           f"   SELL: {functions.price_to_str(functions.get_share_sell_price(b))}   (YOU HAVE {have})\n")
+    out = (f"{buyers.name(b).upper()}: YOU OWN {own}%   PER 1%  BUY {functions.price_to_str(functions.get_share_price(b))}"
+           f"  SELL {functions.price_to_str(functions.get_share_sell_price(b))}  (HAVE {have})\n")
     if b >= 2:
-        out += (f"AUTONOMY: {100 - own}% (THE MORE SHARES YOU OWN, THE MORE THE FIRM DEPENDS ON YOU)\n"
-                f"YIELD OF WHAT IT PRODUCES AND INVESTS ON ITS OWN, PER REPORT: "
+        out += (f"AUTONOMY {100 - own}%   YIELD PER REPORT: "
                 f"{functions.price_to_str(functions.split_yield(b, functions.get_autonomous_yield(b))) or 'NONE'}\n")
     mine = functions.get_player_firms()
     out += "YOUR FIRMS: " + (", ".join(f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine) if mine else "NONE") + "\n"
     if functions.get_own_firm() == b:
-        out += f"YOU ARE EMPLOYED HERE. MORE THAN {buyers.MANAGER_SHARE}% OF THE SHARES MAKE YOU A MANAGER OF THIS FIRM.\n"
+        out += f"EMPLOYED HERE. OVER {buyers.MANAGER_SHARE}% = MANAGER.\n"
     return out
 
 def get_stocks_str() -> str:
@@ -101,10 +109,8 @@ def get_stocks_str() -> str:
         + get_table_str() + thin + "\n"
         + get_chart_str() + thin + "\n"
         + get_shares_str() + thin + "\n"
-        "SIZE GROWS WITH LONG SUPPLY OF WHAT A FIRM DEMANDS (PAID VALUE COUNTS, LOW DEMAND = LESS GROWTH).\n"
-        "THE STOCK PRICE FOLLOWS THE SIZE AND FLUCTUATES WITH THE MARKET EVERY REPORT.\n"
-        f"[B] BUY {SHARE_STEP}%  [V] SELL {SHARE_STEP}%  (SHARES FEED THE FIRM AND PAY A SMALL DIVIDEND EVERY REPORT)\n"
-        "TYPE A NUMBER TO SHOW THAT FIRM, Q TO GO BACK TO THE STOCK MARKET\n"
+        f"[B] BUY {SHARE_STEP}%  [V] SELL {SHARE_STEP}%\n"
+        "[NUMBER] SHOW FIRM  [Q] BACK\n"
     )
 
 #mandatory
