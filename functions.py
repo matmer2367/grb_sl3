@@ -782,6 +782,7 @@ def add_sell_values_to_score_surpluses() -> list:
         read_item_id = d[i*drlen+localdata.SELLING_CART_ITEM_ID]
         read_item_amount = d[i*drlen+localdata.SELLING_CART_ITEM_AMOUNT]
         b, vals, mcode, mval = get_item_sell_offer(read_item_id, read_item_amount, d[i*drlen+localdata.SELLING_CART_BUYER])
+        book_market_sale(b, get_item_category(read_item_id), sum(v for _, v in convert_sell_scorepoints_str_list(items.data[read_item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS], read_item_amount)))
         for score_code, value in vals:
             add_score_surplus(score_code, value)
         add_score_surplus(mcode, mval)
@@ -801,20 +802,46 @@ def get_demand_factor(buyer_i: int, category: str, round_no: int = None) -> floa
     rng = random.Random(f"{localdata.round_number if round_no is None else round_no}-{buyer_i}-{category}")
     return buyers.category_factor(buyer_i, category) * (0.85 + rng.random() * 0.30)
 
-def get_best_factor_history(category: str, rounds: int = 12) -> list:
-    '''Best price factor of a category in the last rounds (oldest first), for the market chart.'''
+def get_best_factor_history(category: str, rounds: int = 12, buyer_i: int = -1) -> list:
+    '''Price factor of a category in the last rounds (oldest first), for the market chart: of the given buyer,
+    or the best offer of all buyers (buyer_i -1).'''
     cur = localdata.round_number
-    return [max(get_demand_factor(b, category, r) for b in range(buyers.count())) for r in range(max(0, cur-rounds+1), cur+1)]
+    rs = range(max(0, cur-rounds+1), cur+1)
+    if 0 <= buyer_i < buyers.count():
+        return [get_demand_factor(buyer_i, category, r) for r in rs]
+    return [max(get_demand_factor(b, category, r) for b in range(buyers.count())) for r in rs]
 
-def get_best_buyer(category: str) -> tuple:
-    best = max(range(buyers.count()), key=lambda b: (get_demand_factor(b, category), -b))
-    return best, get_demand_factor(best, category)
+def get_saturation_factor(buyer_i: int, category: str, base_value: float = 0) -> float:
+    '''Price factor (<= 1) from what was sold lately to this buyer in this category. The bigger the buyer, the less a sale matters.
+    base_value = value of the sale itself (its middle counts, so a big sale is cheaper on average).'''
+    sold = localdata.market_saturation.get(f"{buyer_i},{category}", 0)
+    return 1 / (1 + (sold + base_value / 2) / buyers.size(buyer_i))
 
-def resolve_buyer(category: str, buyer_i: int) -> tuple:
-    '''buyer_i -1 = best price. Returns (buyer index, factor).'''
+def book_market_sale(buyer_i: int, category: str, base_value: float) -> None:
+    k = f"{buyer_i},{category}"
+    localdata.market_saturation[k] = localdata.market_saturation.get(k, 0) + base_value
+
+def recover_market_saturation() -> None:
+    '''After each report the buyers recover a part of their demand.'''
+    for k in list(localdata.market_saturation):
+        v = localdata.market_saturation[k] * buyers.SATURATION_RECOVERY
+        if v < 1:
+            del localdata.market_saturation[k]
+        else:
+            localdata.market_saturation[k] = v
+
+def get_price_factor(buyer_i: int, category: str, base_value: float = 0) -> float:
+    return get_demand_factor(buyer_i, category) * get_saturation_factor(buyer_i, category, base_value)
+
+def get_best_buyer(category: str, base_value: float = 0) -> tuple:
+    best = max(range(buyers.count()), key=lambda b: (get_price_factor(b, category, base_value), -b))
+    return best, get_price_factor(best, category, base_value)
+
+def resolve_buyer(category: str, buyer_i: int, base_value: float = 0) -> tuple:
+    '''buyer_i -1 = best price. Returns (buyer index, factor incl. saturation).'''
     if buyer_i < 0 or buyer_i >= buyers.count():
-        return get_best_buyer(category)
-    return buyer_i, get_demand_factor(buyer_i, category)
+        return get_best_buyer(category, base_value)
+    return buyer_i, get_price_factor(buyer_i, category, base_value)
 
 def _moral_surcharge(buyer_i: int, total_value: int) -> tuple:
     code = "LB" if buyers.is_good(buyer_i) else "BR"
@@ -822,8 +849,10 @@ def _moral_surcharge(buyer_i: int, total_value: int) -> tuple:
 
 def get_item_sell_offer(item_id: int, amount: int, buyer_i: int) -> tuple:
     '''(buyer index, [(code, value)], moral code, moral value) for amount items.'''
-    b, factor = resolve_buyer(get_item_category(item_id), buyer_i)
-    vals = [(c, int(round(v * factor))) for c, v in convert_sell_scorepoints_str_list(items.data[item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS], amount)]
+    cat = get_item_category(item_id)
+    base = convert_sell_scorepoints_str_list(items.data[item_id*items.R_LENGTH+items.C_SELL_SCOREPOINTS], amount)
+    b, factor = resolve_buyer(cat, buyer_i, sum(v for _, v in base))
+    vals = [(c, int(round(v * factor))) for c, v in base]
     mcode, mval = _moral_surcharge(b, sum(v for _, v in vals))
     return b, vals, mcode, mval
 
@@ -834,19 +863,21 @@ def get_weapon_sell_offer(storage_index: int, buyer_i: int) -> tuple:
     r = localdata.WEAPONS_STORAGE_R_LENGTH
     row = localdata.weapons_storage[storage_index*r:(storage_index+1)*r]
     wid = row[localdata.WEAPONS_STORAGE_C_WEAPON_ID]
-    b, factor = resolve_buyer(get_weapon_category(wid), buyer_i)
     upgrades = row[localdata.WEAPONS_STORAGE_C_ASSAULT_LVL] + row[localdata.WEAPONS_STORAGE_C_ACCURACY_LVL] + row[localdata.WEAPONS_STORAGE_C_STEALTH_LVL]
-    total_factor = 0.5 * WEAPON_STATE_SELL_FACTOR.get(row[localdata.WEAPONS_STORAGE_C_WEAPON_STATE], 0.8) * (1 + 0.1 * upgrades) * factor
+    own_factor = 0.5 * WEAPON_STATE_SELL_FACTOR.get(row[localdata.WEAPONS_STORAGE_C_WEAPON_STATE], 0.8) * (1 + 0.1 * upgrades)
     price = RessourcePrice(weapons.data[wid*weapons.R_LENGTH+weapons.C_RESSOURCE_PRICE]).dict_pricelist
-    vals = [(c, max(1, int(round(v * total_factor)))) for c, v in price.items()]
+    base_value = sum(price.values()) * own_factor
+    b, factor = resolve_buyer(get_weapon_category(wid), buyer_i, base_value)
+    vals = [(c, max(1, int(round(v * own_factor * factor)))) for c, v in price.items()]
     mcode, mval = _moral_surcharge(b, sum(v for _, v in vals))
-    return b, vals, mcode, mval
+    return b, vals, mcode, mval, base_value
 
 def sell_weapon_from_storage(storage_index: int, buyer_i: int) -> tuple:
     '''Sells one stored weapon, credits the score surpluses. Returns (weapon id, buyer index, [(code, value)], moral code, moral value).'''
     r = localdata.WEAPONS_STORAGE_R_LENGTH
     wid = localdata.weapons_storage[storage_index*r+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
-    b, vals, mcode, mval = get_weapon_sell_offer(storage_index, buyer_i)
+    b, vals, mcode, mval, base_value = get_weapon_sell_offer(storage_index, buyer_i)
+    book_market_sale(b, get_weapon_category(wid), base_value)
     for c, v in vals:
         add_score_surplus(c, v)
     add_score_surplus(mcode, mval)
@@ -1468,7 +1499,7 @@ SAVE_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
-    "cosmetic_id_version", "round_number",
+    "cosmetic_id_version", "round_number", "market_saturation",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
     "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]

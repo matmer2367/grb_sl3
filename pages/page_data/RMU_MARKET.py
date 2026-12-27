@@ -143,7 +143,7 @@ def cat_label(cat: str) -> str:
 
 def get_chart_str() -> str:
     cat = CHART_CATEGORIES[chart_index]
-    hist = functions.get_best_factor_history(cat, CHART_ROUNDS)
+    hist = functions.get_best_factor_history(cat, CHART_ROUNDS, buyer_choice)
     lo, hi = min(hist + [0.8]), max(hist + [1.2])
     rows = []
     for r in range(CHART_HEIGHT):
@@ -152,11 +152,14 @@ def get_chart_str() -> str:
         for v in hist:
             nearest = round((hi - v) / (hi - lo) * (CHART_HEIGHT - 1))
             line += " * " if nearest == r else " . " if r == CHART_HEIGHT // 2 else "   "
-        rows.append(f"{(level - 1) * 100:+4.0f}% |{line}")
-    first = localdata.round_number - hist.__len__() + 1
+        last_row = round((hi - hist[-1]) / (hi - lo) * (CHART_HEIGHT - 1))
+        now = f"<- NOW {(hist[-1] - 1) * 100:+.0f}%" if last_row == r else ""
+        rows.append(f"{(level - 1) * 100:+4.0f}% |{line}{now}")
+    first = localdata.round_number - hist.__len__() + 2   # the last point is the price of the report that comes next (header: REPORT n+1)
     axis = "      +" + "---" * hist.__len__()
     labels = "       " + "".join(f"{(first + i) % 100:>2} " for i in range(hist.__len__()))
-    return f"PRICE CHART {cat_label(cat)} (BEST OFFER, LAST {hist.__len__()} REPORTS)   [t] NEXT CATEGORY\n" + "\n".join(rows) + f"\n{axis}\n{labels}\n"
+    who = "BEST OFFER" if buyer_choice < 0 else buyers.name(buyer_choice).upper()
+    return f"PRICE CHART {cat_label(cat)} ({who}, LAST {hist.__len__()} REPORTS)   [t] NEXT CATEGORY\n" + "\n".join(rows) + f"\n{axis}\n{labels}\n"
 
 def get_items_str() -> str:
     permitted_ids = get_permitted_buy_ids()
@@ -193,7 +196,7 @@ def get_weapons_str() -> str:
         if not weapon_list.matches_search(wid, current_search_text):
             continue
         state = state_names.get(localdata.weapons_storage[row*r+localdata.WEAPONS_STORAGE_C_WEAPON_STATE], "?")
-        b, vals, _, _ = functions.get_weapon_sell_offer(row, buyer_choice)
+        b, vals, _, _, _ = functions.get_weapon_sell_offer(row, buyer_choice)
         price = ",".join(f"{c}:{v}" for c, v in vals)
         rows.append([f"[{WEAPON_NUMBER_OFFSET+row:>3}]", weapon_list.get_name(wid), state, price, buyers.name(b), "IN CART" if row in weapon_cart else ""])
     if not rows:
@@ -216,7 +219,7 @@ def get_cart_str() -> str:
         out += f"{amount}x {items.data[iid*items.R_LENGTH+items.C_NAME]}: {price} (+{mval} {mcode}) -> {buyers.name(b)}\n"
     for row in sorted(weapon_cart):
         wid = localdata.weapons_storage[row*localdata.WEAPONS_STORAGE_R_LENGTH+localdata.WEAPONS_STORAGE_C_WEAPON_ID]
-        b, vals, mcode, mval = functions.get_weapon_sell_offer(row, weapon_cart[row])
+        b, vals, mcode, mval, _ = functions.get_weapon_sell_offer(row, weapon_cart[row])
         out += f"{weapon_list.get_name(wid)}: {','.join(f'{c}:{v}' for c, v in vals)} (+{mval} {mcode}) -> {buyers.name(b)}\n"
     return out if out != "" else "(EMPTY)\n"
 

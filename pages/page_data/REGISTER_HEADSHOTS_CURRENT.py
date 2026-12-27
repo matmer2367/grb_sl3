@@ -74,6 +74,7 @@ class DefInputHandler(InputHandler):
         functions.unblock_unlockings()
 
         localdata.round_number += 1
+        functions.recover_market_saturation()
 
         fill_sell_summary(scores_before, surpluses)
         functions.clear_temp_values()

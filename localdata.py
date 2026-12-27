@@ -117,6 +117,7 @@ cqc_surplus = 0
 
 # number of reported rounds (every finished headshots report); used by the item statistics
 round_number = 0
+market_saturation = {}  # "buyer,category" -> base value sold lately (global, both characters trade on the same market)
 
 kills_surplus = 0
 headshots_surplus = 0
