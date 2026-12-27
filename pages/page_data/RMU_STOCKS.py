@@ -49,7 +49,7 @@ def get_table_str() -> str:
     rows = []
     for b in functions.get_active_buyers():
         mark = ">" if b == selected else " "
-        rows.append([f"{mark}[{b+1}]", buyers.name(b), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b)])
+        rows.append([f"{mark}[{b+1}]", buyers.name(b) + (" (CRISIS)" if functions.is_firm_in_crisis(b) else ""), f"{functions.get_firm_size(b):.0f}", f"{functions.get_stock_price(b):.1f}", change_str(b)])
     w = [max(len(heads[c]), *(len(r[c]) for r in rows)) for c in range(5)]
     def fmt(cells):
         return " ".join([cells[0].ljust(w[0]), cells[1].ljust(w[1]), cells[2].rjust(w[2]), cells[3].rjust(w[3]), cells[4].rjust(w[4])])
@@ -128,4 +128,4 @@ pr = console_prompt.Cons_Prompt(
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(1, buyers.MAX_COUNT), userInput.CharCondition("b"), userInput.CharCondition("v")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(1, 99), userInput.CharCondition("b"), userInput.CharCondition("v")]}

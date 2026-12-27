@@ -21,14 +21,20 @@ class DefInputHandler(InputHandler):
         pass
 
 def get_text() -> str:
-    out = "SKELL MOVED AGAINST A FIRM THAT WORKED AGAINST ITS INTERESTS:\n"
-    for b, kind in events:
+    out = ""
+    header = False
+    for b, kind in sorted(events, key=lambda e: e[1] != "bankrupt"):
+        if kind != "bankrupt" and not header:
+            out += ("\n" if out else "") + "SKELL MOVED AGAINST A FIRM THAT WORKED AGAINST ITS INTERESTS:\n"
+            header = True
         n = buyers.name(b).upper()
         mine = functions.get_shares(b)
-        if kind == "raid" and b >= buyers.NEWGEN_FIRST:
+        if kind == "raid" and b >= buyers.NEWGEN_FIRST and not buyers.is_offshore(b):
             out += f"  {n} WAS A COVERT FIRM. IT WAS EXPOSED AND RAIDED. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
         elif kind == "raid":
             out += f"  {n} WAS RAIDED AND IS GONE. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
+        elif kind == "bankrupt":
+            out += f"  {n} WENT BANKRUPT. YOUR SHARES ARE WORTHLESS. A NEW FIRM WILL FILL THE GAP SOON.\n"
         elif kind == "absorbed":
             out += f"  {n} WAS DRAINED BY SKELL OVER THE LAST REPORTS AND IS GONE. YOUR SHARES ARE WORTHLESS.\n"
         else:

@@ -808,6 +808,9 @@ def get_demand_factor(buyer_i: int, category: str, round_no: int = None) -> floa
     rng = random.Random(f"{localdata.round_number if round_no is None else round_no}-{buyer_i}-{category}")
     f = buyers.category_factor(buyer_i, category) * (0.85 + rng.random() * 0.30) * get_growth_pressure(buyer_i, round_no)
     f *= get_competition_factor(buyer_i, category, round_no)
+    if buyer_i >= 2 and buyers.is_good(buyer_i) and str(buyer_i) not in localdata.firms_taken:
+        growth = max(0.0, get_firm_size(buyer_i, round_no) / buyers.size(buyer_i) - 1)
+        f *= 1 - buyers.GIANT_PRICE_PRESSURE * min(1.0, growth / (buyers.GIANT_PRESSURE_RATIO - 1))   # the big ones undercut growing good firms
     if localdata.firm_penalty.get(str(buyer_i), 0) > 0:
         f *= buyers.PENALTY_DEMAND   # hidden consequence of a betrayed firm
     return f
@@ -898,6 +901,8 @@ def grow_by_delivery(buyer_i: int, category: str, paid_value: float) -> None:
     total = sum(get_firm_size(b) for b in group)
     for b in group:
         grow_buyer(b, paid_value * get_firm_size(b) / total)
+        if paid_value > 0:
+            localdata.firm_supplied[str(b)] = localdata.round_number
 
 # ---- shares ----
 def split_by_share_scores(buyer_i: int, total: float, up: bool = True) -> dict:
@@ -979,10 +984,8 @@ def skell_takeover_roll() -> list:
     '''Called at each report: Skell may take over good firms that compete with it. Returns [(firm, "raid"|"buyout"|"absorbed")]. Bought firms are drained at every report until absorbed.
     Raid: the firm is gone with the shares of the player. Buyout: the firm turns evil, the player keeps the shares.'''
     events = newgen_discovery_roll()
-    if localdata.firms_dissolved:
-        return events
     for b in get_active_buyers():
-        if 2 <= b < buyers.NEWGEN_FIRST and str(b) in localdata.firms_taken:
+        if b >= 2 and str(b) in localdata.firms_taken:
             # vampire: Skell sucks the bought firm dry, the value moves to Skell
             size = get_firm_size(b)
             value = size * buyers.DRAIN_RATE
@@ -994,20 +997,48 @@ def skell_takeover_roll() -> list:
                 localdata.firm_penalty.pop(str(b), None)
                 events.append((b, "absorbed"))
     for b in get_active_buyers():
-        if b < 2 or b >= buyers.NEWGEN_FIRST or not is_good_firm(b) or str(b) in localdata.firms_taken:
+        if b < 2 or (b >= buyers.NEWGEN_FIRST and not buyers.is_offshore(b)) or not is_good_firm(b) or str(b) in localdata.firms_taken:
             continue
         size = get_firm_size(b)
-        if random.random() >= buyers.takeover_chance(b, size):
+        declined = str(b) in localdata.firms_declined
+        chance = buyers.takeover_chance(b, size)
+        if is_substitute_supplier(b):
+            chance = chance * buyers.SUPPLY_CUT_FACTOR if buyers.is_offshore(b) else max(chance * buyers.SUPPLY_CUT_FACTOR, buyers.SUPPLY_CUT_CHANCE)
+        if declined:
+            chance = max(chance, buyers.DECLINED_RAID_CHANCE)
+        if random.random() >= chance:
             continue
-        if buyers.is_military_or_tech(b) or random.random() < buyers.raid_share(size):
+        if declined or buyers.is_military_or_tech(b) or random.random() < buyers.raid_share(size):
             localdata.firms_raided[str(b)] = localdata.round_number
             localdata.shares.pop(str(b), None)
             localdata.firm_penalty.pop(str(b), None)
+            localdata.firms_declined.pop(str(b), None)
             events.append((b, "raid"))
+        elif get_shares(b) > 0:
+            events.append((b, "offer"))   # the player decides: accept_skell_offer / decline_skell_offer
         else:
             localdata.firms_taken[str(b)] = localdata.round_number
             events.append((b, "buyout"))
     return events
+
+def get_skell_offer_value(b: int) -> dict:
+    '''What Skell pays for all shares of the player in firm b: full share value plus a surcharge (no spread).'''
+    value = get_stock_price(b) / 100 * get_shares(b) * (1 + buyers.OFFER_SURCHARGE)
+    return split_by_share_scores(b, value, False)
+
+def accept_skell_offer(b: int) -> None:
+    '''The player sells: pays out, BR for helping Skell, the firm turns evil (drained from then on).'''
+    value = get_stock_price(b) / 100 * get_shares(b)
+    for k, v in get_skell_offer_value(b).items():
+        add_score_surplus(k, v)
+    add_score_surplus("BR", value * buyers.MORAL_SURCHARGE)
+    localdata.shares.pop(str(b), None)
+    localdata.firm_penalty.pop(str(b), None)
+    localdata.firms_taken[str(b)] = localdata.round_number
+
+def decline_skell_offer(b: int) -> None:
+    '''The player refuses: the firm stays good but Skell will raid it with a raised chance.'''
+    localdata.firms_declined[str(b)] = localdata.round_number
 
 def newgen_discovery_roll() -> list:
     '''Covert newgen firms may be exposed; Skell always raids them. An exposure makes the other newgen firms easier to find for NEWGEN_BOOST_REPORTS reports (restarts with every further exposure).'''
@@ -1015,7 +1046,7 @@ def newgen_discovery_roll() -> list:
     cap = buyers.NEWGEN_SIZE_CAP * get_firm_size(0)
     boost = buyers.NEWGEN_BOOST if localdata.round_number <= localdata.newgen_boost_until else 1
     for b in get_active_buyers():
-        if b < buyers.NEWGEN_FIRST:
+        if b < buyers.NEWGEN_FIRST or buyers.is_offshore(b):
             continue
         chance = min(0.95, (buyers.NEWGEN_DISCOVERY_BASE + buyers.NEWGEN_DISCOVERY_SIZE * min(1.0, get_firm_size(b) / cap)) * boost)
         if random.random() < chance:
@@ -1032,7 +1063,8 @@ def spawn_newgen_firms() -> None:
         return
     if localdata.newgen_target <= 0:
         localdata.newgen_target = random.randint(2, buyers.NEWGEN_MAX)
-    if len(localdata.newgen_firms) >= localdata.newgen_target:
+    spawn_offshore_firm()
+    if sum(1 for r in localdata.newgen_firms if len(r) < 5 or not r[4]) >= localdata.newgen_target:
         return
     keys = ["W%d" % t for t in (weapon_types.SMG, weapon_types.SNR, weapon_types.DMR, weapon_types.ASR, weapon_types.LMG, weapon_types.STG, weapon_types.GRL, weapon_types.HDG)] + ["TCH"]
     cats = {k: round(random.uniform(1.05, 1.3), 2) for k in random.sample(keys, random.randint(3, 4))}
@@ -1049,6 +1081,89 @@ def spawn_newgen_firms() -> None:
     localdata.newgen_firms.append([nm, buyers.NEWGEN_TEXT, cats, random.randrange(150, 251, 10)])
     buyers.rebuild(localdata.newgen_firms)
     localdata.firms_founded[str(buyers.NEWGEN_FIRST + len(localdata.newgen_firms) - 1)] = localdata.round_number
+
+def spawn_offshore_firm(force: bool = False) -> None:
+    '''Good firms overseas appear after the raid aftermath too (silently); Skell's reach does not extend to them.
+    force = replacement for a bankrupt firm (no chance roll).'''
+    alive = sum(1 for b in range(buyers.NEWGEN_FIRST, buyers.count()) if buyers.is_offshore(b) and firm_exists(b))
+    if alive >= buyers.OFFSHORE_MAX:
+        return
+    if not force and random.random() >= buyers.OFFSHORE_SPAWN_CHANCE:
+        return
+    used = {buyers.name(b) for b in range(buyers.count())}
+    names = [n for n in buyers.OFFSHORE_NAMES if n not in used]
+    if not names:
+        base = random.choice(buyers.OFFSHORE_NAMES)
+        n = 2
+        while f"{base} {n}" in used:
+            n += 1
+        names = [f"{base} {n}"]
+    localdata.newgen_firms.append([random.choice(names), buyers.OFFSHORE_TEXT, dict(random.choice(buyers.OFFSHORE_CATS)), random.randrange(150, 251, 10), True])
+    buyers.rebuild(localdata.newgen_firms)
+    localdata.firms_founded[str(buyers.NEWGEN_FIRST + len(localdata.newgen_firms) - 1)] = localdata.round_number
+
+def firm_can_fail(b: int) -> bool:
+    '''Good firms on their own (not bought by Skell, not covert) can run into crisis and go bankrupt.'''
+    return b >= 2 and firm_exists(b) and buyers.is_good(b) and str(b) not in localdata.firms_taken and (b < buyers.NEWGEN_FIRST or buyers.is_offshore(b))
+
+def is_firm_in_crisis(b: int) -> bool:
+    return firm_can_fail(b) and get_firm_size(b) < buyers.CRISIS_WARN_RATIO * buyers.size(b)
+
+def has_substitute_supplier(b: int) -> bool:
+    '''A healthy good firm with an overlapping product interest can supply the firm instead of the player.'''
+    cur = localdata.round_number
+    mine = set(get_firm_interests(b))
+    for o in range(2, buyers.count()):
+        if o != b and firm_can_fail(o) and cur >= localdata.firm_crisis.get(str(o), 0) and not is_firm_in_crisis(o) \
+                and mine & set(get_firm_interests(o)):
+            return True
+    return False
+
+def is_substitute_supplier(b: int) -> bool:
+    '''Firm b currently supplies another good firm that gets no deliveries from the player (a target for Skell).'''
+    cur = localdata.round_number
+    mine = set(get_firm_interests(b))
+    for o in range(2, buyers.count()):
+        if o == b or not firm_can_fail(o):
+            continue
+        last = max(localdata.firm_supplied.get(str(o), 0), int(localdata.firms_founded.get(str(o), 0)))
+        if cur - last >= buyers.SUPPLY_REPORTS + buyers.SUBSTITUTE_DELAY and mine & set(get_firm_interests(o)):
+            return True
+    return False
+
+def firm_crisis_roll() -> list:
+    '''Called at each report: good firms may run into a crisis (random) or starve (no demand for a long time) and go bankrupt.
+    Bankrupt firms vanish with worthless shares, a new good firm replaces them after a few reports. Returns [(b, "bankrupt")].'''
+    events = []
+    cur = localdata.round_number
+    for b in range(2, buyers.count()):
+        if not firm_can_fail(b):
+            continue
+        k = str(b)
+        last = max(localdata.firm_supplied.get(k, 0), int(localdata.firms_founded.get(k, 0)))
+        gap = cur - last
+        unsupplied = gap >= buyers.SUPPLY_REPORTS and not (gap >= buyers.SUPPLY_REPORTS + buyers.SUBSTITUTE_DELAY and has_substitute_supplier(b))
+        chance = buyers.CRISIS_CHANCE_UNSUPPLIED if unsupplied else buyers.CRISIS_CHANCE   # no delivery: buys elsewhere, dearer, until a substitute supplier is found
+        if cur >= localdata.firm_crisis.get(k, 0) and random.random() < chance:
+            localdata.firm_crisis[k] = cur + random.randint(*buyers.CRISIS_LENGTH)   # independent of the player
+        if cur < localdata.firm_crisis.get(k, 0):
+            grow_buyer(b, -buyers.CRISIS_SHRINK * get_firm_size(b) * 1000 / (buyers.size(b) * buyers.growth_rate(b)))
+        if get_firm_size(b) < buyers.BANKRUPT_RATIO * buyers.size(b):
+            localdata.firms_raided[k] = cur
+            for d in (localdata.shares, localdata.firm_penalty, localdata.firms_declined, localdata.firm_crisis, localdata.firm_supplied):
+                d.pop(k, None)
+            localdata.firms_replace.append(cur + random.randint(*buyers.REPLACE_DELAY))
+            events.append((b, "bankrupt"))
+    return events
+
+def found_replacement_firms() -> None:
+    '''Called at each report: founds the good firms that replace bankrupt ones.'''
+    due = [r for r in localdata.firms_replace if r <= localdata.round_number]
+    if not due:
+        return
+    localdata.firms_replace = [r for r in localdata.firms_replace if r > localdata.round_number]
+    for _ in due:
+        spawn_offshore_firm(True)
 
 def get_player_firms() -> list:
     return [b for b in get_active_buyers() if b >= 2 and get_shares(b) > 0]
@@ -1094,7 +1209,7 @@ def get_buyer_growth(buyer_i: int, round_no: int = None) -> float:
 def get_firm_size(buyer_i: int, round_no: int = None) -> float:
     '''Firm size: base size, grown by long supply of what the firm demands.'''
     size = buyers.size(buyer_i) * (1 + buyers.growth_rate(buyer_i) * get_buyer_growth(buyer_i, round_no) / 1000)
-    if buyer_i >= buyers.NEWGEN_FIRST:
+    if buyer_i >= buyers.NEWGEN_FIRST and not buyers.is_offshore(buyer_i):
         size = min(size, buyers.NEWGEN_SIZE_CAP * get_firm_size(0, round_no))   # covert firms stay small on purpose
     return size
 
@@ -1858,7 +1973,7 @@ SAVE_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
-    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "newgen_boost_until",
+    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "newgen_boost_until", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
     "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]

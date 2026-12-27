@@ -124,7 +124,11 @@ firms_founded = {}   # job firm (str buyer) -> report number of founding
 firms_dissolved = False   # raid phase: firms >= 2 are deleted
 shares = {}   # "buyer" -> owned percent of the firm
 firms_taken = {}   # "buyer" -> report number of the Skell buyout (the firm is evil from then on)
-newgen_firms = []   # generated covert firms [name, text, categories, size] (id = buyers.NEWGEN_FIRST + index)
+firm_supplied = {}   # "buyer" -> last report in which the player delivered to the firm (cheap supply)
+firm_crisis = {}   # "buyer" -> report until which the firm is in crisis
+firms_replace = []   # report numbers at which a new good firm replaces a bankrupt one
+firms_declined = {}   # "buyer" -> report number: the player refused a Skell offer, Skell will raid the firm
+newgen_firms = []   # generated covert firms [name, text, categories, size, good (optional, True = offshore good firm)] (id = buyers.NEWGEN_FIRST + index)
 newgen_target = 0   # planned number of newgen firms (2-3), 0 = not planned yet
 newgen_start = -1   # report number from which newgen firms may appear (-1 = no raid yet)
 newgen_boost_until = -1   # until this report number the other newgen firms are exposed more easily

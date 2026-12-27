@@ -53,10 +53,10 @@ BUYOUT_SIZE = 1000   # firm size from which the raid share is at its minimum
 DIVIDEND_RATE = 0.02   # share of the stock price per 1 % of the shares that is paid out per report (score)
 
 data = [
-    "Skell Technology", "Technology branch: pays well for tech parts and precision weapons.", False, 1.0,
+    "Skell Technology", "Global tech group with its seat on Auroa: pays well for tech parts and precision weapons. Its reach ends where its drones and bases end.", False, 1.0,
     {"TCH": 1.3, "W%d" % weapon_types.SMG: 1.2, "W%d" % weapon_types.SNR: 1.25, "W%d" % weapon_types.DMR: 1.2}, 0.85, 2000,
 
-    "Sentinel Corp", "The army behind Skell: wants combat supplies and heavy weapons.", False, 1.0,
+    "Sentinel Corp", "The army behind Skell: wants combat supplies and heavy weapons. Strong on Auroa, far weaker overseas.", False, 1.0,
     {"CNTR": 1.3, "W%d" % weapon_types.ASR: 1.2, "W%d" % weapon_types.LMG: 1.25, "W%d" % weapon_types.STG: 1.2, "W%d" % weapon_types.GRL: 1.2}, 0.85, 3000,
 
     "Haven Relief", "Aid network for civilians, needs medicine and supplies.", True, 0.8,
@@ -146,6 +146,8 @@ def takeover_chance(i: int, firm_size: float) -> float:
     if not data[i*R_LENGTH+C_GOOD] or i < 2:
         return 0.0
     popularity = min(1.0, firm_size / data[C_SIZE] / TAKEOVER_SIZE_RATIO)
+    if is_offshore(i):
+        return min(1.0, OFFSHORE_BASE_CHANCE * OFFSHORE_FACTOR * popularity)
     return min(1.0, TAKEOVER_BASE * takeover_competition(i) * popularity)
 
 def raid_share(firm_size: float) -> float:
@@ -179,7 +181,26 @@ def interests(i: int, ratio: float = 1.0) -> list:
 BASE_COUNT = data.__len__() // R_LENGTH
 NEWGEN_FIRST = BASE_COUNT   # ids of the generated firms start here
 NEWGEN_MAX = 3
-MAX_COUNT = BASE_COUNT + NEWGEN_MAX
+OFFSHORE_MAX = 2   # good firms overseas, out of Skell's reach: they appear after the presquad raid
+OFFSHORE_SPAWN_CHANCE = 0.5   # per report after the cooldown, until OFFSHORE_MAX exist
+OFFSHORE_FACTOR = 0.2   # Skell's takeover chance on them compared to a comparable firm on Auroa
+OFFSHORE_BASE_CHANCE = 0.10   # stands in for the competition value (they have no weapon demand)
+OFFER_SURCHARGE = 0.25   # Skell pays this much on top of the share value when it buys the player's shares
+DECLINED_RAID_CHANCE = 0.25   # per report: Skell raids a firm whose owner refused the offer
+MAX_COUNT = BASE_COUNT + NEWGEN_MAX + OFFSHORE_MAX   # (records of gone firms stay, so the real count can be higher: use count())
+CRISIS_CHANCE = 0.05   # per report: a good firm runs into a crisis on its own (bad harvest, lost shipment, unrest ...), independent of the player
+CRISIS_CHANCE_UNSUPPLIED = 0.08   # same, if the player delivered nothing the firm needs for SUPPLY_REPORTS reports (it buys elsewhere, dearer)
+SUPPLY_REPORTS = 4
+SUPPLY_CUT_FACTOR = 2.5   # takeover chance factor of a firm that is the substitute supplier of another good firm (Skell cuts the supply chain)
+SUPPLY_CUT_CHANCE = 0.10   # minimum takeover chance of such a firm (also if it does not compete with Skell's weapons)
+GIANT_PRICE_PRESSURE = 0.15   # price loss of a good firm that grew to GIANT_PRESSURE_RATIO times its base size (Skell and Sentinel undercut it)
+GIANT_PRESSURE_RATIO = 3.0
+SUBSTITUTE_DELAY = 3   # reports an unsupplied firm needs to find a substitute supplier (a healthy good firm with the same product interest)
+CRISIS_LENGTH = (2, 6)   # a crisis lasts this many reports
+CRISIS_SHRINK = 0.15   # the firm shrinks by this much of its size per report of crisis (autonomous growth and the player's help can offset it)
+BANKRUPT_RATIO = 0.5   # bankrupt below this share of the base size
+CRISIS_WARN_RATIO = 0.7   # below this share of the base size the firm is marked as in crisis
+REPLACE_DELAY = (3, 6)   # reports until a new good firm is founded after a bankruptcy (min, max)
 NEWGEN_SIZE_CAP = 0.35   # they never get bigger than this share of Skell: they avoid attention on purpose
 NEWGEN_SPAWN_CHANCE = 0.3   # per report after the cooldown, until the planned number of firms exists
 NEWGEN_DISCOVERY_BASE = 0.03   # discovery chance per report at the start size ...
@@ -190,10 +211,19 @@ _BASE_DATA = list(data)
 NEWGEN_NAMES = (["Black", "Iron", "Silent", "Grey", "Northern", "Vantage", "Cobalt", "Ridge", "Halcyon", "Obsidian", "Kestrel", "Meridian Gate"],
                 ["Holdings", "Dynamics", "Freight", "Consulting", "Industries", "Partners", "Ventures", "Solutions"])
 NEWGEN_TEXT = "Quiet contractor with military interests. Keeps a low profile on purpose."
+OFFSHORE_NAMES = ["Pacific Aid Network", "Coral Sea Trading", "Harbourlight Relief", "Southern Cross Co-op", "Meridian Isles Market", "Tidewater Supply",
+                 "Reef Harvest Union", "Lagoon Medical Supply", "Windward Traders", "Palm Bay Co-op", "Seabird Relief Fund", "Atoll Goods Exchange"]
+OFFSHORE_TEXT = "Good firm overseas. Skell's drones and bases do not reach this far, so it is hard to take over."
+OFFSHORE_CATS = [{"MED": 1.3, "CL": 1.15}, {"CNTR": 1.2, "CL": 1.1}, {"CL": 1.2, "CV": 1.1}]
 
 def rebuild(records: list) -> None:
     '''Appends the generated firms (records: [name, text, categories, size]) to the static firm data.'''
     data[:] = _BASE_DATA
-    for name_, text_, cats, size_ in records:
-        data.extend([name_, text_, False, 1.0, dict(cats), 0.85, size_])
+    for rec in records:
+        name_, text_, cats, size_ = rec[:4]
+        good_ = bool(rec[4]) if len(rec) > 4 else False   # 5th element: offshore firms are good
+        data.extend([name_, text_, good_, 1.0, dict(cats), 0.85, size_])
+
+def is_offshore(i: int) -> bool:
+    return i >= NEWGEN_FIRST and bool(data[i*R_LENGTH+C_GOOD])
 

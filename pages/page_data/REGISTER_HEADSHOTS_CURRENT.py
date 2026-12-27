@@ -92,11 +92,21 @@ class DefInputHandler(InputHandler):
             RMU_FIRM_FOUNDED.next_id = RMU_SELL_SUMMARY.next_id
             RMU_SELL_SUMMARY.next_id = "RMU_FIRM_FOUNDED"
         takeovers = functions.skell_takeover_roll()
+        takeovers += functions.firm_crisis_roll()
+        functions.found_replacement_firms()
         if takeovers:
-            from pages.page_data import RMU_FIRM_TAKEOVER
-            RMU_FIRM_TAKEOVER.events = takeovers
-            RMU_FIRM_TAKEOVER.next_id = RMU_SELL_SUMMARY.next_id
-            RMU_SELL_SUMMARY.next_id = "RMU_FIRM_TAKEOVER"
+            offers = [b for b, kind in takeovers if kind == "offer"]
+            takeovers = [e for e in takeovers if e[1] != "offer"]
+            if offers:
+                from pages.page_data import RMU_FIRM_OFFER
+                RMU_FIRM_OFFER.offers = offers
+                RMU_FIRM_OFFER.next_id = RMU_SELL_SUMMARY.next_id
+                RMU_SELL_SUMMARY.next_id = "RMU_FIRM_OFFER"
+            if takeovers:
+                from pages.page_data import RMU_FIRM_TAKEOVER
+                RMU_FIRM_TAKEOVER.events = takeovers
+                RMU_FIRM_TAKEOVER.next_id = RMU_SELL_SUMMARY.next_id
+                RMU_SELL_SUMMARY.next_id = "RMU_FIRM_TAKEOVER"
         functions.spawn_newgen_firms()
         self.next_prompt_id = "RMU_SELL_SUMMARY"
 
