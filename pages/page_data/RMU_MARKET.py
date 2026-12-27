@@ -1,5 +1,6 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
+import textwrap
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import items, item_types, unlocking_types, buyers, teams, weapon_states, weapon_types
@@ -18,6 +19,7 @@ weapon_cart = {}        # storage row -> buyer index chosen when the weapon was 
 sold_weapons = []       # weapons sold in this visit: (name, buyer, [(code, value)], moral code, moral value)
 
 class DefInputHandler(InputHandler):
+    takes_empty_input = True   # empty Enter clears the search
     def handleCharInput(self, result: UserInputResult):
         global buyer_choice, chart_index
         if result.result == "q":
@@ -130,7 +132,8 @@ def get_buyers_str() -> str:
     for b in opts:
         mark = ">" if buyer_choice == b else " "
         kind = f"{bcolors.GREEN}GOOD{bcolors.ENDC}" if functions.is_good_firm(b) else f"{bcolors.RED}EVIL{bcolors.ENDC}"
-        out += f"{mark} {buyers.name(b):<22} {kind}  {buyers.text(b)}\n"
+        out += f"{mark} {buyers.name(b):<22} {kind}\n"
+        out += textwrap.fill(buyers.text(b), width=text_list.WIDTH, initial_indent="    ", subsequent_indent="    ") + "\n"
     sel = "BEST PRICE" if buyer_choice not in opts else buyers.name(buyer_choice)
     out += f"SELECTED BUYER (FOR ITEMS ADDED NEXT): {sel} (GOOD BUYERS: +{int(buyers.MORAL_SURCHARGE*100)}% LB, EVIL: +{int(buyers.MORAL_SURCHARGE*100)}% BR)\n"
     return out

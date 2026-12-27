@@ -216,6 +216,7 @@ def get_count_str() -> str:
             f"FEATURES REACHED: {sum(is_owned(i) for i in u)}/{len(u)}")
 
 class DefInputHandler(InputHandler):
+    takes_empty_input = True   # empty Enter clears the search
     def handleCharInput(self, result: UserInputResult):
         global current_group, current_search_text
         if result.result == "q":

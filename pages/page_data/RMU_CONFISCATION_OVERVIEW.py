@@ -9,6 +9,7 @@ from utils import weapon_list
 current_search_text = ""
 
 class DefInputHandler(InputHandler):
+    takes_empty_input = True   # empty Enter clears the search
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"

@@ -963,7 +963,6 @@ def buy_shares(buyer_i: int, percent: int) -> bool:
         return False
     subtract_from_scores_rawstr(raw)
     localdata.shares[str(buyer_i)] = get_shares(buyer_i) + percent
-    grow_buyer(buyer_i, get_stock_price(buyer_i) / 100 * percent)   # the money feeds the firm
     return True
 
 def sell_shares(buyer_i: int, percent: int) -> bool:
@@ -986,17 +985,36 @@ def get_dividend(b: int) -> dict:
     '''Dividend per report of the held shares: score -> points. The giants pay in BR.'''
     d = get_stock_price(b) * get_shares(b) / 100 * buyers.DIVIDEND_RATE
     if b < 2:
+        d *= buyers.GIANT_DIVIDEND_FACTOR
         return {"BR": int(d)} if d >= 1 else {}
     return {k: v for k, v in split_by_share_scores(b, d, False).items() if v > 0}
 
+def get_payout(b: int) -> dict:
+    '''Everything a firm pays per report: dividend + the player's part of the firm's own growth (score -> points).'''
+    out = dict(get_dividend(b))
+    for k, amount in split_yield(b, get_autonomous_yield(b)).items():
+        if amount > 0:
+            out[k] = out.get(k, 0) + amount
+    return out
+
 def pay_dividends() -> None:
-    '''Called at each report: every held share pays a small dividend (in the scores of the firm).'''
+    '''Called at each report: every firm pays its payout (dividend + own-growth yield) in the scores of the firm.'''
     for b in get_active_buyers():
-        for k, amount in get_dividend(b).items():
+        for k, amount in get_payout(b).items():
             add_score_surplus(k, amount)
-        for k, amount in split_yield(b, get_autonomous_yield(b)).items():
-            if amount > 0:
-                add_score_surplus(k, amount)
+
+HELP_EVENT_TOPICS = {"raid": "raid", "buyout": "raid", "absorbed": "raid", "offer": "raid", "bankrupt": "bankrupt",
+                     "embargo": "giants", "exclusive": "giants", "exclusive_voluntary": "giants"}
+
+def unlock_help(topic: str) -> None:
+    '''A stocks help entry appears once the matching event was seen for the first time.'''
+    if topic not in localdata.help_unlocked:
+        localdata.help_unlocked.append(topic)
+
+def unlock_help_for_events(events: list) -> None:
+    for b, kind in events:
+        if kind in HELP_EVENT_TOPICS:
+            unlock_help(HELP_EVENT_TOPICS[kind])
 
 def found_new_firms() -> list:
     '''Called at each report: firms 2-4 that exist now but were not seen yet. The founding player gets FOUNDER_SHARE % of each.'''
@@ -1164,6 +1182,7 @@ def spawn_offshore_firm(force: bool = False) -> None:
         while f"{base} {n}" in used:
             n += 1
         names = [f"{base} {n}"]
+    unlock_help("offshore")
     localdata.newgen_firms.append([random.choice(names), buyers.OFFSHORE_TEXT, dict(random.choice(buyers.OFFSHORE_CATS)), random.randrange(150, 251, 10), True])
     buyers.rebuild(localdata.newgen_firms)
     localdata.firms_founded[str(buyers.NEWGEN_FIRST + len(localdata.newgen_firms) - 1)] = localdata.round_number
@@ -1280,7 +1299,12 @@ def get_buyer_growth(buyer_i: int, round_no: int = None) -> float:
 
 def get_firm_size(buyer_i: int, round_no: int = None) -> float:
     '''Firm size: base size, grown by long supply of what the firm demands.'''
-    size = buyers.size(buyer_i) * (1 + buyers.growth_rate(buyer_i) * get_buyer_growth(buyer_i, round_no) / 1000)
+    base = buyers.size(buyer_i)
+    ratio = 1 + buyers.growth_rate(buyer_i) * get_buyer_growth(buyer_i, round_no) / 1000
+    if ratio > 1:   # saturation: fast growth at first, then it flattens towards SIZE_SATURATION x the start size
+        room = buyers.SIZE_SATURATION - 1
+        ratio = 1 + room * (1 - math.exp(-(ratio - 1) / room))
+    size = base * ratio
     if buyer_i >= buyers.NEWGEN_FIRST and not buyers.is_offshore(buyer_i):
         size = min(size, buyers.NEWGEN_SIZE_CAP * get_firm_size(0, round_no))   # covert firms stay small on purpose
     return size
@@ -1289,7 +1313,7 @@ def get_stock_price(buyer_i: int, round_no: int = None) -> float:
     '''Stock price = firm size with a market wobble of +-STOCK_WOBBLE per report.'''
     r = localdata.round_number if round_no is None else round_no
     wobble = (random.Random(f"stock-{r}-{buyer_i}").random() * 2 - 1) * buyers.STOCK_WOBBLE
-    return get_firm_size(buyer_i, r) * (1 + wobble)
+    return get_firm_size(buyer_i, r) * buyers.STOCK_PRICE_SCALE * (1 + wobble)
 
 def get_stock_history(buyer_i: int, rounds: int = 12) -> list:
     cur = localdata.round_number
@@ -2045,7 +2069,7 @@ SAVE_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set",
-    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "newgen_boost_until", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace", "firm_embargo", "firm_exclusive",
+    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "newgen_boost_until", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace", "firm_embargo", "firm_exclusive", "help_unlocked",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
     "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]

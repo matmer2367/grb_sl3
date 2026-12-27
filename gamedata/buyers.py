@@ -16,6 +16,7 @@ R_LENGTH = C_SIZE+1
 
 SATURATION_RECOVERY = 0.5   # share of the sold value that is still weighing on the price after the next report
 GROWTH_PER_1000 = 0.05   # firm size growth per 1000 of paid value (demand weighted) delivered
+STOCK_PRICE_SCALE = 10   # share prices are firm size x this (matches the player's income)
 STOCK_WOBBLE = 0.10   # stock price fluctuation around the firm size per report
 MORAL_SURCHARGE = 0.10   # share of the sale value that is credited additionally as LB / BR
 
@@ -30,6 +31,7 @@ JOB_FIRMS = {
 YOUNG_GROWTH_PER_1000 = 0.25   # young firms grow much faster per delivered value
 AUTONOMOUS_FIRMS = ()   # unused: autonomy of a firm = 100 % minus the shares of the player
 AUTONOMY_FACTOR = 2   # growth pressure of a young firm fades out until this multiple of the start size
+SIZE_SATURATION = 4.0   # a firm approaches this multiple of its start size asymptotically (growth slows down, never infinite)
 AUTONOMOUS_GROWTH = 0.03   # own growth per report (share of the size) of an autonomous firm
 PRESSURE_DEMAND = 0.5   # extra demand of a tiny firm (fades out)
 CORE_INTERESTS = 2   # young firms (>= 2) only demand their first categories; the interest widens with size
@@ -42,7 +44,8 @@ PENALTY_DEMAND = 0.85   # demand factor of the own firm during that time
 FOUNDER_SHARE = 40   # percent of a new good firm (2-4) the founding player owns at the start
 OWNER_CHANCE = 0.5   # after a death: chance per small firm that the next person owns shares of it (and 40 % that he owns none at all)
 NO_SHARES_CHANCE = 0.4
-GIANT_MAX_SHARE = 49   # Skell/Sentinel: minority holding only, no control; the dividend is paid in BR
+GIANT_MAX_SHARE = 8   # Skell/Sentinel: small minority holding only, no control; the dividend is paid in BR
+GIANT_DIVIDEND_FACTOR = 8   # the giants pay a lot of BR for the few shares allowed (dividend x this)
 SHARE_STAIR = 3.0   # buy price of a share rises by this factor squared with the owned part: x1 at 0 %, x1.75 at 50 %, x4 at 100 %
 SHARE_SPREAD = 0.10   # selling shares pays this much less than buying costs
 TAKEOVER_BASE = 0.10   # takeover chance per report of a good firm that fully competes with Skell and is as big as TAKEOVER_SIZE_RATIO of Skell

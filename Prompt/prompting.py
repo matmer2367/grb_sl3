@@ -5,9 +5,11 @@ from .console_prompt import *
 import os
 
 class InputHandler:
+    takes_empty_input = False   # True on pages with a search field: an empty Enter clears the search
+
     def __init__(self):
         self.next_prompt_id = -1
-    
+
     def handleCharInput(self, result: UserInputResult):
         pass
 
@@ -80,7 +82,9 @@ class PromptHandler:
                 os.system("cls")
             self.current_drawer.print_message()
             userInputResult = recieve_user_input(self.current_input_conditions)
-            if (check_flag(userInputResult.flags, ResultFlags.INVALID) or userInputResult.result == "") and self.refresh_callback is not None:
+            empty_wanted = userInputResult.result == "" and not check_flag(userInputResult.flags, ResultFlags.INVALID) \
+                and getattr(self.currentPrompt.input_handler, "takes_empty_input", False)
+            if (check_flag(userInputResult.flags, ResultFlags.INVALID) or userInputResult.result == "") and self.refresh_callback is not None and not empty_wanted:
                 self.refresh_callback()
                 continue
             self.routeInputHandling(userInputResult, self.currentPrompt.input_handler)

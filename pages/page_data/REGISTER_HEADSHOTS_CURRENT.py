@@ -95,6 +95,7 @@ class DefInputHandler(InputHandler):
         takeovers += [e for e in functions.giants_counter_roll() if not any(t[0] == e[0] for t in takeovers)]
         takeovers += functions.firm_crisis_roll()
         functions.found_replacement_firms()
+        functions.unlock_help_for_events(takeovers)
         if takeovers:
             offers = [b for b, kind in takeovers if kind == "offer"]
             takeovers = [e for e in takeovers if e[1] != "offer"]

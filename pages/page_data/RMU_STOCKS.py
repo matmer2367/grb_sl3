@@ -11,17 +11,34 @@ CHART_ROUNDS = 12
 SHARE_STEP = 5   # percent per key press
 
 selected = 0   # firm shown in the chart
+last_action = ""   # feedback line for the last buy / sell
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MARKET"
+        if result.result == "h":
+            self.next_prompt_id = "RMU_STOCKS_HELP"
         b = selected if functions.firm_exists(selected) else 0
+        global last_action
+        name = buyers.name(b).upper()
         if result.result == "b":
-            functions.buy_shares(b, SHARE_STEP)
+            before = functions.get_shares(b)
+            cost = functions.get_share_price_total(b, SHARE_STEP)
+            if functions.buy_shares(b, SHARE_STEP):
+                bought = functions.get_shares(b) - before
+                last_action = f"BOUGHT {bought}% OF {name} FOR {functions.price_to_str(cost)}"
+            else:
+                last_action = f"BUY FAILED: NOT ENOUGH POINTS OR MAX HOLDING REACHED ({name})"
             self.next_prompt_id = "RMU_STOCKS"
         if result.result == "v":
-            functions.sell_shares(b, SHARE_STEP)
+            have = min(SHARE_STEP, functions.get_shares(b))
+            if have > 0:
+                pay = {k: v * have for k, v in functions.get_share_sell_price(b).items()}
+                functions.sell_shares(b, SHARE_STEP)
+                last_action = f"SOLD {have}% OF {name}: {functions.price_to_str(pay)} CREDITED WITH THE NEXT REPORT"
+            else:
+                last_action = f"SELL FAILED: YOU OWN NO SHARES OF {name}"
             self.next_prompt_id = "RMU_STOCKS"
 
     def handleOptionInput(self, result: UserInputResult):
@@ -93,18 +110,16 @@ def get_shares_str() -> str:
     b = selected if functions.firm_exists(selected) else 0
     own = functions.get_shares(b)
     have = ", ".join(f"{k}:{functions.get_score_value(k)}" for k in buyers.share_scores(b))
-    out = (f"{buyers.name(b).upper()}: YOU OWN {own}%   PER 1%  BUY {functions.price_to_str(functions.get_share_price(b))}"
-           f"  SELL {functions.price_to_str(functions.get_share_sell_price(b))}  (HAVE {have})\n")
-    out += f"DIVIDEND PER REPORT: {functions.price_to_str(functions.get_dividend(b)) or 'NONE'}\n"
+    out = f"{buyers.name(b).upper()}: OWN {own}%  HAVE {have}\n"
+    out += f"PER 1%: BUY {functions.price_to_str(functions.get_share_price(b))}  SELL {functions.price_to_str(functions.get_share_sell_price(b))}\n"
+    out += f"PAYOUT/REPORT: {functions.price_to_str(functions.get_payout(b)) or 'NONE'}\n"
     if b < 2:
-        out += f"MINORITY HOLDING ONLY (MAX {buyers.GIANT_MAX_SHARE}%). DIVIDEND IS PAID IN BR.\n"
-    else:
-        out += (f"AUTONOMY {100 - own}%   YIELD PER REPORT: "
-                f"{functions.price_to_str(functions.split_yield(b, functions.get_autonomous_yield(b))) or 'NONE'}\n")
+        out += f"MAX {buyers.GIANT_MAX_SHARE}%, PAID IN BR\n"
     mine = functions.get_player_firms()
-    out += "YOUR FIRMS: " + (", ".join(f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine) if mine else "NONE") + "\n"
+    if mine:
+        out += "MINE: " + ", ".join(f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine) + "\n"
     if functions.get_own_firm() == b:
-        out += f"EMPLOYED HERE. OVER {buyers.MANAGER_SHARE}% = MANAGER.\n"
+        out += f"EMPLOYED HERE (>{buyers.MANAGER_SHARE}% = MANAGER)\n"
     return out
 
 def get_stocks_str() -> str:
@@ -115,8 +130,9 @@ def get_stocks_str() -> str:
         + get_table_str() + thin + "\n"
         + get_chart_str() + thin + "\n"
         + get_shares_str() + thin + "\n"
+        + (f"{last_action}\n" if last_action else "") +
         f"[B] BUY {SHARE_STEP}%  [V] SELL {SHARE_STEP}%\n"
-        "[NUMBER] SHOW FIRM  [Q] BACK\n"
+        "[NUMBER] SHOW FIRM  [H] HELP  [Q] BACK\n"
     )
 
 #mandatory
@@ -135,9 +151,10 @@ pr = console_prompt.Cons_Prompt(
             console_prompt.templates.PromptKeyOptionsTemplate.SELECT_DIGIT,
             console_prompt.PromptKeyOption(30, "B", "BUY SHARES"),
             console_prompt.PromptKeyOption(31, "V", "SELL SHARES"),
+            console_prompt.PromptKeyOption(32, "H", "HELP"),
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(1, 99), userInput.CharCondition("b"), userInput.CharCondition("v")]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(1, 99), userInput.CharCondition("b"), userInput.CharCondition("v"), userInput.CharCondition("h")]}
