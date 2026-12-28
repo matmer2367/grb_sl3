@@ -125,9 +125,11 @@ def get_shares_str() -> str:
 
 def get_mine_str() -> str:
     mine = functions.get_player_firms()
-    if not mine:
+    parts = [f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine]
+    parts += [f"{f['name'].upper()} {f.get('share', 80)}% (OWN, {f['kind']})" for f in localdata.own_firms]
+    if not parts:
         return ""
-    return "MINE: " + ", ".join(f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine) + "\n" + "-" * text_list.WIDTH + "\n"
+    return "MINE: " + ", ".join(parts) + "\n" + "-" * text_list.WIDTH + "\n"
 
 def get_stocks_str() -> str:
     bar = "=" * text_list.WIDTH

@@ -29,6 +29,13 @@ def build_items() -> list:
         "- a firm eats its input every report, bigger firm = bigger hunger\n"
         "- you can feed it yourself with [E]; good firms you hold shares in pay part of it from their dividends\n"
         "- fed completely: the firm grows. Not fed: it shrinks slowly down to its minimum size",
+        "MORE OUTPUT PER REPORT\n"
+        f"- output per report = size x {tf.PROD_RATE} x your share, when the firm is fully fed\n"
+        f"- fed completely, a firm grows by {tf.GROW} per report (start {tf.START_SIZE:.0f}, max {tf.MAX_SIZE:.0f}, offshore {tf.OFFSHORE_MAX_SIZE:.0f})\n"
+        f"- keep it fully fed: it needs {tf.FEED_RATE} input per size point and report, feed with [E] in steps of {tf.FEED_STEP}, the pool holds {tf.POOL_MAX_REPORTS} reports of need\n"
+        f"- good firms you hold shares in cover {int(tf.EXTERNAL_SHARE * 100)}% of the need each\n"
+        f"- offshore firms make {tf.OFFSHORE_PROD_MULT}x as much and grow bigger\n"
+        f"- keep {tf.OWN_SHARE}% or more of the shares, below that the output is lost",
         "OWNED THROUGH STOCKS\n"
         f"- a good firm in which you hold {tf.OWN_SHARE}% or more of the shares also counts as yours\n"
         "- it shows up in the list, [E] feeds it BR and the firm grows, so it pays you more dividends\n"

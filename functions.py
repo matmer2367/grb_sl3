@@ -991,7 +991,12 @@ def buy_shares(buyer_i: int, percent: int) -> bool:
         return False
     subtract_from_scores_rawstr(raw)
     localdata.shares[str(buyer_i)] = get_shares(buyer_i) + percent
+    grow_share_pressure(buyer_i, percent)
     return True
+
+def grow_share_pressure(buyer_i: int, percent: int) -> None:
+    '''Trading shares moves the firm value: selling drains the size, buying lifts it (percent < 0 = sold).'''
+    grow_buyer(buyer_i, percent / 100 * buyers.SHARE_PRESSURE * get_firm_size(buyer_i) * 1000 / (buyers.size(buyer_i) * buyers.growth_rate(buyer_i)))
 
 def sell_shares(buyer_i: int, percent: int) -> bool:
     percent = min(percent, get_shares(buyer_i))
@@ -1000,6 +1005,7 @@ def sell_shares(buyer_i: int, percent: int) -> bool:
     for k, v in get_share_sell_price(buyer_i).items():
         add_score_surplus(k, v * percent, f"SHARES SOLD ({buyers.name(buyer_i)})")
     localdata.shares[str(buyer_i)] = get_shares(buyer_i) - percent
+    grow_share_pressure(buyer_i, -percent)
     return True
 
 def get_autonomous_yield(buyer_i: int) -> float:
@@ -1487,7 +1493,19 @@ def get_unlockings_filter(type_id: int) -> list:
                 res.append(du[i*durlen+j])
     return res
 
+def rule_slots() -> list:
+    '''Slot ids of the active rules in the order they are shown (position + 1 = shown rule number).'''
+    rlen = localdata.UNLOCKINGS_R_LENGTH
+    flat = get_unlockings_filter(unlocking_types.RULE_IN_TEXT)
+    return [flat[i+localdata.UNLOCKINGS_C_SLOT_ID] for i in range(0, len(flat), rlen)]
+
+def rule_number(slot_id: int) -> str:
+    '''Shown number of a rule (list position), so references in texts stay right when rules are added/removed.'''
+    slots = rule_slots()
+    return str(slots.index(slot_id) + 1) if slot_id in slots else "?"
+
 def update_rules_text():
+    import re
     rules_text_unlocked = get_unlockings_filter(unlocking_types.RULE_IN_TEXT)
 
     rlen = localdata.UNLOCKINGS_R_LENGTH
@@ -1496,7 +1514,8 @@ def update_rules_text():
     localdata.current_rules_text.clear()
     for val in rules_text_unlocked:
         if rpointer == localdata.UNLOCKINGS_C_VALUE_ID:
-            localdata.current_rules_text.append(val)
+            # {rule:SLOT} in a rule text = the shown number of the rule with that slot id
+            localdata.current_rules_text.append(re.sub(r"\{rule:(\d+)\}", lambda m: rule_number(int(m.group(1))), val) if isinstance(val, str) else val)
 
         rpointer += 1
         if rpointer >= rlen:
@@ -1999,6 +2018,44 @@ def switch_character() -> bool:
     update_rules_text()
     save_localdata_to_file()
     return new_persona
+
+def world_param_changes(old_unlockings: list) -> list:
+    '''World parameters whose value differs between old_unlockings and the current unlockings: [(title, old, new), ...]'''
+    from gamedata import settings, setting_states
+    WP = range(settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE + 1)
+    R = localdata.UNLOCKINGS_R_LENGTH
+    C_T, C_S, C_V = localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_SLOT_ID, localdata.UNLOCKINGS_C_VALUE_ID
+    old = {old_unlockings[i+C_S]: old_unlockings[i+C_V] for i in range(0, len(old_unlockings), R)
+           if old_unlockings[i+C_T] == unlocking_types.SETTING and old_unlockings[i+C_S] in WP}
+    sname = lambda v: setting_states.data[v*setting_states.R_LENGTH+setting_states.C_NAME]
+    out = []
+    for i in range(0, len(localdata.unlockings), R):
+        slot = localdata.unlockings[i+C_S]
+        if localdata.unlockings[i+C_T] == unlocking_types.SETTING and slot in old and old[slot] != localdata.unlockings[i+C_V]:
+            out.append((settings.data[slot*settings.R_LENGTH+settings.C_TITLE], sname(old[slot]), sname(localdata.unlockings[i+C_V])))
+    return out
+
+def carry_previous_setup(old_unlockings: list) -> None:
+    '''After a death with a new person (restart / revive without capture): the setup of the dead person counts as the
+    acknowledged one, so the compare screens show "old -> new" for everything that differs (same as after a character switch).
+    World parameters and weapon permissions count as seen. Call after the new unlockings were computed.'''
+    from gamedata import settings
+    WP = range(settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE + 1)
+    R = localdata.UNLOCKINGS_R_LENGTH
+    C_T, C_S, C_V = localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_SLOT_ID, localdata.UNLOCKINGS_C_VALUE_ID
+    old_values = {(old_unlockings[i+C_T], old_unlockings[i+C_S]): old_unlockings[i+C_V] for i in range(0, len(old_unlockings), R)}
+    acked = dict(old_values)
+    for i in range(0, len(localdata.unlockings), R):
+        t, sl, v = localdata.unlockings[i+C_T], localdata.unlockings[i+C_S], localdata.unlockings[i+C_V]
+        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION, unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON) \
+                or (t == unlocking_types.SETTING and sl in WP):
+            acked[(t, sl)] = v
+    localdata.acked_unlockings = [x for k, v in acked.items() for x in (k[0], k[1], v)]
+    rebuild_changed_unlockings()
+    localdata.switch_previous = {}
+    for i in range(0, len(localdata.changed_unlockings), R):
+        t, sl, v = localdata.changed_unlockings[i+C_T], localdata.changed_unlockings[i+C_S], localdata.changed_unlockings[i+C_V]
+        localdata.switch_previous[f"{t},{sl}"] = [old_values.get((t, sl), -1), v]
 
 def next_page_after_round(default: str, consume_cover: bool = True, after_report: bool = True) -> str:
     '''Page after a report / game start: the raid page if the raid happens, the squad contact if it is due, otherwise the default.'''

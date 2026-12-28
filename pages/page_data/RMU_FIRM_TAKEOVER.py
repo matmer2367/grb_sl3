@@ -30,7 +30,8 @@ def get_text() -> str:
         n = buyers.name(b).upper()
         mine = functions.get_shares(b)
         if kind == "raid":
-            out += f"  {n} WAS RAIDED AND IS GONE. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
+            out += (f"  {n} WAS RAIDED AND IS GONE. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
+                    "    SKELL'S MEN PLUNDERED THE FIRM AND RAPED THE EMPLOYEES.\n")
         elif kind == "bankrupt":
             out += f"  {n} WENT BANKRUPT. YOUR SHARES ARE WORTHLESS. A NEW FIRM WILL FILL THE GAP SOON.\n"
         elif kind == "embargo":

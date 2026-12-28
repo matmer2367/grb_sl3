@@ -7,6 +7,7 @@ from . import REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT, RMU_REGION_ASK, RM
 
 def do_switch() -> str:
     localdata.switch_pending = False
+    old_unlockings = list(localdata.unlockings)
     new_person = functions.switch_character()
     if new_person:
         # a new person starts like after a death: kills/headshots are entered first, then the weapons
@@ -16,7 +17,8 @@ def do_switch() -> str:
         RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
     else:
         RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
-    return "RMU_TELEPORT_NOTICE"
+    from . import RMU_WORLD_CHANGE_NOTICE
+    return RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE") if new_person else "RMU_TELEPORT_NOTICE"
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):

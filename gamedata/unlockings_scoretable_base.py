@@ -586,7 +586,6 @@ data = [
     type.RULE_IN_TEXT, cond.BASE, 0, "No Timeskips during 6:00 - 19:00",
     type.RULE_IN_TEXT, cond.BASE, 1, "No fast travels allowed",
     type.RULE_IN_TEXT, cond.BASE, 2, "No entering of snow biomes allowed when having tshirt cosmetic. When jacket or long sleves equiped, then it is allowed",
-    type.RULE_IN_TEXT, cond.BASE, 3, "Before making changes to environments (world parameters), make sure you (1.) leave biwak, (2.) log out and then restart profile before doing it",
     type.RULE_IN_TEXT, cond.BASE, 4, "You are not allowed to clean your weapons except the first time when the retrival message intructs you to do it",
     type.RULE_IN_TEXT, cond.BASE, 6, "You cannot buy any weapons without [WEAPON INVENTORY] giving you the instruction for it",
     type.RULE_IN_TEXT, cond.BASE, 7, "You should not change the attachments of your weapons inside your inventory, unless the menus instruct you to do so",
@@ -599,7 +598,7 @@ data = [
     "- [UNDERBARRELS]: UNDERBARREL RAIL\n"
     "- [MAGAZINES]: STANDARD MAGAZINE\n"
     "If your permitted weapon cannot be fitted with these attachements, confiscate the weapon first and then retrieve it from there. When you retrieve it, the correct attachements for it are shown and set up.",
-    type.RULE_IN_TEXT, cond.BASE, 10, "As soon as you find a permitted weapon and want to use it (equipped with the attachements from rule 9), register it in [REGISTER WEAPONS IN USE]. Do this every time you change the weapons you carry. The registered weapons belong to the character you currently play",
+    type.RULE_IN_TEXT, cond.BASE, 10, "As soon as you find a permitted weapon and want to use it (equipped with the attachements from rule {rule:8}), register it in [REGISTER WEAPONS IN USE]. Do this every time you change the weapons you carry. The registered weapons belong to the character you currently play",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,

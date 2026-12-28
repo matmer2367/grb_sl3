@@ -10,6 +10,9 @@ def pay_notice() -> str:
         if localdata.rebel_stash:
             return "This is your last squad. No revive is paid, you continue as the rebel.\n"
         return "This is your last squad. No revive is possible, your savefile will be reset.\n"
+    from .RMU_OPERATOR_DIED_MAIN import is_final_capture
+    if is_final_capture():
+        return "Skell Tech will not let you go again. No revive is possible, your savefile will be reset.\n"
     return "You will pay MED:240. Otherwise your savefile will be reset.\n"
 
 def score_line() -> str:

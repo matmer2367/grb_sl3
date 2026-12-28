@@ -41,6 +41,7 @@ WORLD_SHIFT_MAX = 1.4
 GIANT_MIN_RATIO = 0.75   # Skell/Sentinel can fall to this share of their start size, no lower
 GIANT_WOBBLE = 0.08   # random swing of Skell/Sentinel per report (share of the size, up or down)
 WORLD_DECAY = 0.10   # per report Skell/Sentinel lose this share of their accumulated growth (pull back towards the start size)
+SHARE_PRESSURE = 0.25   # selling all shares drains this share of the firm size, buying all pushes it up the same way (scaled by the percent traded)
 AUTONOMOUS_GROWTH = 0.03 # own growth per report (share of the size) of an autonomous firm
 PRESSURE_DEMAND = 0.5   # extra demand of a tiny firm (fades out)
 CORE_INTERESTS = 2   # young firms (>= 2) only demand their first categories; the interest widens with size

@@ -4,7 +4,7 @@ from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import region, teams, teammates
-from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_NEW_GAME_STEPS, RMU_TELEPORT_NOTICE
+from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_NEW_GAME_STEPS, RMU_TELEPORT_NOTICE, RMU_WORLD_CHANGE_NOTICE
 
 revive_price = "MED:240"
 MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the next death is the real one
@@ -34,6 +34,7 @@ class DefInputHandler(InputHandler):
                 if captured:
                     localdata.captures += 1
                     RMU_CAPTURED.variant = localdata.captures - 1
+                old_unlockings = list(localdata.unlockings)
                 if not captured:
                     # a reload draws the random cosmetics again (= new person); a captured player keeps his identity
                     localdata.unlocking_scoretable = []
@@ -44,6 +45,9 @@ class DefInputHandler(InputHandler):
                 functions.update_job_and_offerings()
                 functions.unblock_unlockings()
                 functions.update_rules_text()
+                if not captured:
+                    localdata.loadout = {}   # the new person carries other weapons: they are registered again
+                    functions.carry_previous_setup(old_unlockings)
 
                 functions.save_localdata_to_file()
 
@@ -52,7 +56,7 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_instruction_pending = True
                 REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
                 REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
-                self.next_prompt_id = "RMU_CAPTURED" if captured else "REGISTER_KILLS_PIVOT"
+                self.next_prompt_id = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_CAPTURED" if captured else "REGISTER_KILLS_PIVOT")
             else:
                 if squad_game_over and rebel_waiting():
                     # the operative lost his last squad, the rebel lives on: continue as the rebel (operative is gone)
@@ -77,6 +81,8 @@ class DefInputHandler(InputHandler):
                         "rebel_act": 3 if localdata.rebel_retired else (localdata.rebel_act if localdata.rebel_active else (localdata.rebel_stash or {}).get("rebel_act", 0)),
                         "squads": localdata.squad_phase or localdata.teams_destroyed,
                     }
+                old_unlockings = list(localdata.unlockings)
+                localdata.loadout = {}   # registered weapons belong to the dead person
                 localdata.kills_pivot_is_set = False
                 localdata.headshots_pivot_is_set = False
                 localdata.cqc_current = 0
@@ -118,6 +124,7 @@ class DefInputHandler(InputHandler):
                 functions.update_job_and_offerings()
                 functions.unblock_unlockings()
                 functions.update_rules_text()
+                functions.carry_previous_setup(old_unlockings)
 
                 functions.save_localdata_to_file()
 
@@ -128,6 +135,7 @@ class DefInputHandler(InputHandler):
                     after = "RMU_CAPTURED"
                 else:
                     after = "REGISTER_KILLS_PIVOT"
+                after = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, after)
                 if all_dead:
                     localdata.rebel_stash = {}
                     localdata.rebel_active = False
@@ -171,6 +179,10 @@ def is_last_squad() -> bool:
     '''Squad phase and the current squad is the only one left.'''
     return localdata.squad_phase and not localdata.rebel_active and set(localdata.squads_alive) <= {localdata.current_squad_id}
 
+def is_final_capture() -> bool:
+    '''No squad yet and all captures used up: this death is final, no revive price is involved.'''
+    return localdata.teams_destroyed and not localdata.squad_phase and not localdata.rebel_active and localdata.captures >= MAX_CAPTURES
+
 def death_notes() -> str:
     if is_last_squad() and rebel_waiting():
         return ("LAST SQUAD: Skell Tech wipes out your last squad. This is the end of this operative.\n"
@@ -181,6 +193,10 @@ def death_notes() -> str:
         return ("LAST SQUAD: Skell Tech wipes out your last squad. This is the end of this person.\n"
                 "No revive is possible, your savefile is lost.\n"
                 "---NOTICE-------------------------------------------\n")
+    if is_final_capture():
+        return (f"{no_squad_notice()}"
+                "---NOTICE-------------------------------------------\n"
+                "No revive is possible, your savefile is lost.\n")
     return (f"{'SQUAD PHASE: Skell Tech wipes out your squad. Choose from the remaining squads afterwards.' + chr(10) if localdata.squad_phase else ''}"
             f"{squad_loss_notice()}"
             f"{no_squad_notice()}"
@@ -240,7 +256,7 @@ msg = [
     lambda:
         rebel_death_text() if localdata.rebel_active else
         last_squad_text() if is_last_squad() else
-        f"{functions.get_score_overview_death_screen_string()}\n"
+        f"{'' if is_final_capture() else functions.get_score_overview_death_screen_string() + chr(10)}"
         ".................\n"
         f"{steps_text()}"
         f"{death_notes()}"

@@ -7,7 +7,10 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
             localdata.weapons_instruction_pending = False
-            self.next_prompt_id = "RMU_SQUAD_SELECT" if (localdata.squad_phase and localdata.current_squad_id == -1) else "RMU_MENUE"
+            after = "RMU_SQUAD_SELECT" if (localdata.squad_phase and localdata.current_squad_id == -1) else "RMU_MENUE"
+            # the weapons in use must be registered too: ask for them next
+            from pages.page_data import RMU_LOADOUT
+            self.next_prompt_id = RMU_LOADOUT.start(after)
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -39,6 +42,8 @@ msg = [
         "2. Sell ALL other handguns in the in-game shop.\n"
         f"3. Equip these standard attachments on the [{_kept_hdg_name()}]:\n"
         f"{_attachments_text()}"
+        "4. Next you register the equipped weapon and its attachments\n"
+        f"   in [REGISTER WEAPONS IN USE] (Rule {functions.rule_number(10)}).\n"
         ".................\n"
         "PRESS CONTINUE"
 ]
