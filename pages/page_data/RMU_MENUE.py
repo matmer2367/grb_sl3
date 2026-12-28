@@ -74,6 +74,8 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = RMU_LOADOUT.start("RMU_MENUE")
         if result.result == 17:
             self.next_prompt_id = "RMU_OWNED"
+        if result.result == 18:
+            self.next_prompt_id = "RMU_OWN_FIRMS"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -132,8 +134,8 @@ def get_updates():
     
     return str
 
-ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]", "[OWNED ITEMS]"]
-MENU_ORDER = [0, 1, 2, 3, 4, 16, 17, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15]   # entry ids in display order (16 sits below the cosmetics); 13 (TIPPS) now lives under SEE RULES
+ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]", "[OWNED ITEMS]", "[MY FIRMS]"]
+MENU_ORDER = [0, 1, 18, 2, 3, 4, 16, 17, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15]   # entry ids in display order (16 sits below the cosmetics); 13 (TIPPS) now lives under SEE RULES
 VISIBLE_ENTRIES = list(MENU_ORDER)   # fixed ids of the entries that are shown now (menu number -> entry id)
 JOBS_OPTION_INDEX = 8
 TEAMMATE_OPTION_INDEX = 9

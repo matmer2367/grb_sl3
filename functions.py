@@ -7,6 +7,7 @@ import yaml
 import os as _os
 from utils.paths import app_dir
 from utils.RessourcePrice import RessourcePrice
+from gamedata import own_firms as tf
 from gamedata import buyers, rebel, weapon_states, squads, weapon_attachement_types, weapon_attachements, weapon_supported_attachements, weapon_upgrade_types
 
 def data_iterate_index(data: list, r_len: int):
@@ -2170,7 +2171,7 @@ SAVE_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived",
-    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace", "firm_embargo", "firm_exclusive", "help_unlocked",
+    "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace", "firm_embargo", "firm_exclusive", "help_unlocked", "own_firms",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
     "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]
@@ -2409,3 +2410,117 @@ def get_weapon_levels_from_attachements(weapon_id: int, att_ids: list) -> tuple:
             t = v[weapon_supported_attachements.C_UPGRADE_TYPE]
             lv[t] = max(lv.get(t, 0), v[weapon_supported_attachements.C_UPGRADE_LVL_TO_REACH])
     return (lv[weapon_upgrade_types.ASSAULT], lv[weapon_upgrade_types.ACCURACY], lv[weapon_upgrade_types.STEALTH])
+
+
+# ---------------- Own firms ----------------
+
+def own_max_size(f: dict) -> float:
+    return tf.OFFSHORE_MAX_SIZE if f["offshore"] else tf.MAX_SIZE
+
+def own_need(f: dict) -> float:
+    return f["size"] * tf.FEED_RATE * tf.KINDS[f["kind"]][2]
+
+def own_stock_firms() -> list:
+    '''Good firms the player controls (at least OWN_SHARE % of the shares). Derived, so selling below the limit ends it at once.'''
+    return [b for b in get_active_buyers() if b >= 2 and str(b) not in localdata.firms_taken and get_shares(b) >= tf.OWN_SHARE]
+
+def own_feed_stock_firm(b: int, amount: int = tf.FEED_STEP) -> str:
+    if b not in own_stock_firms():
+        return f"THIS FIRM IS NO LONGER YOURS (UNDER {tf.OWN_SHARE}%)"
+    if not check_score_values_price_buyable_rawstr(f"BR:{amount}"):
+        return "NOT ENOUGH BR"
+    subtract_from_scores_rawstr(f"BR:{amount}")
+    grow_buyer(b, amount * tf.CONTROL_GROW)
+    return f"FED {amount} BR TO {buyers.name(b)}"
+
+def own_input_type(f: dict) -> str:
+    return tf.KINDS[f["kind"]][1]
+
+def own_external_firms(f: dict) -> list:
+    '''Good firms (not taken by Skell) you hold shares in: their dividends pay part of the BR the own firm eats.'''
+    return [b for b in get_active_buyers() if b >= 2 and str(b) not in localdata.firms_taken and get_shares(b) > 0]
+
+def own_found_cost(kind: str, offshore: bool) -> tuple:
+    m = tf.KINDS[kind][3]
+    fee, cap = int(tf.FOUND_FEE * m), int(tf.FOUND_CAPITAL * m)
+    if offshore:
+        fee, cap = int(fee * tf.OFFSHORE_FEE_MULT), int(cap * tf.OFFSHORE_CAPITAL_MULT)
+    return fee, cap
+
+def own_offshore_available() -> bool:
+    return any(buyers.is_offshore(b) for b in get_active_buyers())
+
+def own_exists(kind: str, offshore: bool) -> bool:
+    return any(f["kind"] == kind and f["offshore"] == offshore for f in localdata.own_firms)
+
+def own_found(kind: str, offshore: bool) -> str:
+    '''Returns "" on success, else the reason why not.'''
+    if kind not in tf.KINDS:
+        return "UNKNOWN FIRM TYPE"
+    if offshore and not own_offshore_available():
+        return "NO OFFSHORE CONTACTS YET"
+    if own_exists(kind, offshore):
+        return "YOU ALREADY RUN THIS FIRM THERE"
+    fee, cap = own_found_cost(kind, offshore)
+    raw = f"BR:{fee + cap}"
+    if not check_score_values_price_buyable_rawstr(raw):
+        return f"NOT ENOUGH BR (NEED {fee + cap})"
+    subtract_from_scores_rawstr(raw)
+    name = tf.KINDS[kind][0] + (" OFFSHORE" if offshore else "")
+    localdata.own_firms.append({"name": name, "kind": kind, "offshore": offshore, "capital": float(cap), "size": tf.START_SIZE,
+                                  "pool": 0.0, "carry": 0.0, "founded": localdata.round_number, "share": tf.OWN_SHARE, "last": "JUST FOUNDED", "out": 0})
+    return ""
+
+def own_feed(i: int, amount: int = tf.FEED_STEP) -> str:
+    if not 0 <= i < len(localdata.own_firms):
+        return "NO FIRM SELECTED"
+    f = localdata.own_firms[i]
+    t = own_input_type(f)
+    room = own_need(f) * tf.POOL_MAX_REPORTS - f["pool"]
+    amount = min(amount, int(room))
+    if amount <= 0:
+        return "THE INPUT STORAGE IS FULL"
+    if not check_score_values_price_buyable_rawstr(f"{t}:{amount}"):
+        return f"NOT ENOUGH {t}"
+    subtract_from_scores_rawstr(f"{t}:{amount}")
+    f["pool"] += amount
+    return f"FED {amount} {t}"
+
+def own_shutdown(i: int) -> str:
+    if not 0 <= i < len(localdata.own_firms):
+        return "NO FIRM SELECTED"
+    f = localdata.own_firms.pop(i)
+    back = int(f["capital"])
+    if back > 0:
+        add_score_surplus("BR", back, "FIRM SHUT DOWN")
+    return f"{f['name']} SHUT DOWN, REMAINING CAPITAL {back} BR CREDITED WITH THE NEXT REPORT"
+
+def own_tick() -> None:
+    '''Once per report: the firms eat their input, grow or shrink and produce.'''
+    for f in localdata.own_firms:
+        need = own_need(f)
+        ext = len(own_external_firms(f)) * tf.EXTERNAL_SHARE * need
+        from_pool = min(f["pool"], max(0.0, need - ext))
+        f["pool"] -= from_pool
+        fed = min(need, ext + from_pool)
+        short = need - fed
+        from_cap = min(f["capital"], short)
+        f["capital"] -= from_cap
+        coverage = (fed + from_cap) / need if need > 0 else 0.0
+        real = fed / need if need > 0 else 0.0
+        if real >= 0.999:
+            f["size"] = min(own_max_size(f), f["size"] * (1 + tf.GROW))
+            f["last"] = "FED, GROWING"
+        elif coverage >= 0.999:
+            f["last"] = "RUNNING ON CAPITAL"
+        else:
+            f["size"] = max(tf.MIN_SIZE, f["size"] * (1 - tf.DECAY * (1 - coverage)))
+            f["last"] = "STARVING, SHRINKING" if f["size"] > tf.MIN_SIZE else "IDLE, SHUT IT DOWN"
+        rate = tf.PROD_RATE * (tf.OFFSHORE_PROD_MULT if f["offshore"] else 1.0)
+        out = f["size"] * rate * coverage * f["share"] / 100 + f["carry"]
+        if f["size"] <= tf.MIN_SIZE and coverage < 0.001:
+            out = f["carry"] = 0.0
+        f["carry"] = out - int(out)
+        if int(out) > 0:
+            add_score_surplus(f["kind"], int(out), f["name"])
+        f["out"] = int(out)

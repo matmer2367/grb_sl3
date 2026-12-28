@@ -87,6 +87,7 @@ class DefInputHandler(InputHandler):
         functions.recover_market_saturation()
         functions.snapshot_buyer_growth()
         functions.pay_dividends()
+        functions.own_tick()
 
         fill_sell_summary(scores_before, surpluses, sources)
         functions.clear_temp_values()

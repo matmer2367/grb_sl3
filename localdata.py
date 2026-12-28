@@ -136,6 +136,7 @@ newgen_firms = []   # generated firms [name, text, categories, size, offshore (o
 newgen_target = 0   # planned number of newgen firms (2-3), 0 = not planned yet
 newgen_start = -1   # report number from which newgen firms may appear (-1 = no raid yet)
 firms_raided = {}   # "buyer" -> report number of the Skell raid (the firm is gone)
+own_firms = []   # player own firms: dicts (name, kind, offshore, capital, size, pool, carry, founded, share, last, out)
 firm_penalty = {}   # "buyer" -> reports the demand of the firm stays dampened
 
 kills_surplus = 0
