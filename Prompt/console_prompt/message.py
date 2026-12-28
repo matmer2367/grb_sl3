@@ -1,3 +1,11 @@
+import re
+
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+def _visible_len(text: str) -> int:
+    """Length without colour codes (they take no space on screen)."""
+    return len(_ANSI.sub("", text))
+
 class PromptMessage:
     def __init__(self, message: str, linelength = 60):
         self.message = message
@@ -11,12 +19,12 @@ class PromptMessage:
         char_counter = 0
         result_string = ""
         for w in words:
-            if char_counter+w.__len__() >= linelength:
+            if char_counter+_visible_len(w) >= linelength:
                 char_counter = 0
                 result_string += "\n"
             
             result_string += w
-            char_counter += w.__len__()
+            char_counter += _visible_len(w)
             result_string += " "
             char_counter += 1
         

@@ -1,7 +1,8 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
 from utils import text_list
-from gamedata import teams
+from gamedata import teams, buyers
+import functions
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -71,6 +72,9 @@ def _team_requirement(team_id: int) -> str:
 def build_jobs_items() -> list:
     items = []
     for team_id, (good, weak, unlocks) in SPECIALTIES.items():
+        firm = buyers.job_firm_of(team_id)
+        if firm >= 0 and not functions.firm_exists(firm):
+            continue   # the job's firm is not on the market (yet / any more)
         items.append(
             f"{_team_name(team_id)}\n"
             f"- requires: {_team_requirement(team_id)}\n"
@@ -82,7 +86,7 @@ def build_jobs_items() -> list:
     return items
 
 def build_jobs_text() -> str:
-    return text_list.format_list("JOBS (TEAMS)", build_jobs_items(), "NO JOBS AVAILABLE", numbered=False)
+    return text_list.format_list("JOBS (TEAMS)", build_jobs_items(), "NO JOBS ON THE MARKET YET", numbered=False)
 
 #mandatory
 msg = [

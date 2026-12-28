@@ -68,12 +68,13 @@ def format_table(headers: list, rows: list, col_widths: list, title: str = "", w
     out.append(bar)
     return "\n".join(out)
 
-def format_list(title: str, items: list, empty_text: str, numbered: bool = True, width: int = None) -> str:
-    """Titled list with separators. numbered=False uses '*' as marker."""
+def format_list(title: str, items: list, empty_text: str, numbered: bool = True, width: int = None, show_count: bool = True) -> str:
+    """Titled list with separators. numbered=False uses '*' as marker, show_count=False hides the number in the title."""
     width = width or WIDTH
     bar = "=" * width
     thin = "-" * width
     if len(items) == 0:
         return f"{bar}\n {empty_text}\n{bar}"
     blocks = [format_item(str(i + 1) if numbered else "*", item, width) for i, item in enumerate(items)]
-    return f"{bar}\n {title}: {len(items)}\n{bar}\n" + f"\n{thin}\n".join(blocks) + f"\n{bar}"
+    head = f"{title}: {len(items)}" if show_count else title
+    return f"{bar}\n {head}\n{bar}\n" + f"\n{thin}\n".join(blocks) + f"\n{bar}"

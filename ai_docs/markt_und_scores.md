@@ -4,6 +4,8 @@
 
 - Käufer sind Firmen. Gute (z. B. Auroa Farmers' Co-op) zahlen mit LB, böse mit BR (`buyers.MORAL_SURCHARGE`, 10 %).
 - Firmengröße sättigt Richtung 4× Startgröße. NEWGEN-Firmen sind auf 0,35× Skell gedeckelt.
+- Skell/Sentinel (Index 0/1) wachsen autonom wie andere Firmen, schwanken (`GIANT_WOBBLE`), fallen zurück (`WORLD_DECAY`) und nie unter `GIANT_MIN_RATIO` (0,75× Start).
+- Weltparameter: Score-Schwellen (`WORLD_LEVEL_TABLE`) werden zusätzlich mit `1/Firmengröße` skaliert (`functions.get_world_size_shifts`, Grenzen `WORLD_SHIFT_MIN/MAX`): Skell-Track ← Skell, Rebellen-Track ← Sentinel, Killer ← Mittel. Kein Wachstumsbonus aus der Welt (Firmen bestimmen die Welt, nicht umgekehrt).
 - Nachfrage und Sättigung erholen sich pro Report (`recover_market_saturation`), Wachstum wird per `snapshot_buyer_growth` festgehalten.
 - Marktseiten: Menü `1` = Stock Market; `h` = Legend (bester Käufer, wer kauft was, GOOD/EVIL), `s` = Stocks (alle Scores oben, MINE-Block). Hilfetexte schalten pro Ereignis frei. Leeres Enter lädt Marktseiten nicht neu.
 

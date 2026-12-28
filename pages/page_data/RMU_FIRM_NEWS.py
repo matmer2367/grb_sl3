@@ -1,6 +1,7 @@
 from Prompt import InputHandler, console_prompt
 from Prompt.userInput.Result import UserInputResult
 import functions
+import localdata
 from gamedata import buyers
 
 firms = []
@@ -27,6 +28,8 @@ def get_text() -> str:
             continue
         if buyers.is_offshore(b):
             lore = "A NEW FIRM FROM OVERSEAS. THE FEAR AFTER THE RAIDS HAS NOT REACHED THAT FAR, AND SKELL'S DRONES AND BASES DO NOT EITHER."
+        elif localdata.round_number >= localdata.newgen_start + 4:
+            lore = "A NEW CONTRACTOR HAS OPENED ITS DOORS."
         else:
             lore = "SOMEONE DARED TO START A BUSINESS AGAIN. AFTER THE RAIDS PEOPLE WERE TOO SCARED TO FOUND FIRMS, BUT THE FEAR IS FADING."
         out += f"  {buyers.name(b).upper()} - {lore}\n"

@@ -10,6 +10,8 @@ class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
             self.next_prompt_id = "RMU_MENUE"
+        if result.result == "t":
+            self.next_prompt_id = "RMU_TIPPS"
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -41,10 +43,11 @@ pr = console_prompt.Cons_Prompt(
     "GBR SL3 DEVICE",
     prompt_message=console_prompt.PromptMessage(message()),
     prompt_key_options=[
-            console_prompt.templates.PromptKeyOptionsTemplate.QUIT
+            console_prompt.templates.PromptKeyOptionsTemplate.QUIT,
+            console_prompt.PromptKeyOption(21, "T", "TIPPS")
     ]
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": []}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.CharCondition("t")]}

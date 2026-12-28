@@ -8,7 +8,7 @@ from gamedata import scoretypes, temporary_values, scoretypes_descriptions as sd
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "q":
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = "RMU_SEE_RULES"
         if result.result == "u":
             self.next_prompt_id = "RMU_TIPPS_UNLOCKS"
         if result.result == "j":
@@ -24,12 +24,23 @@ class DefInputHandler(InputHandler):
         pass
 
 
-TIPPS = [
-    "At low equipment and no job, try to collect plants and items and clear stationed or patrolling soldiers",
-    "If good equipment and good job, circle trough the map and loot chests at outposts or clear them or make missions (story, sidequests, any kind)",
-    "Press U to see which scores unlock keys, items, cosmetics and team perks.",
+PLAY_TIPPS = [
+    "Low equipment, no job: collect plants and items and clear stationed or patrolling soldiers.",
+    "Good equipment, good job: circle through the map, loot chests at outposts or clear them, do missions (story, sidequests, any kind).",
     "CQC kills give 10 MLK each. Headshots and CQC kills raise PK, so more of your BR gain becomes MLK.",
+    "Press U to see which scores unlock keys, items, cosmetics and team perks.",
 ]
+
+def market_tipps() -> list:
+    from gamedata import buyers
+    floor = round(buyers.GIANT_MIN_RATIO * 100)
+    return [
+        "FIRMS: price moves a little every report. [B] / [V] buys or sells 5% of a firm. The more you own, the more each further 1% costs, and selling pays less than buying.",
+        "PAYOUT: after every report you get dividend plus your share of what the firm earns, paid in the scores the firm deals in. Over 80% of your employer makes you its manager.",
+        f"BIG FIRMS (Skell, Sentinel): you can hold max {buyers.GIANT_MAX_SHARE}%, payout is in BR. They swing up and down like other firms, but never below {floor}% of their start size.",
+        "ACTIVITY: the more BR, MLK and AS you show, the faster the big firms grow.",
+        "WORLD: big firms make world changes (patrols, drones) come earlier, shrunken firms later. See the world levels in SEE SETTINGS.",
+    ]
 
 def score_name(code: str) -> str:
     d = scoretypes.data
@@ -52,7 +63,9 @@ def get_score_types_table() -> str:
 
 #mandatory
 msg = [
-    lambda: text_list.format_list("TIPPS", TIPPS, "NO TIPPS AVAILABLE", numbered=False) + "\n\n" + get_score_types_table()
+    lambda: text_list.format_list("PLAYING TIPPS", PLAY_TIPPS, "NO TIPPS AVAILABLE", numbered=False, show_count=False)
+        + "\n\n" + text_list.format_list("MARKET TIPPS", market_tipps(), "NO TIPPS AVAILABLE", numbered=False, show_count=False)
+        + "\n\n" + get_score_types_table()
     ]
 
 message = msg[0]

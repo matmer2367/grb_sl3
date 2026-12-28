@@ -71,7 +71,10 @@ def base_items() -> list:
         "- paid in the scores the firm deals in",
         f"BIG FIRMS\n"
         f"- you can only hold a small minority (max {buyers.GIANT_MAX_SHARE}%)\n"
-        "- their payout is paid in BR, and it is a lot for those few shares",
+        "- their payout is paid in BR, and it is a lot for those few shares\n"
+        f"- Skell and Sentinel swing up and down like other firms, but never below {round(buyers.GIANT_MIN_RATIO*100)}% of their start size\n"
+        "- they grow faster the more active you are (BR, MLK, AS)\n"
+        "- their size shapes the world: a big firm makes world changes (patrols, drones) come earlier, a shrunken one later",
         f"EMPLOYER\n"
         f"- over {buyers.MANAGER_SHARE}% of the firm you work for makes you its manager",
     ]

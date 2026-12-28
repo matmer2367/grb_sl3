@@ -464,7 +464,9 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
         if not owned:
             team_fullfilled = False
     if cond_id in unlocking_conditions.WORLD_HOLD_CONDITIONS and cond_id in localdata.held_world_conds:
-        lambda_fullfilled = True    # held world level: the relaxed check was already done in update_held_world_conditions
+        lambda_fullfilled = True    # held world level: the (size-shifted, hysteresis) check was already done in update_held_world_conditions
+    elif cond_id in unlocking_conditions.WORLD_HOLD_CONDITIONS:
+        lambda_fullfilled = False   # the firm sizes shift the thresholds, so only update_held_world_conditions decides
     if unlock_index == None:
         return team_fullfilled and lambda_fullfilled
     else:
@@ -614,6 +616,15 @@ def pick_teammate_id() -> int:
         return -1
     return random.choice(free_ids)
 
+def get_world_size_shifts() -> dict:
+    '''Threshold scale per world track from the firm sizes: a big firm lowers the thresholds, a shrunken one raises them.
+    skell track <- Skell size, rebels track <- Sentinel size, killer track <- both.'''
+    def shift(i):
+        ratio = get_firm_size(i) / buyers.size(i)
+        return min(buyers.WORLD_SHIFT_MAX, max(buyers.WORLD_SHIFT_MIN, 1 / ratio))
+    sk, se = shift(0), shift(1)
+    return {"skell": sk, "rebels": se, "killer": (sk + se) / 2}
+
 def update_held_world_conditions() -> None:
     '''
     Hysteresis for the world parameters: a level is active when its threshold is met, and stays active
@@ -623,10 +634,12 @@ def update_held_world_conditions() -> None:
     ucrlen = unlocking_conditions.R_LENGTH
     old = set(localdata.held_world_conds)
     held = []
-    for cond_id, (types_str, relaxed) in unlocking_conditions.WORLD_HOLD_CONDITIONS.items():
-        strict = ucd[cond_id*ucrlen+unlocking_conditions.C_LAMBDA_FUNC]
+    shifts = get_world_size_shifts()
+    for cond_id in unlocking_conditions.WORLD_LEVEL_TABLE:
+        shift = shifts[unlocking_conditions.WORLD_LEVEL_TABLE[cond_id][0]]
+        types_str, strict = unlocking_conditions._world_condition(cond_id, shift)
         values = get_score_values_types_rawstr(types_str)
-        if strict(*values) or (cond_id in old and relaxed(*values)):
+        if strict(*values) or (cond_id in old and unlocking_conditions._world_condition(cond_id, shift*unlocking_conditions.WORLD_HOLD_FACTOR)[1](*values)):
             held.append(cond_id)
     localdata.held_world_conds[:] = held
 
@@ -1317,6 +1330,8 @@ def get_firm_size(buyer_i: int, round_no: int = None) -> float:
     '''Firm size: base size, grown by long supply of what the firm demands.'''
     base = buyers.size(buyer_i)
     ratio = 1 + buyers.growth_rate(buyer_i) * get_buyer_growth(buyer_i, round_no) / 1000
+    if buyer_i < 2:
+        ratio = max(buyers.GIANT_MIN_RATIO, ratio)   # Skell and Sentinel swing around their start size, but only down to GIANT_MIN_RATIO
     if ratio > 1:   # saturation: fast growth at first, then it flattens towards SIZE_SATURATION x the start size
         room = buyers.SIZE_SATURATION - 1
         ratio = 1 + room * (1 - math.exp(-(ratio - 1) / room))
@@ -1337,6 +1352,13 @@ def grow_buyer(buyer_i: int, paid_value: float) -> None:
     k = str(buyer_i)
     localdata.buyer_growth[k] = localdata.buyer_growth.get(k, 0) + paid_value
 
+def get_player_activity(buyer_i: int) -> float:
+    '''0..1: how much the player's own activity feeds a giant. Skell <- BR, Sentinel <- the stronger of MLK and AS.'''
+    sv = lambda t: max(0.0, get_score_value(t) or 0)
+    if buyer_i == 0:
+        return min(1.0, sv("BR") / buyers.ACTIVITY_REF_BR)
+    return min(1.0, max(sv("MLK") / buyers.ACTIVITY_REF_MLK, sv("AS") / buyers.ACTIVITY_REF_AS))
+
 def snapshot_buyer_growth() -> None:
     '''Called at each report: remembers the growth of every firm for the stock chart.'''
     for k in list(localdata.firm_penalty):
@@ -1344,9 +1366,19 @@ def snapshot_buyer_growth() -> None:
         if localdata.firm_penalty[k] <= 0:
             del localdata.firm_penalty[k]
     for b in get_active_buyers():
-        if b >= 2 and get_shares(b) < 100:
-            # autonomy: the less of the firm the player owns, the more it grows on its own
+        if get_shares(b) < 100:
+            # autonomy: the less of the firm the player owns, the more it grows on its own (Skell/Sentinel too)
             grow_buyer(b, (1 - get_shares(b) / 100) * buyers.AUTONOMOUS_GROWTH * get_firm_size(b) * 1000 / (buyers.size(b) * buyers.growth_rate(b)))
+        if b < 2:
+            size = get_firm_size(b)
+            wobble = (random.Random(f"giant-{localdata.round_number}-{b}").random() * 2 - 1) * buyers.GIANT_WOBBLE
+            # a random swing and a pull back towards the start size (the firms shape the world, not the other way round)
+            # player activity (BR for Skell, MLK/AS for Sentinel) feeds the giants' business; the firm sizes then shift the world thresholds
+            delta = size * (get_player_activity(b) * buyers.ACTIVITY_GROWTH + wobble)
+            grow_buyer(b, delta * 1000 / (buyers.size(b) * buyers.growth_rate(b)) - buyers.WORLD_DECAY * max(0.0, localdata.buyer_growth.get(str(b), 0)))
+            low = (buyers.GIANT_MIN_RATIO - 1) * 1000 / buyers.growth_rate(b)
+            if localdata.buyer_growth.get(str(b), 0) < low:
+                localdata.buyer_growth[str(b)] = low   # they can shrink below the start size, but not past the floor
         h = localdata.buyer_growth_hist.setdefault(str(b), [])
         h.append(localdata.buyer_growth.get(str(b), 0))
         del h[:-60]
@@ -2033,6 +2065,7 @@ def get_world_conditions_text() -> str:
     f = uc.WORLD_HOLD_FACTOR
     tracks = [("rebels", "REBEL INFLUENCE", "CV"), ("skell", "SKELL INFLUENCE", "BR"), ("killer", "MERCILESS KILLER", "MLK")]
     amber_sky = any(c in localdata.held_world_conds for c in (uc.WORLD_PARAMS_LVL_3_REBELLS, uc.WORLD_PARAMS_LVL_3_SKELL, uc.MLK_WORLD_LVL_4))
+    shifts = get_world_size_shifts()
     out = "WORLD LEVELS (checked after every report)\n"
     for kind, title, score in tracks:
         out += f"[{title}]\n"
@@ -2041,6 +2074,7 @@ def get_world_conditions_text() -> str:
             if k != kind:
                 continue
             lvl += 1
+            mn, ratio = mn*shifts[kind], ratio*shifts[kind]   # the firm sizes of Skell/Sentinel move the thresholds
             held = cid in localdata.held_world_conds
             need = f"{score} >= {mn:g}, " if mn else ""
             ratio_txt = f"{ratio*100:g}% of CV" if kind == "killer" else f"ratio {ratio:.2f}"
@@ -2049,6 +2083,7 @@ def get_world_conditions_text() -> str:
                 effect = " -> the resistance is suppressed by Amber Sky"
             out += f"  LVL {lvl}: {need}{ratio_txt}  [{'ACTIVE' if held else 'inactive'}]{effect}\n"
     out += f"A level stays active until the values fall below {round(f*100)}% of its thresholds.\n"
+    out += "Big firms lower these thresholds, shrunken firms raise them.\n"
     return out
 
 def get_inherited_rewards_line() -> str:

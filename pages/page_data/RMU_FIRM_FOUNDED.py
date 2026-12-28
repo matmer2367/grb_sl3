@@ -21,11 +21,12 @@ class DefInputHandler(InputHandler):
         pass
 
 def get_text() -> str:
-    # firms that exist since report 0 were there before the player: their owners hand over the shares. Later ones are really founded.
+    # firms that exist since report 0 were there before the player: their owners hand over the shares.
+    # Later ones are founded by someone else, who thanks the player with a gift of shares.
     given = [b for b in firms if buyers.FOUNDING_ROUND.get(b, 1) == 0]
     founded = [b for b in firms if b not in given]
     out = ""
-    for head, group in (("THEY GAVE YOU THEIR SHARES:", given), ("NEW FIRM FOUNDED BY YOU:", founded)):
+    for head, group in (("THEY GAVE YOU THEIR SHARES:", given), ("SOMEONE FOUNDED A NEW FIRM:", founded)):
         if not group:
             continue
         if out:
@@ -35,8 +36,7 @@ def get_text() -> str:
             out += (f"  {buyers.name(b).upper()} - {buyers.text(b)}\n"
                     f"    YOUR SHARES: {functions.get_shares(b)}%   SHARE PRICE: {functions.price_to_str(functions.get_share_price(b))} PER 1%\n")
     if founded:
-        out += (f"\nYOU KEPT ONLY {buyers.FOUNDER_SHARE}% ON PURPOSE. THE FOUNDING WAS IMPORTANT TO YOU, BUT YOU WANT THE FIRM\n"
-                "TO RUN ON ITS OWN WITHOUT YOU. THE REST BELONGS TO THE PEOPLE WHO WORK THERE.\n")
+        out += f"\nTHEY THINK YOU ARE A HERO, SO THEY GAVE YOU {buyers.FOUNDER_SHARE}% OF THE SHARES AS A GIFT.\n"
     out += "\nTHE MORE SHARES YOU OWN, THE MORE A FIRM DEPENDS ON YOU. WHAT YOU DO NOT OWN, GROWS ON ITS OWN.\n"
     mine = functions.get_player_firms()
     out += "YOUR FIRMS NOW: " + ", ".join(f"{buyers.name(f).upper()} {functions.get_shares(f)}%" for f in mine) + "\n"

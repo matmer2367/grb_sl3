@@ -20,7 +20,7 @@ STOCK_PRICE_SCALE = 10   # share prices are firm size x this (matches the player
 STOCK_WOBBLE = 0.10   # stock price fluctuation around the firm size per report
 MORAL_SURCHARGE = 0.10   # share of the sale value that is credited additionally as LB / BR
 
-# Firm lifecycle (before the raid phase): firms >= 2 are founded by the player, one after another, and deleted at raid start (value goes to Skell / Sentinel).
+# Firm lifecycle (before the raid phase): firms >= 2 are founded by others (the player gets a share as a gift), one after another, and deleted at raid start (value goes to Skell / Sentinel).
 # Good firms are founded at a report number, job firms when the first of their jobs qualifies.
 FOUNDING_ROUND = {2: 0, 3: 3, 4: 6}
 JOB_FIRMS = {
@@ -32,7 +32,16 @@ YOUNG_GROWTH_PER_1000 = 0.25   # young firms grow much faster per delivered valu
 AUTONOMOUS_FIRMS = ()   # unused: autonomy of a firm = 100 % minus the shares of the player
 AUTONOMY_FACTOR = 2   # growth pressure of a young firm fades out until this multiple of the start size
 SIZE_SATURATION = 4.0   # a firm approaches this multiple of its start size asymptotically (growth slows down, never infinite)
-AUTONOMOUS_GROWTH = 0.03   # own growth per report (share of the size) of an autonomous firm
+ACTIVITY_GROWTH = 0.03   # growth per report (share of the size) of Skell/Sentinel at full player activity
+ACTIVITY_REF_BR = 100   # BR that counts as full activity for Skell
+ACTIVITY_REF_MLK = 1000   # MLK / AS that count as full activity for Sentinel
+ACTIVITY_REF_AS = 5000
+WORLD_SHIFT_MIN = 0.6   # world thresholds scale with 1/firm size (Skell/Sentinel), clamped to this range
+WORLD_SHIFT_MAX = 1.4
+GIANT_MIN_RATIO = 0.75   # Skell/Sentinel can fall to this share of their start size, no lower
+GIANT_WOBBLE = 0.08   # random swing of Skell/Sentinel per report (share of the size, up or down)
+WORLD_DECAY = 0.10   # per report Skell/Sentinel lose this share of their accumulated growth (pull back towards the start size)
+AUTONOMOUS_GROWTH = 0.03 # own growth per report (share of the size) of an autonomous firm
 PRESSURE_DEMAND = 0.5   # extra demand of a tiny firm (fades out)
 CORE_INTERESTS = 2   # young firms (>= 2) only demand their first categories; the interest widens with size
 INTEREST_STEP = 0.25   # one more category per this share of growth over the start size
