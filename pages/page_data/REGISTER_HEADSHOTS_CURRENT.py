@@ -45,8 +45,7 @@ class DefInputHandler(InputHandler):
         localdata.headshots_current = result.result
 
         lib_score = functions.get_score_value("LB")
-        br_surplus = localdata.headshots_surplus*10
-        new_br = scoretype_per_round_effects.data[5](lib_score, br_surplus)
+        raw = localdata.headshots_surplus*10
 
         # temporary values (e.g. PK) only live during this calculation
         # PK = ((headshots + CQC kills) / (headshots + CQC kills + normal kills)) ^ 1.5
@@ -55,12 +54,19 @@ class DefInputHandler(InputHandler):
         normal_kills = max(0, localdata.kills_surplus - counter)
         functions.compute_temp_values(counter, normal_kills)
 
-        # newBR is split by PK:
-        #   BR  = BR  + newBR * (1 - PK)   (sloppy play: normal kills between the headshots)
-        #   MLK = MLK + newBR * PK         (almost only headshots)
+        # order: 1) split the raw gain by PK, 2) the Liberation bonus only works on the BR part
+        #   MLK = raw * PK            (almost only headshots)
+        #   BR  = raw * (1 - PK)      (sloppy play: normal kills between the headshots) + LB bonus
+        # The bonus LB*50/BR grows when BR shrinks, so it is capped (denominator min 10) and fades out below 10 BR.
         pk = functions.get_temp_value("PK", 0)
-        functions.add_score_surplus("BR", new_br * (1 - pk), "KILLS / HEADSHOTS")
-        functions.add_score_surplus("MLK", new_br * pk, "KILLS / HEADSHOTS")
+        br_part = raw * (1 - pk)
+        mlk_part = raw * pk
+        if br_part > 0:
+            base = max(br_part, 10)
+            bonus = (scoretype_per_round_effects.data[5](lib_score, base) - base) * min(1.0, br_part / 10)
+            br_part += bonus
+        functions.add_score_surplus("BR", br_part, "KILLS / HEADSHOTS")
+        functions.add_score_surplus("MLK", mlk_part, "KILLS / HEADSHOTS")
 
         # remember the state for the sell summary
         scores_before = get_scores_dict()

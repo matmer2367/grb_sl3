@@ -22,7 +22,7 @@ data = [
     "CNTR", "Selling items.",
             "Shop prices, job requirements, unlocks (see U in TIPPS).",
 
-    "BR",   "Brutal killing: headshots since the last report (10 points per headshot), plus a Liberation bonus: BR + LB*50/BR. It hits hardest when you mix headshots with normal kills. Only the part (1 - PK) of the gain counts as BR, PK = ((Headshots + CQC kills) / (Headshots + CQC kills + normal kills))^1.5 (1 = only headshots and CQC kills).",
+    "BR",   "Brutal killing: headshots since the last report (10 points per headshot), split by PK first: only the part (1 - PK) counts as BR, PK = ((Headshots + CQC kills) / (Headshots + CQC kills + normal kills))^1.5 (1 = only headshots and CQC kills). Then the Liberation bonus works only on this BR part: BR + LB*50/BR. It hits hardest when you mix headshots with normal kills.",
             "Job requirements. Lower is better: keep it LOW for most jobs.",
 
     "PK",   "Professional Killing: only a temporary value of the score calculation (not saved, not shown). PK = ((Headshots + CQC kills) / (Headshots + CQC kills + normal kills))^1.5 from the round, max 1. Only headshots and CQC kills = 1, none of them = 0, every normal kill lowers it.",
