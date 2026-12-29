@@ -954,9 +954,14 @@ def split_yield(buyer_i: int, total: float) -> dict:
     s = sum(w.values())
     return {k: int(math.floor(total * v / s)) for k, v in w.items()}
 
+def get_other_shares(buyer_i: int) -> int:
+    '''Percent of the firm held by the other character (the stashed one).'''
+    return int((localdata.rebel_stash or {}).get("shares", {}).get(str(buyer_i), 0))
+
 def get_max_shares(buyer_i: int) -> int:
-    '''Skell and Sentinel are only buyable as a minority holding.'''
-    return buyers.GIANT_MAX_SHARE if buyer_i < 2 else 100
+    '''Skell and Sentinel are only buyable as a minority holding. Both characters together never own more than 100 %.'''
+    cap = buyers.GIANT_MAX_SHARE if buyer_i < 2 else 100
+    return max(0, min(cap, 100 - get_other_shares(buyer_i)))
 
 def get_share_price(buyer_i: int, owned: int = None) -> dict:
     '''Buy price of the next 1 % of a firm: score -> points. The more you already own, the dearer (control package).'''
@@ -1351,9 +1356,17 @@ def get_stock_price(buyer_i: int, round_no: int = None) -> float:
     wobble = (random.Random(f"stock-{r}-{buyer_i}").random() * 2 - 1) * buyers.STOCK_WOBBLE
     return get_firm_size(buyer_i, r) * buyers.STOCK_PRICE_SCALE * (1 + wobble)
 
+def firm_founded_round(buyer_i: int) -> int:
+    '''Report number from which the firm exists (0 for Skell / Sentinel).'''
+    if buyer_i in buyers.FOUNDING_ROUND:
+        return buyers.FOUNDING_ROUND[buyer_i]
+    return int(localdata.firms_founded.get(str(buyer_i), 0))
+
 def get_stock_history(buyer_i: int, rounds: int = 12) -> list:
+    '''Price history, only from the founding of the firm on (a firm has no chart before it exists).'''
     cur = localdata.round_number
-    return [get_stock_price(buyer_i, r) for r in range(max(0, cur-rounds+1), cur+1)]
+    start = max(0, cur-rounds+1, firm_founded_round(buyer_i))
+    return [get_stock_price(buyer_i, r) for r in range(min(start, cur), cur+1)]
 
 def grow_buyer(buyer_i: int, paid_value: float) -> None:
     k = str(buyer_i)
@@ -1603,7 +1616,7 @@ def update_job_and_offerings() -> bool:
             team_id = i//teams.R_LENGTH
             fb = buyers.job_firm_of(team_id)
             if fb >= 0 and not firm_exists(fb):
-                if localdata.firms_dissolved:
+                if localdata.firms_dissolved or localdata.round_number < buyers.JOB_FIRM_ROUND.get(fb, 0):
                     continue
                 localdata.firms_founded[str(fb)] = localdata.round_number   # the first qualifying job founds its firm
             dj.append(team_id)
@@ -1857,6 +1870,7 @@ PERSONA_KEYS = [
     "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen",
     "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "spawn_region", "switch_previous", "loadout",
+    "shares", "own_firms", "firm_supplied", "firm_exclusive",   # personal stocks / own firms / deliveries / contracts (the firm world itself is shared)
 ]
 
 def _fresh_persona() -> None:
@@ -1870,6 +1884,10 @@ def _fresh_persona() -> None:
     localdata.teammate_setups = {}
     localdata.switch_previous = {}
     localdata.loadout = {}
+    localdata.shares = {}
+    localdata.own_firms = []
+    localdata.firm_supplied = {}
+    localdata.firm_exclusive = {}
     localdata.job_offerings_notification = False
     localdata.kills_pivot_is_set = localdata.headshots_pivot_is_set = localdata.cqc_pivot_is_set = False
     localdata.kills_pivot = localdata.headshots_pivot = localdata.kills_current = localdata.headshots_current = 0
@@ -1974,6 +1992,10 @@ def switch_character() -> bool:
                 localdata.switch_previous = {}
             elif k == "loadout":
                 localdata.loadout = {}
+            elif k in ("shares", "firm_supplied", "firm_exclusive"):
+                setattr(localdata, k, {})
+            elif k == "own_firms":
+                localdata.own_firms = []
     localdata.rebel_stash = current
     localdata.rebel_active = not localdata.rebel_active
     if new_persona:
@@ -2556,7 +2578,10 @@ def own_tick() -> None:
     '''Once per report: the firms eat their input, grow or shrink and produce.'''
     for f in localdata.own_firms:
         need = own_need(f)
-        ext = len(own_external_firms(f)) * tf.EXTERNAL_SHARE * need
+        feeders = own_external_firms(f)
+        ext = len(feeders) * tf.EXTERNAL_SHARE * need
+        for b in feeders:   # the extra demand and trade makes the feeding firm grow
+            grow_buyer(b, tf.EXTERNAL_SHARE * need * tf.FEEDER_GROW)
         from_pool = min(f["pool"], max(0.0, need - ext))
         f["pool"] -= from_pool
         fed = min(need, ext + from_pool)

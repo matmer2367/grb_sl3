@@ -4,18 +4,18 @@ C_SCORE_VALUE = 1
 R_LENGTH = C_SCORE_VALUE+1
 
 data = [
-	"patrolling soldiers", 50,
-	"stationed soldiers", 100, #PER CLEARED STATIONED SOLDIERS, YOU CAN KILL 5 SOLDIERS
-	"sam base", 40,
-	"checkpoint", 50,
-    "housing and residence", 20,
-    "construction site", 50,
-    "drone station", 80,
-    "hospital", 120,
-    "bunker", 10,
-    "old village", 40,
-	"base", 100,
-    "airport", 450,
-	"wolves base", 600,
+	"patrolling soldiers", 60,
+	"stationed soldiers", 110, #PER CLEARED STATIONED SOLDIERS, YOU CAN KILL 5 SOLDIERS
+	"sam base", 50,
+	"checkpoint", 60,
+    "housing and residence", 30,
+    "construction site", 70,
+    "drone station", 90,
+    "hospital", 150,
+    "bunker", 20,
+    "old village", 50,
+	"base", 200,
+    "airport", 350,
+	"wolves base", 550,
 	"base under gas", 700
 ]

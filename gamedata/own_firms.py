@@ -27,6 +27,7 @@ PROD_RATE = 0.55         # output per report per size point (fully fed)
 GROW = 0.05              # growth per fully fed report
 DECAY = 0.06             # shrink per report x missing coverage
 EXTERNAL_SHARE = 0.25    # share of the need that one fitting good firm feeds
+FEEDER_GROW = 0.10      # growth value a feeding good firm gets per BR it feeds (more demand, more trade)
 POOL_MAX_REPORTS = 8     # the input pool holds at most this many reports of need
 FEED_STEP = 20           # input points per key press
 

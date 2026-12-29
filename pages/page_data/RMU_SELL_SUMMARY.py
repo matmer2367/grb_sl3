@@ -45,6 +45,28 @@ def score_name(code: str) -> str:
             return d[i*scoretypes.R_LENGTH+scoretypes.C_NAME]
     return code
 
+def firms_str(thin: str) -> str:
+    '''Everything about the own firms after this report (they were processed right before the summary).'''
+    from gamedata import own_firms as tf
+    stock = functions.own_stock_firms()
+    if not localdata.own_firms and not stock:
+        return ""
+    text = f"{thin}\nMY FIRMS:\n"
+    for f in localdata.own_firms:
+        text += f"  {f['name']}" + (" (OFFSHORE)" if f["offshore"] else "") + f"  [{f['kind']}]\n"
+        text += f"      STATUS".ljust(26, ".") + f"{f['last']}\n"
+        text += f"      SIZE".ljust(26, ".") + f"{f['size']:.0f}\n"
+        text += f"      CAPITAL".ljust(26, ".") + f"{f['capital']:.0f} BR\n"
+        text += f"      INPUT STORAGE ({functions.own_input_type(f)})".ljust(26, ".") + f"{f['pool']:.0f}\n"
+        text += f"      EATS PER REPORT".ljust(26, ".") + f"{functions.own_need(f):.0f} {functions.own_input_type(f)}\n"
+        text += f"      PRODUCED THIS REPORT".ljust(30, ".") + f"+{f['out']} {f['kind']}\n"
+    if stock:
+        text += f"  OWNED THROUGH STOCKS ({tf.OWN_SHARE}%+):\n"
+        for b in stock:
+            pay = functions.price_to_str(functions.get_payout(b)) or "-"
+            text += f"      {buyers.name(b)}".ljust(26, ".") + f"SHARE {functions.get_shares(b)}%  SIZE {functions.get_firm_size(b):.0f}  PAYS {pay}\n"
+    return text
+
 def get_summary_str() -> str:
     bar = "=" * text_list.WIDTH
     thin = "-" * text_list.WIDTH
@@ -74,7 +96,7 @@ def get_summary_str() -> str:
         text += "YOUR HAIR TURNED WHITE.\n  So many reports survived, the underground has marked you.\n  Change the hair color to WHITE in the character creator.\n" + thin + "\n"
 
     text += "SCORE EARNED:\n"
-    shown = [(c, e, t) for (c, e, t) in earned if e != 0]
+    shown = list(earned)   # list every score, also the ones that did not change
     if shown.__len__() == 0:
         text += "  (no score earned)\n"
     computed = {scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_CODE] for i in range(scoretypes.data.__len__() // scoretypes.R_LENGTH) if scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_IS_COMPUTED]}
@@ -98,6 +120,7 @@ def get_summary_str() -> str:
             grand += value
     if shown.__len__() > 0:
         text += thin + "\n" + "  SUM OF ALL SCORES (WITHOUT COMPUTED)".ljust(32, ".") + f"{grand:+d}".rjust(16) + "\n"
+    text += firms_str(thin)
     if functions.raid_can_be_delayed():
         text += f"\n[v] COVER TRACKS ({squads.COVER_TRACKS_PRICE}): no chance of being found after this report"
         if localdata.cover_reports > 0:

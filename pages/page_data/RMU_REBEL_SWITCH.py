@@ -74,9 +74,9 @@ def role_text() -> str:
             f"{rebel_story.MOTIVE}"
         )
     return (
-        "ROLE: SQUAD OPERATIVE\n"
+        "ROLE: OPERATOR\n"
         f"- gender in the character creator: {gender or 'MALE'}\n"
-        "- the frozen operative continues exactly where he stopped (scores, squad, teammate, look)\n"
+        "- the frozen operator continues exactly where he stopped (scores, squad, teammate, look)\n"
     )
 
 #mandatory

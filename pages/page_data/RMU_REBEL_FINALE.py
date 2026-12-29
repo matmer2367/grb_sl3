@@ -5,9 +5,9 @@ import functions
 import localdata
 from gamedata import rebel_story
 from ..bcolors import bcolors
-from . import RMU_REGION_ASK, RMU_TELEPORT_NOTICE, REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT
+from . import RMU_REGION_ASK, RMU_TELEPORT_NOTICE, RMU_WORLD_CHANGE_NOTICE, REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT
 
-# Act 3: the rebel takes the depot and founds a new squad. Afterwards he is retired and the operative is played again.
+# Act 3: the rebel takes the depot and founds a new squad. Afterwards he is retired and the operator is played again.
 step = 0
 
 VARIANT = random.randrange(len(rebel_story.FINALE))
@@ -20,8 +20,9 @@ def spec() -> dict:
     return SPEC
 
 def retire_and_return() -> str:
-    '''After the region is known: the rebel is retired, the operative continues.'''
-    operative_gone = not localdata.rebel_stash  # the operative died before: a new person follows
+    '''After the region is known: the rebel is retired, the operator continues.'''
+    operative_gone = not localdata.rebel_stash  # the operator died before: a new person follows
+    old_unlockings = list(localdata.unlockings)
     functions.rebel_retire()
     if operative_gone:
         # a new person starts like after a death: kills/headshots are entered first, then the weapons
@@ -31,7 +32,7 @@ def retire_and_return() -> str:
         RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
     else:
         RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
-    return "RMU_TELEPORT_NOTICE"
+    return RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE")
 
 def story() -> list:
     '''The paragraphs of the chosen variant, with the genders filled in.'''
@@ -43,7 +44,7 @@ def end_text() -> str:
             f"JOIN REQUIREMENT: {', '.join(f'{c}:{t}' for c, t in zip(spec()['codes'], spec()['thr']))}\n"
             + ("THE REBEL IS NOT PLAYED ANY MORE. A NEW PERSON JOINS THE NEW SQUAD."
                if not localdata.rebel_stash else
-               "THE REBEL IS NOT PLAYED ANY MORE. YOU CONTINUE WITH THE SQUAD OPERATIVE."))
+               "THE REBEL IS NOT PLAYED ANY MORE. YOU CONTINUE WITH THE OPERATOR."))
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -55,7 +56,7 @@ class DefInputHandler(InputHandler):
             VARIANT = random.randrange(len(rebel_story.FINALE))
             functions.rebel_finale_apply(spec())
             SPEC = None
-            RMU_REGION_ASK.title = "BACK TO THE SQUAD OPERATIVE"
+            RMU_REGION_ASK.title = "BACK TO THE OPERATOR"
             RMU_REGION_ASK.pr.color = bcolors.PURPLE
             RMU_REGION_ASK.on_done = retire_and_return
             RMU_REGION_ASK.cancellable = False

@@ -29,7 +29,10 @@ class DefInputHandler(InputHandler):
                 bought = functions.get_shares(b) - before
                 last_action = f"BOUGHT {bought}% OF {name} FOR {functions.price_to_str(cost)}"
             else:
-                last_action = f"BUY FAILED: NOT ENOUGH POINTS OR MAX HOLDING REACHED ({name})"
+                if functions.get_other_shares(b) > 0 and functions.get_shares(b) >= functions.get_max_shares(b):
+                    last_action = f"BUY FAILED: YOUR OTHER CHARACTER OWNS {functions.get_other_shares(b)}% OF {name}, NO MORE SHARES FREE"
+                else:
+                    last_action = f"BUY FAILED: NOT ENOUGH POINTS OR MAX HOLDING REACHED ({name})"
             self.next_prompt_id = "RMU_STOCKS"
         if result.result == "v":
             have = min(SHARE_STEP, functions.get_shares(b))

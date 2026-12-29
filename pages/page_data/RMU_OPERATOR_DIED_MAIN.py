@@ -4,7 +4,7 @@ from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import region, teams, teammates
-from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_NEW_GAME_STEPS, RMU_TELEPORT_NOTICE, RMU_WORLD_CHANGE_NOTICE
+from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_NEW_GAME_STEPS, RMU_TELEPORT_NOTICE, RMU_WORLD_CHANGE_NOTICE, RMU_OPERATOR_DIED_STEPS
 
 revive_price = "MED:240"
 MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the next death is the real one
@@ -12,6 +12,7 @@ MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
+            steps_follow = not localdata.rebel_active and not is_last_squad()   # the steps come on their own screen, after the world parameter notice
             # squad phase: Skell Tech wipes out the squad of the player. Without squads left the game is over.
             squad_game_over = False
             if localdata.squad_phase:
@@ -56,22 +57,24 @@ class DefInputHandler(InputHandler):
                 localdata.weapons_instruction_pending = True
                 REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
                 REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
-                self.next_prompt_id = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_CAPTURED" if captured else "REGISTER_KILLS_PIVOT")
+                self.next_prompt_id = route_with_steps(old_unlockings, "RMU_CAPTURED" if captured else "REGISTER_KILLS_PIVOT", steps_follow)
             else:
                 if squad_game_over and rebel_waiting():
                     # the operative lost his last squad, the rebel lives on: continue as the rebel (operative is gone)
+                    old_unlockings = list(localdata.unlockings)
                     functions.operative_died()
                     RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
-                    self.next_prompt_id = "RMU_TELEPORT_NOTICE"
+                    self.next_prompt_id = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE")
                     return
                 # the last person dies: personal closing report (nothing about the island)
                 all_dead = not other_person_alive()
                 if not all_dead and localdata.rebel_active:
                     # the rebel is dead, the operative lives: back to the main story. The dead person is NOT reset first,
                     # so the cosmetics/settings comparison uses what he really looked like.
+                    old_unlockings = list(localdata.unlockings)
                     functions.rebel_died()
                     RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
-                    self.next_prompt_id = "RMU_TELEPORT_NOTICE"
+                    self.next_prompt_id = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE")
                     return
                 steps_first = all_dead and is_last_squad()   # no steps were shown on the last-squad death screen
                 if all_dead:
@@ -135,7 +138,7 @@ class DefInputHandler(InputHandler):
                     after = "RMU_CAPTURED"
                 else:
                     after = "REGISTER_KILLS_PIVOT"
-                after = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, after)
+                after = route_with_steps(old_unlockings, after, steps_follow)
                 if all_dead:
                     localdata.rebel_stash = {}
                     localdata.rebel_active = False
@@ -163,6 +166,13 @@ class DefInputHandler(InputHandler):
     
     def on_next_prompt_id_changed(self):
         pass
+
+def route_with_steps(old_unlockings: list, target: str, steps_follow: bool) -> str:
+    '''World parameter notice first (if anything changed), then the steps (sell items ...), then the target.'''
+    if steps_follow:
+        RMU_OPERATOR_DIED_STEPS.next_id = target
+        target = "RMU_OPERATOR_DIED_STEPS"
+    return RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, target)
 
 def other_person_alive() -> bool:
     '''Only the rebel is played and the frozen operative still has a squad (or is not in squad phase): he lives on.'''
@@ -229,7 +239,7 @@ def rebel_death_text() -> str:
     return ("!!! THE CIVILIAN DIED !!!\n"
             ".................\n"
             "The civilian is gone.\n"
-            "You continue as the squad operative.\n"
+            "You continue as the operator.\n"
             ".................\n"
             "PRESS CONTINUE")
 
@@ -258,7 +268,6 @@ msg = [
         last_squad_text() if is_last_squad() else
         f"{'' if is_final_capture() else functions.get_score_overview_death_screen_string() + chr(10)}"
         ".................\n"
-        f"{steps_text()}"
         f"{death_notes()}"
         ".................\n"
         "PRESS CONTINUE"

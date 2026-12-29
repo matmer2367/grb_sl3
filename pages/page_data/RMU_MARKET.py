@@ -141,6 +141,8 @@ def get_buyers_str() -> str:
     sel = "BEST PRICE (THE BUYER WITH THE HIGHEST OFFER)" if buyer_choice not in opts else buyers.name(buyer_choice).upper()
     m = int(buyers.MORAL_SURCHARGE*100)
     out += f"\nYOUR CHOICE: {sel}\n  Applies to the items you add next. Change it with [b].\n"
+    if buyer_choice not in opts:
+        out += "  The best buyer can change with the amount: a big sale saturates one buyer, so another one pays more.\n"
     out += f"  BONUS ON TOP OF THE PRICE: SALE TO A GOOD BUYER = {m}% OF THE VALUE AS LB, TO AN EVIL BUYER = {m}% AS BR\n"
     return out
 

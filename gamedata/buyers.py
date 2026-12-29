@@ -28,6 +28,7 @@ JOB_FIRMS = {
     6: [teams.REBELLION_ASSAULT, teams.SCOUT_ENGINEERS],   # cover name of the Rebellen AG
     7: [teams.TEAM_ECHELON, teams.ECHELON_COUNTERMEASURE, teams.GOVERNMENT_AGENCY],
 }
+JOB_FIRM_ROUND = {5: 7, 6: 9, 7: 11}   # earliest report number at which a job firm can be founded (and its jobs offered)
 YOUNG_GROWTH_PER_1000 = 0.25   # young firms grow much faster per delivered value
 AUTONOMOUS_FIRMS = ()   # unused: autonomy of a firm = 100 % minus the shares of the player
 AUTONOMY_FACTOR = 2   # growth pressure of a young firm fades out until this multiple of the start size

@@ -76,6 +76,7 @@ data = [
     "Blue Tear", item_types.RESSOURCE, "MED:30,CL:15",
     "Alianth", item_types.RESSOURCE, "MED:30,CL:15",
     "Sea Cucumber", item_types.RESSOURCE, "MED:30,CL:75",
+    "Sea Urchin", item_types.RESSOURCE, "MED:30,CL:75",
     "Guso", item_types.RESSOURCE, "CL:30",
     "Winter Stella", item_types.RESSOURCE, "MED:30,CL:15",
     "Calvatia", item_types.RESSOURCE, "MED:30,CL:15",
@@ -105,4 +106,6 @@ data = [
     "Animal Protein", item_types.RESSOURCE, "MED:30",
     "Obsidian", item_types.RESSOURCE, "CNTR:285",
     "Pepper", item_types.RESSOURCE, "MED:60",
+    "Draba", item_types.RESSOURCE, "MED:30",
+    "Goji Berries", item_types.RESSOURCE, "MED:60",
 ]

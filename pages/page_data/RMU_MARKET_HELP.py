@@ -32,6 +32,9 @@ def build_items() -> list:
         "PRICES\n"
         "- DEMAND: how much a buyer pays above or below the base value, it changes every report\n"
         "- BEST PRICE sells every item to the buyer that pays the most for it\n"
+        "  The best buyer depends on the amount: every sale saturates a\n"
+        "  buyer's demand, so for a bigger amount another buyer can pay\n"
+        "  more. That is why the buyer may change while you raise it\n"
         f"- GOOD buyers add +{pct}% LB, EVIL buyers add +{pct}% BR")
     return items
 

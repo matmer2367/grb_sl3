@@ -20,6 +20,9 @@ class DefInputHandler(InputHandler):
             confirm_shutdown = False
             self.next_prompt_id = "RMU_MENUE"
             return
+        if c == "f":
+            self.next_prompt_id = "RMU_OWN_FIRMS_FEEDERS"
+            return
         if c == "h":
             self.next_prompt_id = "RMU_OWN_FIRMS_HELP"
             return
@@ -138,10 +141,11 @@ pr = console_prompt.Cons_Prompt(
         console_prompt.PromptKeyOption(33, "O", "OFFSHORE"),
         console_prompt.PromptKeyOption(34, "E", "FEED"),
         console_prompt.PromptKeyOption(35, "X", "SHUT DOWN"),
+        console_prompt.PromptKeyOption(38, "F", "FEEDERS"),
         console_prompt.PromptKeyOption(36, "H", "HELP"),
     ],
 )
 
 #mandatory
 initial_pr = False
-pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(1, 99)] + [userInput.CharCondition(k) for k in "ctnmoexh"]}
+pd = {"cons_prompt": pr, "input_handler": ih, "extra_conditions": [userInput.NumberCondition(1, 99)] + [userInput.CharCondition(k) for k in "ctnmoexhf"]}

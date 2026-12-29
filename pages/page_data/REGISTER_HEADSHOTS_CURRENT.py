@@ -68,6 +68,10 @@ class DefInputHandler(InputHandler):
         functions.add_score_surplus("BR", br_part, "KILLS / HEADSHOTS")
         functions.add_score_surplus("MLK", mlk_part, "KILLS / HEADSHOTS")
 
+        # payouts and the production of the own firms belong to this report
+        functions.pay_dividends()
+        functions.own_tick()
+
         # remember the state for the sell summary
         scores_before = get_scores_dict()
         surpluses = dict(zip(localdata.score_surpluses[::2], localdata.score_surpluses[1::2]))
@@ -92,8 +96,6 @@ class DefInputHandler(InputHandler):
         RMU_SELL_SUMMARY.hair_turned_white = functions.age_person_after_report()
         functions.recover_market_saturation()
         functions.snapshot_buyer_growth()
-        functions.pay_dividends()
-        functions.own_tick()
 
         fill_sell_summary(scores_before, surpluses, sources)
         functions.clear_temp_values()
