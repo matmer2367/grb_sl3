@@ -52,6 +52,12 @@ rest. Confiscate enemy gear, but remember that *who* takes it matters. A
 beginner who takes from the enemy is a liberator. A veteran doing the same
 is a looter.
 
+**A living economy: firms, stocks, your own business**
+Firms rise, get bought out, embargoed or founded while you play. Trade shares
+on the Stocks page (giants hold only a minority stake, dividends are paid in BR),
+check the market legend to see who buys what, and found or own firms yourself.
+Your firms eat BR, and you decide who feeds them.
+
 **Outposts, jobs, squads, teammates**
 Register outposts, take jobs with requirements, assemble a squad, and
 deal with what happens when someone doesn't come back.
@@ -105,4 +111,4 @@ factions are our own and stay at personal level.
 ## Downloads
 
 - **Stable:** [v1.0.0](https://github.com/matmer2367/grb_sl3/releases/tag/v1.0.0) (main branch)
-- **Beta, with rebel story mode:** [v0.1.0-beta](https://github.com/matmer2367/grb_sl3/releases/tag/v0.1.0-beta)
+- **Beta, with rebel story mode and firms/stocks:** [v0.1.6-beta](https://github.com/matmer2367/grb_sl3/releases/tag/v0.1.6-beta) (Windows EXE included, no Python needed)
