@@ -110,5 +110,5 @@ factions are our own and stay at personal level.
 
 ## Downloads
 
-- **Stable:** [v1.0.0](https://github.com/matmer2367/grb_sl3/releases/tag/v1.0.0) (main branch)
-- **Beta, with rebel story mode and firms/stocks:** [v0.1.6-beta](https://github.com/matmer2367/grb_sl3/releases/tag/v0.1.6-beta) (Windows EXE included, no Python needed)
+- **Latest (stable):** [v1.1.0](https://github.com/matmer2367/grb_sl3/releases/tag/v1.1.0), with rebel story mode and firms/stocks (Windows EXE included, no Python needed)
+- Older versions: [all releases](https://github.com/matmer2367/grb_sl3/releases)
