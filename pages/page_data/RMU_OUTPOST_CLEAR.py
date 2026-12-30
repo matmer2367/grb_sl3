@@ -17,11 +17,10 @@ class DefInputHandler(InputHandler):
 
         value = d[result.result*drlen+base_types.C_SCORE_VALUE] if result.result*drlen+base_types.C_SCORE_VALUE < d.__len__() else 0
         functions.add_score_surplus("LB", value, "OUTPOST CLEARED")
-        functions.add_surpluses_to_scores()
-        functions.reset_score_surpluses()
+        lb_now = (functions.get_score_value("LB") or 0) + functions.get_score_surplus_value("LB")
 
         # no new teammates while the teams are wiped out
-        if not localdata.teams_destroyed and functions.get_score_value("LB") >= 700 and functions.get_new_teammate_random_weapon_id() != -1 and localdata.current_teammates.__len__() < 1 and functions.pick_teammate_id() != -1:
+        if not localdata.teams_destroyed and lb_now >= 700 and functions.get_new_teammate_random_weapon_id() != -1 and localdata.current_teammates.__len__() < 1 and functions.pick_teammate_id() != -1:
             RMU_NEW_TEAMMATE_NOTIFY.next_teammate_id = functions.pick_teammate_id()
             self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY"
         else:

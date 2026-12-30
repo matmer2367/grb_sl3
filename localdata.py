@@ -168,5 +168,6 @@ rebel_unlocked = False      # the awakening event happened (switching is possibl
 rebel_inherited_look = []    # [slot, value] pairs: the look of the retired rebel, taken over once by the next new squad person
 rebel_retired = False        # the rebel finished his story: he is not played any more
 rebel_active = False         # True while the rebel is played
+rebel_lb = 0                # LB the rebel earned for his story (cumulative per act, not reset by sales)
 rebel_act = 0                # story progress of the current rebel (0 none, 1 hunted, 2 network, 3 finale); reset with his death
 rebel_stash = {}             # saved state of the character that is currently NOT played (functions.PERSONA_KEYS)

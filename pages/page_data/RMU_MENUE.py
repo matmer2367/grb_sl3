@@ -169,7 +169,11 @@ def update_jobs_option_label() -> str:
 def get_character_line() -> str:
     if not localdata.rebel_unlocked:
         return ""
-    return f"CHARACTER: {'REBEL (CIVILIAN)' if localdata.rebel_active else 'OPERATOR'}  ([w] to switch)\n"
+    line = f"CHARACTER: {'REBEL (CIVILIAN)' if localdata.rebel_active else 'OPERATOR'}  ([w] to switch)\n"
+    hint = functions.rebel_progress_hint()
+    if hint:
+        line += f"REPUTATION: {hint.upper()}\n"
+    return line
 
 SWITCH_KEY = console_prompt.PromptKeyOption(30, "W", "SWITCH CHARACTER")
 DEV_COMMAND = "iddqd"   # secret: toggles the persistent developer mode

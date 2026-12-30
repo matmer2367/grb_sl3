@@ -174,6 +174,8 @@ def add_score_surplus(type: str, num: int, source: str = "") -> None:
             if scoretypes.data[i*scoretypes.R_LENGTH+scoretypes.C_IS_COMPUTED]:
                 return
             d[i*rlen+localdata.SCORE_SURPLUS_C_NUM_VALUE] += int(num)
+            if type == "LB" and localdata.rebel_active and int(num) > 0:
+                localdata.rebel_lb += int(num)   # story progress of the rebel: not reset by the sales
             if source and int(num) != 0:
                 score_sources.append((source, type, int(num)))
             return
@@ -1738,17 +1740,42 @@ def rebel_act_page() -> str | None:
     if not localdata.rebel_active:
         return None
     act = localdata.rebel_act
-    lb = get_score_value("LB") or 0
+    lb = localdata.rebel_lb
     mlk = get_score_value("MLK") or 0
     if act == 0:
-        ch, page = _ramp_chance(lb, rebel.HUNTED_LB_THRESHOLD, rebel.HUNTED_LB_FULL, rebel.HUNTED_LB_NEAR, rebel.HUNTED_CHANCE_START, rebel.HUNTED_CHANCE_MAX), "RMU_REBEL_HUNTED"
+        value, threshold, page = lb, rebel.HUNTED_LB_THRESHOLD, "RMU_REBEL_HUNTED"
     elif act == 1:
-        ch, page = _ramp_chance(mlk, rebel.NETWORK_MLK_THRESHOLD, rebel.NETWORK_MLK_FULL, rebel.NETWORK_MLK_NEAR, rebel.NETWORK_CHANCE_START, rebel.NETWORK_CHANCE_MAX), "RMU_REBEL_NETWORK"
+        value, threshold, page = mlk, rebel.NETWORK_MLK_THRESHOLD, "RMU_REBEL_NETWORK"
     elif act == 2:
-        ch, page = _ramp_chance(lb, rebel.FINALE_LB_THRESHOLD, rebel.FINALE_LB_FULL, rebel.FINALE_LB_NEAR, rebel.FINALE_CHANCE_START, rebel.FINALE_CHANCE_MAX), "RMU_REBEL_FINALE"
+        value, threshold, page = lb, rebel.FINALE_LB_THRESHOLD, "RMU_REBEL_FINALE"
     else:
         return None
-    return page if random.random() < ch else None
+    # deterministic: reaching the threshold triggers the act (the player can not see the exact progress, so a dice roll would punish him)
+    return page if value >= threshold else None
+
+def rebel_progress_hint() -> str:
+    '''Vague, spoiler-free feeling for how close the next story act is . Empty if none.'''
+    if not localdata.rebel_active:
+        return ""
+    act = localdata.rebel_act
+    if act == 0:
+        value, threshold, what = localdata.rebel_lb, rebel.HUNTED_LB_THRESHOLD, "clear outposts with REPORT CLEARANCE"
+    elif act == 1:
+        value, threshold, what = get_score_value("MLK") or 0, rebel.NETWORK_MLK_THRESHOLD, "take down enemies with headshots and close combat"
+    elif act == 2:
+        value, threshold, what = localdata.rebel_lb, rebel.FINALE_LB_THRESHOLD, "clear many outposts with REPORT CLEARANCE"
+    else:
+        return ""
+    ratio = value / threshold if threshold else 0
+    if ratio >= 0.75:
+        feel = "Something is about to happen"
+    elif ratio >= 0.5:
+        feel = "People start to notice you"
+    elif ratio >= 0.25:
+        feel = "A few whispers about you"
+    else:
+        feel = "Nobody cares about you yet"
+    return f"{feel} ({what})"
 
 def rebel_hunted_apply() -> None:
     '''Act 1: Skell Tech destroys part of the resources of the rebel. He survives.'''
@@ -1756,6 +1783,7 @@ def rebel_hunted_apply() -> None:
         v = get_score_value(t) or 0
         set_score(t, int(v * (1 - rebel.HUNTED_LOSS_FRACTION)))
     localdata.rebel_act = 1
+    localdata.rebel_lb = 0
     compute_scores()
     unblock_unlockings()
     update_rules_text()
@@ -1764,6 +1792,7 @@ def rebel_hunted_apply() -> None:
 def rebel_network_apply() -> None:
     '''Act 2: the rebel joins a resistance cell, drone and night vision are unlocked for him.'''
     localdata.rebel_act = 2
+    localdata.rebel_lb = 0   # the finale counts the outposts cleared since the network act
     unblock_unlockings()
     update_rules_text()
     save_localdata_to_file()
@@ -1869,7 +1898,7 @@ PERSONA_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus",
     "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen",
-    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "spawn_region", "switch_previous", "loadout",
+    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "rebel_lb", "spawn_region", "switch_previous", "loadout",
     "shares", "own_firms", "firm_supplied", "firm_exclusive",   # personal stocks / own firms / deliveries / contracts (the firm world itself is shared)
 ]
 
@@ -1900,6 +1929,7 @@ def _fresh_persona() -> None:
     localdata.raid_round = -1000
     localdata.captures = 0
     localdata.rebel_act = 0
+    localdata.rebel_lb = 0
     localdata.cover_reports = 0
     localdata.squad_hint_seen = False
     localdata.current_squad_id = -1
@@ -2252,7 +2282,7 @@ SAVE_KEYS = [
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived",
     "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace", "firm_embargo", "firm_exclusive", "help_unlocked", "own_firms",
     "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "rebel_lb", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]
 
 _save_executor = None

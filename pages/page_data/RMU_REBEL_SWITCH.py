@@ -70,6 +70,9 @@ def role_text() -> str:
             f"{gender_text}"
             "- close combat and grab enemies are allowed from the start (no BR penalty)\n"
             "- no Skell Tech raid, no squads: the civilian fights on his own\n"
+            "- his story advances with what he does: outposts he clears with REPORT CLEARANCE (LB)\n"
+            "  and headshots / close combat takedowns (MLK).\n"
+            "  If he dies, the progress is lost.\n"
             "-----------------------------\n"
             f"{rebel_story.MOTIVE}"
         )

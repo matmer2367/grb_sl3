@@ -664,6 +664,18 @@ data = [
     type.WEAPON_USAGE_PERMISSION, cond.BASIC_1, weapons.HDG_P227_SURVIVAL, True,
     type.WEAPON_BUY_PERMISSION, cond.BASIC_1, weapons.HDG_P227_SURVIVAL, True,
 
+    # NoTeam weapon tiers (CL). Usage permission only: no armory purchase, the player has to FIND them.
+    # Exception: M590A1 shotgun is also buyable (tier 2).
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T1, weapons.HDG_P45T, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T1, weapons.HDG_M9, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T2, weapons.STG_M590A1, True,
+    type.WEAPON_BUY_PERMISSION, cond.NT_WEAPON_T2, weapons.STG_M590A1, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T2, weapons.SMG_UZI_9MM, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T3, weapons.DMR_G28_WILDERNESS, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T3, weapons.SNR_PALADIN_9_SNR_SURVIVAL, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T3, weapons.ASR_AK74_ASSAULT_SURVIVAL, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_WEAPON_T4, weapons.DMR_SVD_63_PATCHWORK, True,
+
     # Basic Attachements for pistol
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASIC_1, weapon_attachements.MUZZLE_HDG_STANDARD_MUZZLE, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASIC_1, weapon_attachements.RAILS_RAIL_COVER, True,
