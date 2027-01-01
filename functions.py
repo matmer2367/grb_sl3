@@ -2378,7 +2378,7 @@ def dissolve_team_after_raid() -> None:
 def start_squad_phase() -> None:
     localdata.squad_phase = True
     if localdata.newgen_start < 0:
-        localdata.newgen_start = localdata.round_number + RAID_COOLDOWN   # newgen firms also appear after the peaceful way
+        localdata.newgen_start = localdata.round_number   # the post-wipe phase counts as already simulated: newgen firms may appear right away
     dissolve_firms()
     remember_team_rewards()
     localdata.squads_alive = visible_squad_ids()
