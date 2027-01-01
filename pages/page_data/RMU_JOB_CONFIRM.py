@@ -19,6 +19,8 @@ class DefInputHandler(InputHandler):
             wid = functions.hdg_notice_needed()
             if wid != -1:
                 RMU_JOB_HDG_NOTICE.weapon_id = wid
+                RMU_JOB_HDG_NOTICE.next_id = "RMU_MENUE"
+                RMU_JOB_HDG_NOTICE.from_squad = False
                 self.next_prompt_id = "RMU_JOB_HDG_NOTICE"
             else:
                 self.next_prompt_id = "RMU_MENUE"

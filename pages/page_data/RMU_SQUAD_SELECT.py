@@ -3,7 +3,7 @@ from Prompt.userInput.Result import UserInputResult
 import localdata, functions
 from gamedata import squads, teammates
 from ..bcolors import bcolors
-from pages.page_data import RMU_NEW_TEAMMATE_NOTIFY, RMU_LAST_SQUAD_WARNING
+from pages.page_data import RMU_NEW_TEAMMATE_NOTIFY, RMU_LAST_SQUAD_WARNING, RMU_JOB_HDG_NOTICE
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
@@ -22,9 +22,17 @@ class DefInputHandler(InputHandler):
             if set(localdata.squads_alive) <= {sid}:
                 # the last squad alive: warn about the danger first
                 RMU_LAST_SQUAD_WARNING.next_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
-                self.next_prompt_id = "RMU_LAST_SQUAD_WARNING"
+                after = "RMU_LAST_SQUAD_WARNING"
             else:
-                self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
+                after = "RMU_NEW_TEAMMATE_NOTIFY_INFO"
+            # the squad only allows certain handguns: if none can be afforded, the squad hands one out (every time)
+            wid = functions.hdg_notice_needed()
+            if wid != -1:
+                RMU_JOB_HDG_NOTICE.weapon_id = wid
+                RMU_JOB_HDG_NOTICE.next_id = after
+                RMU_JOB_HDG_NOTICE.from_squad = True
+                after = "RMU_JOB_HDG_NOTICE"
+            self.next_prompt_id = after
 
     def handleStringInput(self, result: UserInputResult):
         pass

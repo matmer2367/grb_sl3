@@ -104,13 +104,13 @@ def share_scores(i: int) -> dict:
 # Yield policy per firm: it decides in which score types a firm yields. "core": scores it focuses on (weight 1 = category factor),
 # "side": further scores it also yields in for other products, with "side_weight" (relative to the core), "steps": firm sizes from which
 # it takes up one more score type (small firms focus on few). A giant like Skell stays focused on its branch with small side yields.
-YIELD_DEFAULT = {"side": ("CNTR", "CL", "MED", "TCH", "CV"), "side_weight": 0.8, "steps": (350, 600, 1000)}
+YIELD_DEFAULT = {"side": ("CNTR", "CL", "MED", "TCH"), "side_weight": 0.8, "steps": (350, 600, 1000)}
 YIELD_POLICY = {
     0: {"core": ("TCH",), "side": ("CNTR", "CL", "MED"), "side_weight": 0.15, "steps": (0, 0, 0)},   # focused giant, serves other products on the side
     1: {"core": ("CNTR",), "side": ("MED", "TCH", "CL"), "side_weight": 0.2, "steps": (0, 0, 0)},
-    2: {"side": ("CNTR", "TCH", "CV"), "side_weight": 0.5, "steps": (500, 900, 1500)},   # aid network: stays on its mission
-    3: {"side": ("MED", "TCH", "CV"), "side_weight": 0.9, "steps": (300, 450, 700)},   # market: takes up everything quickly
-    4: {"side": ("MED", "TCH", "CV"), "side_weight": 0.7, "steps": (400, 700, 1200)},
+    2: {"side": ("CNTR", "TCH", "CL"), "side_weight": 0.5, "steps": (500, 900, 1500)},   # aid network: stays on its mission
+    3: {"side": ("MED", "TCH", "CL"), "side_weight": 0.9, "steps": (300, 450, 700)},   # market: takes up everything quickly
+    4: {"side": ("MED", "TCH", "CL"), "side_weight": 0.7, "steps": (400, 700, 1200)},
 }
 
 def yield_scores(i: int, size: float) -> dict:
@@ -232,13 +232,13 @@ NEWGEN_NAMES = (["Black", "Iron", "Silent", "Grey", "Northern", "Vantage", "Coba
                 ["Holdings", "Dynamics", "Freight", "Consulting", "Industries", "Partners", "Ventures", "Solutions"])
 NEWGEN_TEXT = "Young contractor with military interests. Started after the raids, once people dared again."
 NEWGEN_TEXT_MIXED = "Young contractor with a wide shopping list. Started after the raids, once people dared again."
-NEWGEN_EXTRA_KEYS = ["CNTR", "MED", "CL", "CV"]   # besides weapons and TCH, generated firms may also demand the supply products
+NEWGEN_EXTRA_KEYS = ["CNTR", "MED", "CL"]   # besides weapons and TCH, generated firms may also demand the supply products
 OFFSHORE_NAMES = ["Pacific Aid Network", "Coral Sea Trading", "Harbourlight Relief", "Southern Cross Co-op", "Meridian Isles Market", "Tidewater Supply",
                  "Reef Harvest Union", "Lagoon Medical Supply", "Windward Traders", "Palm Bay Co-op", "Seabird Relief Fund", "Atoll Goods Exchange"]
 OFFSHORE_TEXT = "Good firm overseas. Skell's drones and bases do not reach this far, so it is hard to take over."
-OFFSHORE_CATS = [{"MED": 1.3, "CL": 1.15}, {"CNTR": 1.2, "CL": 1.1}, {"CL": 1.2, "CV": 1.1},
-                 {"MED": 1.25, "CV": 1.15}, {"MED": 1.2, "CNTR": 1.15}, {"CNTR": 1.25, "CV": 1.1},
-                 {"MED": 1.2, "CL": 1.1, "CV": 1.05}, {"CNTR": 1.15, "CL": 1.1, "MED": 1.05}]
+OFFSHORE_CATS = [{"MED": 1.3, "CL": 1.15}, {"CNTR": 1.2, "CL": 1.1}, {"CL": 1.2, "TCH": 1.1},
+                 {"MED": 1.25, "TCH": 1.15}, {"MED": 1.2, "CNTR": 1.15}, {"CNTR": 1.25, "TCH": 1.1},
+                 {"MED": 1.2, "CL": 1.1, "TCH": 1.05}, {"CNTR": 1.15, "CL": 1.1, "MED": 1.05}]
 OFFSHORE_JITTER = 0.06   # each multiplier of a template is shifted by up to this much, so no two firms are identical
 
 _OFFSHORE = set()   # ids of the generated firms that are offshore (the others are plain newgen firms)

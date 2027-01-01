@@ -5,11 +5,14 @@ import functions
 
 # set by RMU_JOB_OFFERINGS_MAIN before this page is shown
 weapon_id = -1
+# where to continue and whether the notice comes from a squad (instead of a job); set by the caller
+next_id = "RMU_MENUE"
+from_squad = False
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            self.next_prompt_id = "RMU_MENUE"
+            self.next_prompt_id = next_id
 
     def handleOptionInput(self, result: UserInputResult):
         pass
@@ -31,10 +34,10 @@ def attachments_text() -> str:
 #mandatory
 msg = [
     lambda:
-        "JOB ACCEPTED\n"
+        f"{'SQUAD JOINED' if from_squad else 'JOB ACCEPTED'}\n"
         "......\n"
-        "Your contact meets you behind the old cannery and looks at your empty holster.\n"
-        f"\"A job like this and no sidearm? Not on my watch. We stashed one for you on Auroa:\n"
+        f"{'Your new squad leader' if from_squad else 'Your contact'} meets you behind the old cannery and looks at your empty holster.\n"
+        f"\"{'Squad work' if from_squad else 'A job like this'} and no sidearm? Not on my watch. We stashed one for you on Auroa:\n"
         f"a [{weapon_name()}]. Pick it up, but keep it quiet.\"\n"
         "......\n"
         "YOU CANNOT AFFORD A HANDGUN YET, SO YOU GET A ONE-TIME PERMISSION:\n"

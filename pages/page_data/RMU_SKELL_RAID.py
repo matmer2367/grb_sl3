@@ -25,11 +25,12 @@ STORY = [
     "and would be interested in taking them in.",
 
     # contact without raid (quiet player, BR low)
-    "I never raised a hand against anyone. Maybe that is exactly why Skell never found me.\n"
-    "But the people who fight in the shadows have noticed how I work: quietly, cleanly, without blood.",
+    "I killed my targets like a professional: precise, controlled, never brutal and never at random.\n"
+    "Whether I struck in silence or with a loud but perfectly placed shot, nothing was wasted and nobody else got hurt.\n"
+    "Maybe that is exactly why Skell never found me. But the people who fight in the shadows noticed how I worked: cleanly, efficiently, without a trace.",
 
-    "These organisations have watched me for a long time\n"
-    "and would be interested in taking me in.",
+    "These organisations had watched me for a long time\n"
+    "and were interested in taking me in. They had seen how precisely and soberly I worked.",
 
     # lore: why the old firms and shares are gone after joining
     "But they do not take anyone who still has ties to the open world.\n"
