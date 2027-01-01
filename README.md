@@ -62,7 +62,7 @@ column (Skell's reach is short out there).
 
 **Outposts, jobs, squads, teammates**
 Register outposts, take jobs with requirements, assemble a squad, and
-deal with what happens when someone doesn't come back. Any glasses unlock also sets the mission reminder to dynamic. Play peaceful and the
+deal with what happens when someone doesn't come back. Play peaceful and the
 squads recruit you, with a permanent *join the squads* menu entry. Under Skell's
 shadow you can even work as a spy.
 
