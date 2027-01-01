@@ -743,6 +743,7 @@ data = [
 
     # Player Detection Warning Unlock
     type.COSMETIC, cond.NT_DETECTION_WARNING_UNLOCK, cosmetic_slots.GLASSES, cosmetics.GLASSES_BALLISTIC_GOGGLES,
+    type.SETTING, cond.NT_DETECTION_WARNING_UNLOCK, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.NT_DETECTION_WARNING_UNLOCK, settings.SETTING_DETECTION_GAUGE, setting_states.SETSTATE_DYNAMIC, 
     type.COSMETIC, cond.NT_DETECTION_WARNING_UNLOCK, cosmetic_slots.GLASSES_COLOR, cosmetics.CLOTHING_COLOR_GREY,
 
@@ -1130,6 +1131,7 @@ def _squad_progression_rows():
     for c, (cos, weps) in base.items():
         for slot, val in cos:
             add(type.COSMETIC, c, slot, val)
+        add(type.SETTING, c, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC)  # goggles -> mission reminder
         add(type.CLASS_TO_USE, c, None, classes.ECHELON)
         add(type.WEAPON_USAGE_PERMISSION, c, W.HDG_P227_SURVIVAL, False)
         for w in weps:
@@ -1206,6 +1208,7 @@ def _squad_progression_rows():
         add(type.SETTING, c, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC)
         add(type.SETTING, c, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED)
     add(type.COSMETIC, cond.squad_stage(3, 3), S.GLASSES, C.GLASSES_GOGGLES_ACH_CROSS_COM)
+    add(type.SETTING, cond.squad_stage(3, 3), settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC)
 
     # --- body adapts (all squads) ---
     SS = setting_states
