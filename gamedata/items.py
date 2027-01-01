@@ -122,4 +122,6 @@ data = [
     "LMG Parts", item_types.RESSOURCE, "CNTR:75",
     "Launcher Parts", item_types.RESSOURCE, "CNTR:75",
     "Handgun Parts", item_types.RESSOURCE, "CNTR:75",
+    "Shotgun Parts", item_types.RESSOURCE, "CNTR:75",
+    "SMG Parts", item_types.RESSOURCE, "CNTR:75",
 ]

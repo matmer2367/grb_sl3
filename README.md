@@ -56,11 +56,15 @@ is a looter.
 Firms rise, get bought out, embargoed or founded while you play. Trade shares
 on the Stocks page (giants hold only a minority stake, dividends are paid in BR),
 check the market legend to see who buys what, and found or own firms yourself.
-Your firms eat BR, and you decide who feeds them.
+Your firms eat BR, and you decide who feeds them. Price charts only start when
+a firm exists, and overseas firms are tagged **OVERSEAS** in the Stocks status
+column (Skell's reach is short out there).
 
 **Outposts, jobs, squads, teammates**
 Register outposts, take jobs with requirements, assemble a squad, and
-deal with what happens when someone doesn't come back.
+deal with what happens when someone doesn't come back. Play peaceful and the
+squads recruit you, with a permanent *join the squads* menu entry. Under Skell's
+shadow you can even work as a spy.
 
 **Death means something**
 Lose your operator and the consequences are real: weapons, score, a
@@ -110,5 +114,5 @@ factions are our own and stay at personal level.
 
 ## Downloads
 
-- **Latest (stable):** [v1.1.0](https://github.com/matmer2367/grb_sl3/releases/tag/v1.1.0), with rebel story mode and firms/stocks (Windows EXE included, no Python needed)
+- **Latest (stable):** [v1.2.0](https://github.com/matmer2367/grb_sl3/releases/tag/v1.2.0), with squads, spy jobs, peaceful path and firms/stocks (Windows EXE included, no Python needed)
 - Older versions: [all releases](https://github.com/matmer2367/grb_sl3/releases)

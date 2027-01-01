@@ -66,6 +66,8 @@ def change_str(b: int) -> str:
 
 def status_str(b: int) -> str:
     tags = []
+    if buyers.is_offshore(b):
+        tags.append("OVERSEAS")
     if functions.is_firm_in_crisis(b):
         tags.append("CRISIS")
     if str(b) in localdata.firm_exclusive:

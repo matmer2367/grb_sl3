@@ -155,7 +155,7 @@ def get_demand_str() -> str:
     for cat in CHART_CATEGORIES:
         hist = functions.get_best_factor_history(cat, 2)
         b, f = functions.get_best_buyer(cat)
-        trend = "  " if hist.__len__() < 2 else ("^" if hist[-1] > hist[-2] else "v" if hist[-1] < hist[-2] else "=")
+        trend = "  " if hist.__len__() < 2 or hist[-2] is None else ("^" if hist[-1] > hist[-2] else "v" if hist[-1] < hist[-2] else "=")
         cats.append(f"{cat_label(cat):<4}{pct(f):>5}{trend} {buyers.name(b)[:12]:<12}")
     for i in range(0, cats.__len__(), 2):
         out += "  " + " | ".join(cats[i:i+2]) + "\n"
@@ -169,12 +169,16 @@ def cat_label(cat: str) -> str:
 def get_chart_str() -> str:
     cat = CHART_CATEGORIES[chart_index]
     hist = functions.get_best_factor_history(cat, CHART_ROUNDS, buyer_choice)
-    lo, hi = min(hist + [0.8]), max(hist + [1.2])
+    vals = [v for v in hist if v is not None]
+    lo, hi = min(vals + [0.8]), max(vals + [1.2])
     rows = []
     for r in range(CHART_HEIGHT):
         level = hi - (hi - lo) * r / (CHART_HEIGHT - 1)
         line = ""
         for v in hist:
+            if v is None:   # the firm did not exist yet
+                line += "   "
+                continue
             nearest = round((hi - v) / (hi - lo) * (CHART_HEIGHT - 1))
             line += " * " if nearest == r else " . " if r == CHART_HEIGHT // 2 else "   "
         last_row = round((hi - hist[-1]) / (hi - lo) * (CHART_HEIGHT - 1))

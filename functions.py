@@ -1378,8 +1378,16 @@ def get_best_factor_history(category: str, rounds: int = 12, buyer_i: int = -1) 
         # the current point includes the saturation (like the price table), the past ones only the demand (saturation is not stored)
         return get_price_factor(b, category) if r == cur else get_demand_factor(b, category, r)
     if buyer_i in sellable:
-        return [at(buyer_i, r) for r in rs]
-    return [max(at(b, r) for b in sellable) for r in rs]
+        return [at(buyer_i, r) if _firm_existed_at(buyer_i, r) else None for r in rs]
+    return [max((at(b, r) for b in sellable if _firm_existed_at(b, r)), default=None) for r in rs]
+
+def _firm_existed_at(buyer_i: int, round_no: int) -> bool:
+    '''Did the firm already exist in that report? (for the price history: no prices before the founding)'''
+    if buyer_i < 2:
+        return True
+    if buyer_i in buyers.FOUNDING_ROUND and str(buyer_i) not in localdata.firms_founded:
+        return round_no >= buyers.FOUNDING_ROUND[buyer_i]
+    return round_no >= localdata.firms_founded.get(str(buyer_i), 0)
 
 def get_saturation_factor(buyer_i: int, category: str, base_value: float = 0) -> float:
     '''Price factor (<= 1) from what was sold lately to this buyer in this category. The bigger the buyer, the less a sale matters.
