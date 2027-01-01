@@ -1206,7 +1206,6 @@ def _squad_progression_rows():
         add(type.SETTING, c, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC)
         add(type.SETTING, c, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED)
     add(type.COSMETIC, cond.squad_stage(3, 3), S.GLASSES, C.GLASSES_GOGGLES_ACH_CROSS_COM)
-    add(type.SETTING, cond.squad_stage(3, 3), settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC)
 
     # --- body adapts (all squads) ---
     SS = setting_states
