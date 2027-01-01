@@ -56,9 +56,7 @@ is a looter.
 Firms rise, get bought out, embargoed or founded while you play. Trade shares
 on the Stocks page (giants hold only a minority stake, dividends are paid in BR),
 check the market legend to see who buys what, and found or own firms yourself.
-Your firms eat BR, and you decide who feeds them. Price charts only start when
-a firm exists, and overseas firms are tagged **OVERSEAS** in the Stocks status
-column (Skell's reach is short out there).
+Your firms eat BR, and you decide who feeds them.
 
 **Outposts, jobs, squads, teammates**
 Register outposts, take jobs with requirements, assemble a squad, and
