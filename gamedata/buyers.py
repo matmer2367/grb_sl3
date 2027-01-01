@@ -59,7 +59,8 @@ GIANT_MAX_SHARE = 8   # Skell/Sentinel: small minority holding only, no control;
 GIANT_DIVIDEND_FACTOR = 8   # the giants pay a lot of BR for the few shares allowed (dividend x this)
 SHARE_STAIR = 3.0   # buy price of a share rises by this factor squared with the owned part: x1 at 0 %, x1.75 at 50 %, x4 at 100 %
 SHARE_SPREAD = 0.10   # selling shares pays this much less than buying costs
-TAKEOVER_BASE = 0.10   # takeover chance per report of a good firm that fully competes with Skell and is as big as TAKEOVER_SIZE_RATIO of Skell
+EVIL_TAKEOVER_FACTOR = 0.5   # evil competitors are bought by Skell half as often (always a buyout, never a raid)
+TAKEOVER_BASE = 0.10  # takeover chance per report of a good firm that fully competes with Skell and is as big as TAKEOVER_SIZE_RATIO of Skell
 TAKEOVER_SIZE_RATIO = 0.2   # size relative to Skell at which the popularity of a firm counts fully
 RAID_MAX = 0.9   # raid share of the takeovers of tiny firms (the lore knows these firms only as brutal: raiding fits the evil)
 RAID_MIN = 0.35   # raid share of big firms, they get bought more often but a raid stays the most likely single way
@@ -158,10 +159,12 @@ def takeover_competition(i: int) -> float:
     return weapons_f / total * (1 + overlap / weapons_f)
 
 def takeover_chance(i: int, firm_size: float) -> float:
-    '''Chance per report that Skell takes over the good firm i.'''
-    if not data[i*R_LENGTH+C_GOOD] or i < 2:
+    '''Chance per report that Skell takes over the firm i. Evil competitors (e.g. Meridian, Northgate) are attackable too, but less often.'''
+    if i < 2:
         return 0.0
     popularity = min(1.0, firm_size / data[C_SIZE] / TAKEOVER_SIZE_RATIO)
+    if not data[i*R_LENGTH+C_GOOD]:
+        return min(1.0, TAKEOVER_BASE * EVIL_TAKEOVER_FACTOR * takeover_competition(i) * popularity)
     if is_offshore(i):
         return min(1.0, OFFSHORE_BASE_CHANCE * OFFSHORE_FACTOR * popularity)
     return min(1.0, TAKEOVER_BASE * takeover_competition(i) * popularity)

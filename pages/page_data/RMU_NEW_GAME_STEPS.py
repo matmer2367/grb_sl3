@@ -1,6 +1,6 @@
 from Prompt import InputHandler, console_prompt, userInput
 from Prompt.userInput.Result import UserInputResult
-from .RMU_OPERATOR_DIED_MAIN import steps_text
+from .RMU_OPERATOR_DIED_MAIN import steps_text, backstory_text, next_backstory
 
 # Brand new game: the start steps come before the kill stats and the weapon instruction.
 next_id = "REGISTER_KILLS_PIVOT"
@@ -8,6 +8,7 @@ next_id = "REGISTER_KILLS_PIVOT"
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
+            next_backstory()
             self.next_prompt_id = next_id
 
     def handleOptionInput(self, result: UserInputResult):
@@ -24,6 +25,7 @@ msg = [
     lambda:
         "!!! NEW GAME !!!\n"
         ".................\n"
+        f"{backstory_text()}"
         f"{steps_text()}"
         ".................\n"
         "PRESS CONTINUE"

@@ -6,6 +6,8 @@ next_id = "REGISTER_KILLS_PIVOT"   # set by RMU_OPERATOR_DIED_MAIN
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
+            from pages.page_data import RMU_OPERATOR_DIED_MAIN
+            RMU_OPERATOR_DIED_MAIN.next_backstory()
             self.next_prompt_id = next_id
 
     def handleOptionInput(self, result: UserInputResult):
@@ -19,7 +21,7 @@ class DefInputHandler(InputHandler):
 
 def get_str() -> str:
     from pages.page_data import RMU_OPERATOR_DIED_MAIN
-    return RMU_OPERATOR_DIED_MAIN.steps_text() + ".................\nPRESS CONTINUE"
+    return RMU_OPERATOR_DIED_MAIN.backstory_text() + RMU_OPERATOR_DIED_MAIN.steps_text() + ".................\nPRESS CONTINUE"
 
 msg = [lambda: get_str()]
 message = msg[0]

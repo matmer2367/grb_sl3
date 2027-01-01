@@ -39,6 +39,12 @@ class DefInputHandler(InputHandler):
     def on_next_prompt_id_changed(self):
         pass
 
+def str_spy_hint(firm: int) -> str:
+    if str(firm) not in localdata.firms_taken:
+        return ""
+    return (f"!! SKELL BOUGHT THIS FIRM: SPY JOB. YOU GATHER INTEL ({functions.SPY_INTEL_TYPE.get(firm, 'MLK')} "
+            f"+{functions.SPY_INTEL_PER_REPORT}/REPORT) INSTEAD OF DELIVERING GOODS.")
+
 def recieve_current_job_offerings_options():
     str = ""
     for i in functions.data_iterate_index(localdata.job_offerings, localdata.JOB_OFFERINGS_R_LENGTH):
@@ -48,6 +54,8 @@ def recieve_current_job_offerings_options():
         firm = buyers.job_firm_of(tid)
         if firm >= 0:
             str += f"    RECRUITING FIRM: {buyers.name(firm).upper()}\n"
+            if str_spy_hint(firm):
+                str += f"    {str_spy_hint(firm)}\n"
         str += functions.blueprint_warning_str(functions.missing_blueprints_for_team(tid))
     return str
 

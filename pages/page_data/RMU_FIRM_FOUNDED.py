@@ -9,7 +9,7 @@ next_id = "RMU_MENUE"
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
-            self.next_prompt_id = next_id
+            self.next_prompt_id = functions.next_page_after_chain_page(next_id)
 
     def handleOptionInput(self, result: UserInputResult):
         pass

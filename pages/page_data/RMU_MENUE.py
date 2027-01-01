@@ -78,6 +78,10 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_OWN_FIRMS"
         if result.result == 19:
             self.next_prompt_id = "RMU_REBEL_LAY_LOW"
+        if result.result == 20:
+            from pages.page_data import RMU_SKELL_RAID
+            RMU_SKELL_RAID.step = RMU_SKELL_RAID.PEACEFUL_STEP
+            self.next_prompt_id = "RMU_SKELL_RAID"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -131,13 +135,15 @@ def get_updates():
         str += "- You have to use a new class now\n"
     if localdata.job_offerings_notification and not localdata.rebel_active:
         str += "- You have new job offerings\n"
-    if localdata.teams_destroyed and not localdata.squad_phase and functions.squad_phase_is_reachable():
+    if functions.squad_contact_due():
         str += "- Rumours about you are spreading among the secret organisations. After your next report someone will contact you\n"
+    if functions.squad_offer_available():
+        str += "- The secret organisations have noticed you. A new entry [JOIN THE SQUADS] is available (it dissolves all your firms and shares)\n"
     
     return str
 
-ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]", "[OWNED ITEMS]", "[MY FIRMS]", "[LAY LOW]"]
-MENU_ORDER = [0, 1, 18, 2, 3, 4, 16, 17, 5, 6, 7, 19, 8, 9, 10, 11, 12, 14, 15]   # entry ids in display order (16 sits below the cosmetics); 13 (TIPPS) now lives under SEE RULES
+ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]", "[OWNED ITEMS]", "[MY FIRMS]", "[LAY LOW]", "[JOIN THE SQUADS]"]
+MENU_ORDER = [0, 1, 18, 2, 3, 4, 16, 17, 5, 6, 7, 19, 8, 20, 9, 10, 11, 12, 14, 15]   # entry ids in display order (16 sits below the cosmetics); 13 (TIPPS) now lives under SEE RULES
 VISIBLE_ENTRIES = list(MENU_ORDER)   # fixed ids of the entries that are shown now (menu number -> entry id)
 JOBS_OPTION_INDEX = 8
 TEAMMATE_OPTION_INDEX = 9
@@ -159,6 +165,8 @@ def update_jobs_option_label() -> str:
             hidden.add(TEAMMATE_OPTION_INDEX)   # nobody to look at
         if not localdata.rebel_active:
             hidden.add(19)                      # only a hunted rebel lays low
+        if not functions.squad_offer_available():
+            hidden.add(20)                      # only offered to quiet players who the squads would take in
         if localdata.rebel_active:
             hidden.add(JOBS_OPTION_INDEX)       # a civilian has no jobs
         VISIBLE_ENTRIES[:] = [i for i in MENU_ORDER if i not in hidden]

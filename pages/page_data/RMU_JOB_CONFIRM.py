@@ -40,7 +40,10 @@ def job_name() -> str:
 def consequences() -> str:
     out = ""
     firm = buyers.job_firm_of(team_id)
-    if firm >= 0:
+    if firm >= 0 and str(firm) in localdata.firms_taken:
+        out += (f"- SKELL BOUGHT {buyers.name(firm).upper()}: THIS IS A SPY JOB. YOU DELIVER NO GOODS TO THE FIRM,\n"
+                f"  YOU GATHER INTEL ({functions.SPY_INTEL_TYPE.get(firm, 'MLK')} +{functions.SPY_INTEL_PER_REPORT} PER REPORT) AGAINST SKELL.\n")
+    elif firm >= 0:
         out += (f"- YOU WORK FOR {buyers.name(firm).upper()}. WHAT THIS FIRM NEEDS, YOU CAN ONLY SELL TO THIS FIRM\n"
                 f"  (UNLESS YOU OWN MORE THAN {buyers.MANAGER_SHARE}% OF ITS SHARES).\n")
     if localdata.current_team_id != teams.NO_TEAM:

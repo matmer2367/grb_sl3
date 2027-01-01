@@ -132,7 +132,10 @@ def get_buyers_str() -> str:
     out = ""
     opts = functions.get_sellable_buyers()
     own = functions.get_own_firm()
-    if own >= 0 and not functions.is_manager():
+    if functions.is_spy_job():
+        out += (f"SPY JOB: SKELL BOUGHT {buyers.name(own).upper()}. YOU DELIVER NOTHING TO IT.\n"
+                f"YOU GATHER INTEL ({functions.SPY_INTEL_TYPE.get(own, 'MLK')} +{functions.SPY_INTEL_PER_REPORT} PER REPORT) AND SELL TO OTHERS.\n")
+    elif own >= 0 and not functions.is_manager():
         out += f"YOUR EMPLOYER {buyers.name(own).upper()} TAKES WHAT IT NEEDS. YOU ARE NO MANAGER THERE.\n"
     for b in opts:
         mark = ">" if buyer_choice == b else " "

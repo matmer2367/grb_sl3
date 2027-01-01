@@ -69,6 +69,7 @@ class DefInputHandler(InputHandler):
         functions.add_score_surplus("MLK", mlk_part, "KILLS / HEADSHOTS")
 
         # payouts and the production of the own firms belong to this report
+        functions.spy_intel_tick()
         functions.pay_dividends()
         functions.own_tick()
 

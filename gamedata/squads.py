@@ -13,7 +13,7 @@ from . import teammates
 # Raid trigger / squad phase thresholds (adjust here)
 RAID_SCORE_THRESHOLD = 300      # CV, MLK or AS at least this high -> the raid can happen
 RAID_CHANCE = 0.25              # chance per check (after a sell report / game start) for a loud player
-RAID_CHANCE_QUIET = 0.10        # chance per check for a quiet player (BR = 0); rises linearly up to RAID_CHANCE at BR_LOUD
+RAID_CHANCE_QUIET = 0.0         # chance per check for a quiet player (BR = 0): no raid without brutality; rises linearly up to RAID_CHANCE at BR_LOUD
 BR_LOUD = 500
 # Delaying the raid (keeps the teams hidden longer; only possible before the raid)
 LAY_LOW_PRICE = "CL:100"        # [LAY LOW] on the jobs page: no raid for the next reports
@@ -24,7 +24,8 @@ MAX_COVER_REPORTS = 6
 # Early hint story (after the raid, no squad yet): the player hears that the squads exist. Does not let him join.
 HINT_MLK_THRESHOLD = 300        # MLK at least this high -> the hint can happen
 HINT_CHANCE = 0.25              # chance per check (after a sell report / game start), once per life
-HIGH_SCORE_THRESHOLD = 1000     # MLK or AS at least this high (and a squad requirement met) -> the squads contact the player
+PEACEFUL_BR_MAX = 100           # BR below this and no raid yet: the squads contact the player without a raid (needs HIGH_SCORE_THRESHOLD + a met squad requirement)
+HIGH_SCORE_THRESHOLD = 1000    # MLK or AS at least this high (and a squad requirement met) -> the squads contact the player
 
 SHADOW_CELL = 0
 GHOST_COURIERS = 1

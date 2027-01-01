@@ -937,10 +937,29 @@ def is_manager() -> bool:
     own = get_own_firm()
     return own >= 0 and get_shares(own) > buyers.MANAGER_SHARE
 
+SPY_INTEL_TYPE = {5: "AS", 6: "MLK", 7: "CV"}   # intel score per job firm
+SPY_INTEL_PER_REPORT = 20
+
+def is_spy_job() -> bool:
+    '''The employing firm was bought by Skell: the job is an infiltration (intel instead of goods).'''
+    own = get_own_firm()
+    return own >= 0 and str(own) in localdata.firms_taken
+
+def spy_intel_tick() -> None:
+    '''Every report of a spy job delivers intel (score) instead of goods for the firm.'''
+    if is_spy_job():
+        add_score_surplus(SPY_INTEL_TYPE.get(get_own_firm(), "MLK"), SPY_INTEL_PER_REPORT, "INTEL (SPY JOB)")
+
 def get_sellable_buyers(category: str = None) -> list:
     '''Firms that demand the category. The employed player delivers what his firm needs to his firm only,
-    unless he owns more than MANAGER_SHARE % of its shares.'''
+    unless he owns more than MANAGER_SHARE % of its shares. A spy (firm bought by Skell) sells to nobody forced and not to his target.'''
     active = get_active_buyers()
+    if is_spy_job():
+        own = get_own_firm()
+        rest = [b for b in active if b != own]
+        if category is not None:
+            rest = [b for b in rest if get_demand_factor(b, category) > 0] or rest
+        return rest or active
     if category is not None:
         active = [b for b in active if get_demand_factor(b, category) > 0] or active
     own = get_own_firm()
@@ -1114,7 +1133,13 @@ def skell_takeover_roll() -> list:
                 localdata.firm_penalty.pop(str(b), None)
                 events.append((b, "absorbed"))
     for b in get_active_buyers():
-        if b < 2 or not is_good_firm(b) or str(b) in localdata.firms_taken:
+        if b < 2 or str(b) in localdata.firms_taken:
+            continue
+        if not buyers.is_good(b):
+            # evil competitor: Skell buys it quietly (no raid), the player can then spy in it
+            if random.random() < buyers.takeover_chance(b, get_firm_size(b)):
+                localdata.firms_taken[str(b)] = localdata.round_number
+                events.append((b, "buyout"))
             continue
         size = get_firm_size(b)
         declined = str(b) in localdata.firms_declined
@@ -1729,9 +1754,21 @@ def skell_raid_roll(consume_cover: bool = True) -> bool:
         return False
     return random.random() < raid_chance()
 
+def peaceful_contact_possible() -> bool:
+    '''No raid yet, but the player is so quiet (low BR) that Skell never finds him: the squads come to him instead.'''
+    return not localdata.teams_destroyed and (get_score_value("BR") or 0) < squads.PEACEFUL_BR_MAX
+
 def squad_contact_due() -> bool:
-    '''After the raid without squad: as soon as a squad would take the player in, it contacts him (no dice).'''
-    return not localdata.rebel_active and localdata.teams_destroyed and not localdata.squad_phase and squad_phase_is_reachable()
+    '''After the raid a squad contacts the player as soon as one would take him in (no dice, automatic).'''
+    if localdata.rebel_active or localdata.squad_phase or not squad_phase_is_reachable():
+        return False
+    return bool(localdata.teams_destroyed)
+
+def squad_offer_available() -> bool:
+    '''Quiet player without raid: a permanent menu entry lets him join the squad phase whenever he wants.'''
+    if localdata.rebel_active or localdata.squad_phase or not squad_phase_is_reachable():
+        return False
+    return peaceful_contact_possible()
 
 def squad_hint_roll() -> bool:
     '''Chance for the story how the player hears about the squads (after the raid, once per life, MLK is enough).'''
@@ -1804,8 +1841,12 @@ def rebel_progress_hint() -> str:
     else:
         return ""
     ratio = value / threshold if threshold else 0
-    if ratio >= 0.75:
-        feel = "Something is about to happen"
+    if ratio >= 1:
+        feel = "It will happen with your next report"
+    elif ratio >= 0.9:
+        feel = "Something is about to happen, any moment now"
+    elif ratio >= 0.75:
+        feel = "Something is going to happen soon"
     elif ratio >= 0.5:
         feel = "People start to notice you"
     elif ratio >= 0.25:
@@ -2188,7 +2229,8 @@ def next_page_after_round(default: str, consume_cover: bool = True, after_report
     if default == "RMU_MENUE":
         if squad_contact_due():
             from pages.page_data import RMU_SKELL_RAID
-            RMU_SKELL_RAID.step = RMU_SKELL_RAID.CONTACT_STEP   # skips the raid story, goes on with the squads
+            # skips the raid story, goes on with the squads
+            RMU_SKELL_RAID.step = RMU_SKELL_RAID.CONTACT_STEP
             return "RMU_SKELL_RAID"
         if skell_raid_roll(consume_cover):
             return "RMU_SKELL_RAID"
@@ -2200,6 +2242,12 @@ def next_page_after_round(default: str, consume_cover: bool = True, after_report
         if act_page:
             return act_page
     return default
+
+def next_page_after_chain_page(next_id: str) -> str:
+    '''For pages shown between the sell summary and the menu (firm news etc.): the rebel story act must not be skipped.'''
+    if next_id == "RMU_MENUE" and not localdata.switch_pending:
+        return rebel_act_page() or next_id
+    return next_id
 
 def start_page_after_load() -> str:
     '''Page after the game start: squad choice if a squad is missing, else maybe the raid, else the menu.'''
@@ -2329,6 +2377,8 @@ def dissolve_team_after_raid() -> None:
 
 def start_squad_phase() -> None:
     localdata.squad_phase = True
+    if localdata.newgen_start < 0:
+        localdata.newgen_start = localdata.round_number + RAID_COOLDOWN   # newgen firms also appear after the peaceful way
     dissolve_firms()
     remember_team_rewards()
     localdata.squads_alive = visible_squad_ids()
