@@ -35,8 +35,13 @@ def update_return_key() -> str:
 RETURN_KEY = console_prompt.PromptKeyOption(4, "R", "RETURN TO MENU")
 
 def character_info() -> str:
+    '''Weapons block only if this character has registered weapons (a brand new person has none yet).'''
+    if not any(localdata.loadout.values()):
+        return "-----------------------------\n"
     from . import RMU_LOADOUT
-    return f"WEAPONS IN USE:\n-----------------------------\n{RMU_LOADOUT.loadout_text()}"
+    return (f"WEAPONS IN USE:\n-----------------------------\n{RMU_LOADOUT.loadout_text()}"
+            "-----------------------------\n"
+            "THESE ARE THE WEAPONS OF THIS CHARACTER.\nEQUIP THEM: BUY THEM AT THE WEAPON SHOP IN THE BIVOUAC SO YOU HAVE THEM AGAIN.")
 
 #mandatory
 msg = [
@@ -46,8 +51,6 @@ msg = [
         "-----------------------------\n"
         f"{functions.teleport_text()}\n"
         f"{character_info()}"
-        "-----------------------------\n"
-        "THESE ARE THE WEAPONS OF THIS CHARACTER.\nEQUIP THEM: BUY THEM AT THE WEAPON SHOP IN THE BIVOUAC SO YOU HAVE THEM AGAIN."
 ]
 
 message = msg[0]

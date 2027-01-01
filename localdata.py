@@ -108,10 +108,11 @@ headshots_current = 0
 
 # CQC kills (close combat) as last reported total, see REGISTER_CQC_CURRENT
 cqc_current = 0
+squad_reports = 0             # reports survived while in a squad of the squad phase (squad progression stages; reset when the squad dies / is joined)
 reports_survived = 0          # reports this person got through without dying (white hair after HAIR_WHITE_REPORTS, once in the squad phase)
 cqc_pivot = 0
 cqc_pivot_is_set = False
-# True while the pivots are entered after a death / lost save: the weapon instruction page follows them (not saved)
+# True while the pivots are entered after a death / lost save: the weapon instruction page follows them
 weapons_instruction_pending = False
 # CQC kills of the current report (not saved; set by REGISTER_CQC_CURRENT, used by REGISTER_HEADSHOTS_CURRENT)
 cqc_surplus = 0
@@ -147,6 +148,7 @@ squad_hint_seen = False       # the early hint story about the squads was shown 
 teammate_setups = {}            # teammate id -> [weapon id, top color id] (fixed when he joins, shown again in the menu)
 cover_reports = 0              # reports without a raid chance left (bought with LAY LOW / COVER TRACKS)
 captures = 0                   # times captured by Skell Tech while no squad knew the player (3rd = real death)
+exiled = False                 # one-time pre-raid exile of a NoTeam player (permanent flag, also after leaving the exile)
 raid_round = -1000            # report number of the Skell raid on the old teams (cooldown of the "wiped out" label)
 teams_destroyed = False        # True after a Skell Tech raid without squad: all old teams/jobs are gone until death
 inherited_conditions = []      # team-bound reward conditions of the last team, kept active in the squad phase
@@ -157,7 +159,7 @@ current_squad_id = -1        # -1 = no squad chosen yet
 generated_squads = []        # squads founded at the rebel finale (shared by both persons, see squads.build_row)
 
 # REBEL CIVILIAN (second character, see gamedata/rebel.py)
-switch_pending = False       # a character switch waits for the last STOCK MARKET report (not saved)
+switch_pending = False       # a character switch waits for the last STOCK MARKET report
 rebel_cooldown = 0           # reports left until the awakening chance is back to normal (after the rebel died)
 not_owned_weapons = []        # checklist: weapon ids the player has NOT unlocked in the game yet (empty = owns everything)
 not_owned_cosmetics = []      # checklist: cosmetics the player does NOT own, encoded slot*10000+value
@@ -168,5 +170,8 @@ rebel_unlocked = False      # the awakening event happened (switching is possibl
 rebel_inherited_look = []    # [slot, value] pairs: the look of the retired rebel, taken over once by the next new squad person
 rebel_retired = False        # the rebel finished his story: he is not played any more
 rebel_active = False         # True while the rebel is played
+rebel_heat = 0               # detection risk points of the rebel, grows with every report, reset by a timeskip in the bivouac
+report_clearances = 0        # outposts the rebel cleared since the last report (detection risk)
+rebel_lb = 0                # LB the rebel earned for his story (cumulative per act, not reset by sales)
 rebel_act = 0                # story progress of the current rebel (0 none, 1 hunted, 2 network, 3 finale); reset with his death
 rebel_stash = {}             # saved state of the character that is currently NOT played (functions.PERSONA_KEYS)

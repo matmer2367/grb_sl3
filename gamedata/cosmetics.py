@@ -382,6 +382,11 @@ CQC_LYCAN = 380
 CQC_NIGHTMARE = 381
 CQC_UTILITY = 382
 HAIR_COLOR_WHITE = 383
+TOP_TANK_TOP = 384
+TOP_SOFT_SHELL = 385
+TOP_FLAYED_CHEST_PANTHER = 386
+FACEMASK_SCARF_B = 387
+FACEMASK_WOLF_MASK_A = 388
 
 
 C_NAME = 0
@@ -773,4 +778,9 @@ data = [
 	"nightmare",
 	"utility",
 	"color white",
+	"tank top",
+	"soft shell",
+	"flayed chest panther",
+	"scarf b",
+	"wolf mask a",
 ]

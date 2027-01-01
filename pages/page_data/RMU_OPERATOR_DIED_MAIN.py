@@ -4,15 +4,35 @@ from pages.page_data import REGISTER_HEADSHOTS_PIVOT, REGISTER_KILLS_PIVOT
 from ..bcolors import bcolors
 import localdata, functions
 from gamedata import region, teams, teammates
-from pages.page_data import RMU_CAPTURED, RMU_FINAL_REPORT, RMU_NEW_GAME_STEPS, RMU_TELEPORT_NOTICE, RMU_WORLD_CHANGE_NOTICE, RMU_OPERATOR_DIED_STEPS
+from pages.page_data import RMU_CAPTURED, RMU_EXILED, RMU_FINAL_REPORT, RMU_NEW_GAME_STEPS, RMU_TELEPORT_NOTICE, RMU_WORLD_CHANGE_NOTICE, RMU_OPERATOR_DIED_STEPS
 
 revive_price = "MED:240"
+EXILE_MIN_CL = 1000
+EXILE_LOSS_PERCENT = 30
 MAX_CAPTURES = 2   # survivals as prisoner while no squad knows the player; the next death is the real one
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
         if result.result == "c":
             steps_follow = not localdata.rebel_active and not is_last_squad()   # the steps come on their own screen, after the world parameter notice
+            if exile_applies():
+                old_unlockings = list(localdata.unlockings)
+                apply_exile()
+                functions.reset_score_preound_valid()
+                functions.reset_score_surpluses()
+                functions.compute_scores()
+                functions.update_job_and_offerings()
+                functions.unblock_unlockings()
+                functions.update_rules_text()
+                functions.save_localdata_to_file()
+                localdata.cqc_current = 0
+                localdata.cqc_pivot_is_set = False
+                localdata.weapons_instruction_pending = True
+                REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
+                REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
+                RMU_EXILED.step = 0
+                self.next_prompt_id = route_with_steps(old_unlockings, "RMU_EXILED", steps_follow)
+                return
             # squad phase: Skell Tech wipes out the squad of the player. Without squads left the game is over.
             squad_game_over = False
             if localdata.squad_phase:
@@ -37,6 +57,8 @@ class DefInputHandler(InputHandler):
                     RMU_CAPTURED.variant = localdata.captures - 1
                 old_unlockings = list(localdata.unlockings)
                 if not captured:
+                    if not localdata.squad_phase:   # in the squad phase the exile stays (it decides which squads are visible)
+                        localdata.exiled = False   # a new person: the exile belongs to the dead one
                     # a reload draws the random cosmetics again (= new person); a captured player keeps his identity
                     localdata.unlocking_scoretable = []
                     functions.load_unlocking_table()
@@ -52,8 +74,7 @@ class DefInputHandler(InputHandler):
 
                 functions.save_localdata_to_file()
 
-                localdata.cqc_current = 0
-                localdata.cqc_pivot_is_set = False
+                functions.ask_counters_again()   # all three counters are entered again for the new person
                 localdata.weapons_instruction_pending = True
                 REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
                 REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
@@ -63,7 +84,8 @@ class DefInputHandler(InputHandler):
                     # the operative lost his last squad, the rebel lives on: continue as the rebel (operative is gone)
                     old_unlockings = list(localdata.unlockings)
                     functions.operative_died()
-                    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+                    functions.ask_counters_again()
+                    RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
                     self.next_prompt_id = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE")
                     return
                 # the last person dies: personal closing report (nothing about the island)
@@ -73,7 +95,8 @@ class DefInputHandler(InputHandler):
                     # so the cosmetics/settings comparison uses what he really looked like.
                     old_unlockings = list(localdata.unlockings)
                     functions.rebel_died()
-                    RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+                    functions.ask_counters_again()
+                    RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
                     self.next_prompt_id = RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE")
                     return
                 steps_first = all_dead and is_last_squad()   # no steps were shown on the last-squad death screen
@@ -86,10 +109,7 @@ class DefInputHandler(InputHandler):
                     }
                 old_unlockings = list(localdata.unlockings)
                 localdata.loadout = {}   # registered weapons belong to the dead person
-                localdata.kills_pivot_is_set = False
-                localdata.headshots_pivot_is_set = False
-                localdata.cqc_current = 0
-                localdata.cqc_pivot_is_set = False
+                functions.ask_counters_again()   # all three counters are entered again for the next person
                 localdata.job_offerings = []
                 localdata.job_offerings_notification = False
                 localdata.score = []
@@ -111,6 +131,7 @@ class DefInputHandler(InputHandler):
                 localdata.teams_destroyed = False
                 localdata.raid_round = -1000
                 localdata.captures = 0
+                localdata.exiled = False
                 localdata.rebel_act = 0
                 localdata.cover_reports = 0
                 localdata.squad_hint_seen = False
@@ -166,6 +187,25 @@ class DefInputHandler(InputHandler):
     
     def on_next_prompt_id_changed(self):
         pass
+
+def exile_applies() -> bool:
+    '''Once, before the raid: a NoTeam player with enough CL is exiled instead of dying (priority over capture/revive).'''
+    return (localdata.current_team_id == teams.NO_TEAM and not localdata.exiled and not localdata.teams_destroyed
+            and not localdata.squad_phase and not localdata.rebel_active
+            and (functions.get_score_value("CL") or 0) >= EXILE_MIN_CL)
+
+def apply_exile():
+    '''Takes a share of the resources, all CL, and abandons the player on a random small island (Sector 1/2/3).'''
+    import random
+    for code in ("TCH", "CNTR", "MED"):
+        v = functions.get_score_value(code) or 0
+        functions.set_score(code, v - v * EXILE_LOSS_PERCENT // 100)
+    functions.set_score("CL", 0)
+    localdata.exiled = True
+    sector = random.choice([region.SECTOR_01, region.SECTOR_02, region.SECTOR_03])
+    localdata.spawn_region = sector
+    localdata.current_region = sector
+    localdata.bivouac_region = -1
 
 def route_with_steps(old_unlockings: list, target: str, steps_follow: bool) -> str:
     '''World parameter notice first (if anything changed), then the steps (sell items ...), then the target.'''

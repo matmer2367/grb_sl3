@@ -1,6 +1,7 @@
 from Prompt import InputHandler, console_prompt
 from Prompt.userInput.Result import UserInputResult
 import functions
+import localdata
 from gamedata import buyers
 
 events = []
@@ -29,21 +30,22 @@ def get_text() -> str:
             header = True
         n = buyers.name(b).upper()
         mine = functions.get_shares(b)
+        worthless = "" if localdata.rebel_active else " YOUR SHARES ARE WORTHLESS."   # the rebel owns no shares
         if kind == "raid":
-            out += (f"  {n} WAS RAIDED AND IS GONE. NOTHING IS LEFT OF IT, ALSO NOT OF YOUR SHARES.\n"
-                    "    SKELL'S MEN PLUNDERED THE FIRM AND RAPED THE EMPLOYEES.\n")
+            out += (f"  {n} WAS RAIDED AND DESTROYED.{worthless}\n"
+                    "    SKELL'S MEN PLUNDERED THE FIRM AND KILLED OR DRIVEN OFF ITS EMPLOYEES.\n")
         elif kind == "bankrupt":
-            out += f"  {n} WENT BANKRUPT. YOUR SHARES ARE WORTHLESS. A NEW FIRM WILL FILL THE GAP SOON.\n"
+            out += f"  {n} WENT BANKRUPT.{worthless} A NEW FIRM WILL FILL THE GAP SOON.\n"
         elif kind == "embargo":
             out += f"  SENTINEL BLOCKED THE TRANSPORT OF {n}. IT WILL BE SHORT OF SUPPLIES FOR A FEW REPORTS AND IS MORE LIKELY TO GET INTO TROUBLE.\n"
         elif kind in ("exclusive", "exclusive_voluntary"):
             out += (f"  RUMOR: {n} IS SAID TO BE TIED TO SKELL BY AN EXCLUSIVE CONTRACT. IT SEEMS TO PAY LESS, SHARE ITS GROWTH AND NO LONGER SUPPLY OTHER FIRMS.\n"
                     "    SOME SAY SKELL THREATENED IT, OTHERS SAY IT SOUGHT PROTECTION. NOBODY CAN CONFIRM WHICH.\n")
         elif kind == "absorbed":
-            out += f"  {n} WAS DRAINED BY SKELL OVER THE LAST REPORTS AND IS GONE. YOUR SHARES ARE WORTHLESS.\n"
+            out += f"  {n} WAS DRAINED BY SKELL OVER THE LAST REPORTS AND IS GONE.{worthless}\n"
         else:
             out += (f"  {n} WAS BOUGHT BY SKELL AND NOW WORKS FOR THE OTHER SIDE. SKELL WILL DRAIN IT OVER THE NEXT REPORTS. SELLING TO IT COSTS BR INSTEAD OF EARNING LB.\n"
-                    f"    YOU KEEP YOUR SHARES: {mine}%\n")
+                    + ("" if localdata.rebel_active else f"    YOU KEEP YOUR SHARES: {mine}%\n"))
             out += "    ON THE STOCKS PAGE THE FIRM IS NOW MARKED EVIL.\n"
     return out
 

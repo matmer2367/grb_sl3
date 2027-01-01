@@ -589,7 +589,6 @@ data = [
     type.RULE_IN_TEXT, cond.BASE, 4, "You are not allowed to clean your weapons except the first time when the retrival message intructs you to do it",
     type.RULE_IN_TEXT, cond.BASE, 6, "You cannot buy any weapons without [WEAPON INVENTORY] giving you the instruction for it",
     type.RULE_IN_TEXT, cond.BASE, 7, "You should not change the attachments of your weapons inside your inventory, unless the menus instruct you to do so",
-    type.RULE_IN_TEXT, cond.BASE, 9, "The gameplay settings are fixed: [GEAR LEVEL]: ON, [DIFFICULTY - ENEMIES]: EXTREME, [EXPLORATION MODE]: NOT GUIDED. Never lower the enemy difficulty",
     type.RULE_IN_TEXT, cond.BASE, 8,"Looted weapons always have the standard attachements to it, so if you want to use them and they are permitted, equip these attachements:\n"
     "- [MUZZLE]: STANDARD MUZZLE\n"
     "- [RAILS]: RAIL COVER\n"
@@ -599,6 +598,7 @@ data = [
     "- [MAGAZINES]: STANDARD MAGAZINE\n"
     "If your permitted weapon cannot be fitted with these attachements, confiscate the weapon first and then retrieve it from there. When you retrieve it, the correct attachements for it are shown and set up.",
     type.RULE_IN_TEXT, cond.BASE, 10, "As soon as you find a permitted weapon and want to use it (equipped with the attachements from rule {rule:8}), register it in [REGISTER WEAPONS IN USE]. Do this every time you change the weapons you carry. The registered weapons belong to the character you currently play",
+    type.RULE_IN_TEXT, cond.BASE, 11, "In missions where you have to protect stationed NPCs for a certain time, dying does not count as an operator death. Do not report it with [MY OPERATOR DIED], just keep playing the mission",
 
     # Brutality levels no team
     type.COSMETIC, cond.BR_0, cosmetic_slots.FACIAL_PAINT, cosmetics.FACIAL_PAINT_BLACK_PAINT_B,
@@ -660,9 +660,60 @@ data = [
     type.COSMETIC, cond.NT_CL_P1, cosmetic_slots.PANTS, cosmetics.PANTS_5P11_TACTICAL_STRYKE_PANTS,
     type.COSMETIC, cond.NT_CL_P1, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
 
+    # Clothing after the exile: its own permanent track (no headwear, no patches). Stage 0 = right after the exile, 1-4 by CL counted from the reset.
+    type.COSMETIC, cond.NT_EXILED, cosmetic_slots.TOP, cosmetics.TOP_WORN_T_SHIRT,
+    type.COSMETIC, cond.NT_EXILED, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILED, cosmetic_slots.PANTS, cosmetics.PANTS_STRAP_SHORTS,
+    type.COSMETIC, cond.NT_EXILED, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILED, cosmetic_slots.FACEMASK, cosmetics.FACEMASK_NONE,
+    type.COSMETIC, cond.NT_EXILED, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+
+    type.COSMETIC, cond.NT_EXILE_CL_1, cosmetic_slots.TOP, cosmetics.TOP_TANK_TOP,
+    type.COSMETIC, cond.NT_EXILE_CL_1, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_1, cosmetic_slots.PANTS, cosmetics.PANTS_JEANS,
+    type.COSMETIC, cond.NT_EXILE_CL_1, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_1, cosmetic_slots.FACEMASK, cosmetics.FACEMASK_NONE,
+    type.COSMETIC, cond.NT_EXILE_CL_1, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+
+    type.COSMETIC, cond.NT_EXILE_CL_2, cosmetic_slots.TOP, cosmetics.TOP_SOFT_SHELL,
+    type.COSMETIC, cond.NT_EXILE_CL_2, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_2, cosmetic_slots.PANTS, cosmetics.PANTS_JEANS_KNEEPADS,
+    type.COSMETIC, cond.NT_EXILE_CL_2, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_2, cosmetic_slots.FACEMASK, cosmetics.FACEMASK_SCARF_B,
+    type.COSMETIC, cond.NT_EXILE_CL_2, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+
+    type.COSMETIC, cond.NT_EXILE_CL_3, cosmetic_slots.TOP, cosmetics.TOP_CYRE_G4_COMBAT_SHIRT_ROLLED_UP,
+    type.COSMETIC, cond.NT_EXILE_CL_3, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_3, cosmetic_slots.PANTS, cosmetics.PANTS_SURVIVOR_PANTS,
+    type.COSMETIC, cond.NT_EXILE_CL_3, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_3, cosmetic_slots.FACEMASK, cosmetics.FACEMASK_CROSS_NOSE_BALACLAVA,
+    type.COSMETIC, cond.NT_EXILE_CL_3, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+
+    type.COSMETIC, cond.NT_EXILE_CL_4, cosmetic_slots.TOP, cosmetics.TOP_FLAYED_CHEST_PANTHER,
+    type.COSMETIC, cond.NT_EXILE_CL_4, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_4, cosmetic_slots.PANTS, cosmetics.PANTS_FLAYED_LEGS_PANTHER,
+    type.COSMETIC, cond.NT_EXILE_CL_4, cosmetic_slots.PANTS_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+    type.COSMETIC, cond.NT_EXILE_CL_4, cosmetic_slots.FACEMASK, cosmetics.FACEMASK_WOLF_MASK_A,
+    type.COSMETIC, cond.NT_EXILE_CL_4, cosmetic_slots.FACEMASK_COLOR, cosmetics.CLOTHING_COLOR_DEFAULT,
+
+
     # Base Weapon unlocks
-    type.WEAPON_USAGE_PERMISSION, cond.BASIC_1, weapons.HDG_P227_SURVIVAL, True,
-    type.WEAPON_BUY_PERMISSION, cond.BASIC_1, weapons.HDG_P227_SURVIVAL, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_NOT_EXILED, weapons.HDG_P227_SURVIVAL, True,
+    type.WEAPON_BUY_PERMISSION, cond.NT_NOT_EXILED, weapons.HDG_P227_SURVIVAL, True,
+
+    # NoTeam after the one-time exile (flag): P227 | Survival is gone, M1911 | Promise is the default. Tier weapons are
+    # usage permission only (no armory purchase, the player has to FIND them). Exception: SPAS-12 shotgun is also buyable.
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.HDG_M1911_PROMISE, True,
+    type.WEAPON_BUY_PERMISSION, cond.NT_EXILED, weapons.HDG_M1911_PROMISE, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.HDG_P45T, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.HDG_M9, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.STG_SPAS_12, True,
+    type.WEAPON_BUY_PERMISSION, cond.NT_EXILED, weapons.STG_SPAS_12, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.SMG_UZI_9MM, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.DMR_G28_WILDERNESS, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.SNR_PALADIN_9_SNR, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.ASR_AK74, True,
+    type.WEAPON_USAGE_PERMISSION, cond.NT_EXILED, weapons.DMR_FRF2, True,
 
     # Basic Attachements for pistol
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.BASIC_1, weapon_attachements.MUZZLE_HDG_STANDARD_MUZZLE, True,
@@ -716,7 +767,6 @@ data = [
     type.WEAPON_BUY_PERMISSION, cond.POLICE_SCOUT_BASE, weapons.HDG_M9, True,
     type.WEAPON_USAGE_PERMISSION, cond.POLICE_SCOUT_BASE, weapons.HDG_M9, True,
     type.WEAPON_USAGE_PERMISSION, cond.POLICE_SCOUT_BASE, weapons.HDG_P227_SURVIVAL, False,
-    type.WEAPON_USAGE_PERMISSION, cond.POLICE_SCOUT_BASE, weapons.HDG_F40, True,
     type.WEAPON_USAGE_PERMISSION, cond.POLICE_SCOUT_BASE, weapons.HDG_PX4, True,
     
     type.ITEM_BUY_PERMISSION, cond.POLICE_SCOUT_BASE, items.BANDAGE, True,
@@ -734,12 +784,11 @@ data = [
 
     type.SETTING, cond.REBELLION_ASSAULT_BASE, settings.SETTING_RISK_OF_INJURY, setting_states.SETSTATE_RARE,  
 
-    type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.HDG_F40, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.HDG_PX4, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.SMG_UZI_9MM, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.ASR_AK12, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.LMG_MK48, True,
-    type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.STG_ACS12, True,
+    type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.STG_RU12SG, True,
     type.WEAPON_BUY_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.LMG_L86A1, True,
     type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_BASE, weapons.LMG_L86A1, True,
 
@@ -758,8 +807,8 @@ data = [
     type.ITEM_BUY_PERMISSION, cond.REBELLION_ASSAULT_BASE, items.BANDAGE, True,
     type.COSMETIC, cond.REBELLION_ASSAULT_UPGRADES_I_START+0, cosmetic_slots.VESTS, cosmetics.VESTS_ARMORED_MARTEN_PLATE_CARRIER,
     type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+1, settings.SETTING_MAIN_WEAPONSLOTS, setting_states.SETSTATE_2,
-    type.WEAPON_BUY_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+2, weapons.DMR_SVD_63_PATCHWORK, True,
-    type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+2, weapons.DMR_SVD_63_PATCHWORK, True,
+    type.WEAPON_BUY_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+2, weapons.DMR_AK74_SCOUT, True,
+    type.WEAPON_USAGE_PERMISSION, cond.REBELLION_ASSAULT_UPGRADES_I_START+2, weapons.DMR_AK74_SCOUT, True,
     type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+3, settings.SETTING_BANDAGE_QUANTITY, setting_states.SETSTATE_MANY,
     type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+4, settings.SETTING_KEY_CAN_USE_CLASS_TECHNIQUE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
     type.SETTING, cond.REBELLION_ASSAULT_UPGRADES_I_START+4, settings.SETTING_CLASS_TECHNIQUE, setting_states.SETSTATE_ALWAYS,
@@ -826,7 +875,7 @@ data = [
     type.COSMETIC, cond.ECHELON_COUNTERMEASURE_BASE, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
     type.COSMETIC, cond.ECHELON_COUNTERMEASURE_BASE, cosmetic_slots.TOP, cosmetics.TOP_LUMBERJACK_SHIRT,
 
-    type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.HDG_MAXIM_9, True,
+    type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.HDG_USP_TACTICAL, True,
     type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.HDG_M1911, True,
     type.WEAPON_USAGE_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.DMR_MK14, True,
     type.WEAPON_BUY_PERMISSION, cond.ECHELON_COUNTERMEASURE_BASE, weapons.ASR_SC_40K, True,
@@ -896,11 +945,10 @@ data = [
     type.COSMETIC, cond.SQUAD_SHADOW_CELL, cosmetic_slots.TOP, cosmetics.TOP_HELIKON_TEX_GRID_FLEECE,
     type.CLASS_TO_USE, cond.SQUAD_SHADOW_CELL, None, classes.SHARPSHOOTER,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.HDG_P227_SURVIVAL, False,
-    type.WEAPON_BUY_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.HDG_MAXIM_9, True,
+    type.WEAPON_BUY_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.HDG_USP_TACTICAL, True,
     type.WEAPON_BUY_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.SMG_MP5, True,
     type.WEAPON_BUY_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.SNR_L115A3, True,
     type.WEAPON_BUY_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.DMR_SCORPIO_SCOUT_QUIET, True,
-    type.WEAPON_USAGE_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.HDG_MAXIM_9, True,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.HDG_USP_TACTICAL, True,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.SMG_MP5, True,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_SHADOW_CELL, weapons.SNR_L115A3, True,
@@ -936,13 +984,12 @@ data = [
     type.COSMETIC, cond.SQUAD_GHOST_COURIERS, cosmetic_slots.TOP, cosmetics.TOP_LUMBERJACK_SHIRT,
     type.CLASS_TO_USE, cond.SQUAD_GHOST_COURIERS, None, classes.PATHFINDER,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.HDG_P227_SURVIVAL, False,
-    type.WEAPON_BUY_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.HDG_P320, True,
-    type.WEAPON_BUY_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.SMG_MPX, True,
+    type.WEAPON_BUY_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.HDG_PX4, True,
+    type.WEAPON_BUY_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.SMG_MP7, True,
     type.WEAPON_BUY_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.ASR_G36C, True,
     type.WEAPON_BUY_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.ASR_AK74, True,
-    type.WEAPON_USAGE_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.HDG_P320, True,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.HDG_PX4, True,
-    type.WEAPON_USAGE_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.SMG_MPX, True,
+    type.WEAPON_USAGE_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.SMG_MP7, True,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.ASR_G36C, True,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_GHOST_COURIERS, weapons.ASR_AK74, True,
     type.WEAPON_ATTACHEMENT_PERSMISSON, cond.SQUAD_GHOST_COURIERS, weapon_attachements.MUZZLE_HDG_STANDARD_MUZZLE, True,
@@ -1049,3 +1096,157 @@ data = [
     type.SETTING, cond.SQUAD_NIGHT_HARVEST, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED,
     type.SETTING, cond.SQUAD_NIGHT_HARVEST, settings.SETTING_KEY_CAN_USE_OPTICAL_CAMOUFLAGE, setting_states.SETSTATE_KEY_USER_SPECIFIED,
 ]
+
+# ---------------------------------------------------------------------------------------------------------------
+# SQUAD PROGRESSION (stage I/II/III after 10/20/35 survived reports in the same squad, see SQUAD_STAGE_REPORTS)
+# The squads slowly adapt to the island: more gear, more camouflage, stronger weapons, a fitter body.
+# ---------------------------------------------------------------------------------------------------------------
+def _squad_progression_rows():
+    C = cosmetics
+    S = cosmetic_slots
+    W = weapons
+    A = weapon_attachements
+    rows = []
+
+    def add(t, c, k, v):
+        rows.extend([t, c, k, v])
+
+    # --- base loadouts of the exile squads (Salt Wardens, Driftwood Cell) ---
+    base = {
+        cond.SQUAD_SALT_WARDENS: (
+            [(S.HEAD_PROTECTION, C.HEAD_PROTECTION_BOONIE_GENERIC), (S.HEAD_PROTECTION_COLOR, C.CLOTHING_COLOR_TAN),
+             (S.VESTS, C.VESTS_COYOTE_CHEST_RIG), (S.TOP_COLOR, C.CLOTHING_COLOR_BROWN), (S.TOP, C.TOP_LUMBERJACK_SHIRT),
+             (S.GLASSES, C.GLASSES_BALLISTIC_GOGGLES)],
+            [W.HDG_P227_SURVIVAL, W.ASR_AK74]),
+        cond.SQUAD_DRIFTWOOD_CELL: (
+            [(S.HEAD_PROTECTION, C.HEAD_PROTECTION_FIELD_CAP), (S.HEAD_PROTECTION_COLOR, C.CLOTHING_COLOR_OLIVE_GREEN),
+             (S.VESTS, C.VESTS_LIGHT_CHEST_RIG), (S.TOP_COLOR, C.CLOTHING_COLOR_OLIVE_GREEN), (S.TOP, C.TOP_FIXITS_SHIRT),
+             (S.GLASSES, C.GLASSES_BALLISTIC_GOGGLES)],
+            [W.LMG_MK48_COMPACT, W.ASR_AK74]),
+    }
+    for c, (cos, weps) in base.items():
+        for slot, val in cos:
+            add(type.COSMETIC, c, slot, val)
+        add(type.CLASS_TO_USE, c, None, classes.ECHELON)
+        add(type.WEAPON_USAGE_PERMISSION, c, W.HDG_P227_SURVIVAL, False)
+        for w in weps:
+            add(type.WEAPON_BUY_PERMISSION, c, w, True)
+            add(type.WEAPON_USAGE_PERMISSION, c, w, True)
+        for a in _weapon_attachment_ids(weps):
+            add(type.WEAPON_ATTACHEMENT_PERSMISSON, c, a, True)
+        for it in (items.BANDAGE, items.SYRINGE_MK1, items.FLASHBANG, items.FRAG_GRENADE_MK1):
+            add(type.ITEM_BUY_PERMISSION, c, it, True)
+        add(type.VEHICLE_TO_SPAWN, c, vehicles.FOUR_WHEELS_PATH_WATCHER_STANDARD, True)
+        add(type.SETTING, c, settings.SETTING_KEY_CAN_USE_DRONE, setting_states.SETSTATE_KEY_USER_SPECIFIED)
+        add(type.SETTING, c, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED)
+        add(type.SETTING, c, settings.SETTING_KEY_CAN_USE_OPTICAL_CAMOUFLAGE, setting_states.SETSTATE_KEY_USER_SPECIFIED)
+        add(type.SETTING, c, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC)
+
+    # --- weapons per squad and stage (stage III: the strongest ones also need the score gate) ---
+    GATED = {W.SNR_TAC50, W.SNR_VSK_50, W.DMR_SCORPIO_SCOUT, W.ASR_ARX200, W.DMR_G28_SCOUT, W.HDG_MK_23, W.SNR_L115A3,
+             W.DMR_FRF2, W.STG_KSG12, W.DMR_G28_WILDERNESS, W.DMR_MK14_ASSAULT_BROWN, W.HDG_C_SFP}
+    WEAPONS = {
+        0: ([W.SMG_SN_9MM, W.HDG_STAINLESS_EXTENDED_P45], [W.DMR_MK14, W.SNR_SCORPIO], [W.DMR_SCORPIO_SCOUT, W.SNR_TAC50, W.SNR_VSK_50]),
+        1: ([W.ASR_AK47, W.SMG_UMP, W.HDG_5P7_USG], [W.ASR_FAL, W.ASR_MDR, W.HDG_M1911], [W.ASR_ARX200, W.DMR_G28_SCOUT, W.HDG_MK_23]),
+        2: ([W.SMG_SCORPION_EVO3_TACTICAL, W.DMR_AK74_SCOUT], [W.ASR_ACR_ASSAULT, W.ASR_ARX200, W.DMR_MK14],
+            [W.DMR_G28_WILDERNESS, W.DMR_MK14_ASSAULT_BROWN, W.HDG_C_SFP]),
+        3: ([W.SMG_VECTOR_SHORTY, W.SMG_HONEY_BADGER], [W.ASR_MK17_SHORTY, W.HDG_MK_23, W.STG_SASG12],
+            [W.ASR_MK17_ASSAULT, W.HDG_DESERT_EAGLE, W.STG_KSG12]),
+        4: ([W.LMG_MK48, W.ASR_AK47], [W.ASR_AK74_ASSAULT, W.DMR_G28_WILDERNESS], [W.SNR_L115A3, W.STG_SASG12]),
+        5: ([W.LMG_MK48_COMPACT, W.LMG_6P41, W.ASR_SR_3M], [W.LMG_MG121, W.ASR_SILVER_STAKE, W.DMR_G28_SCOUT],
+            [W.DMR_FRF2, W.STG_RU12SG_ASSAULT]),
+    }
+    for sq, stages in WEAPONS.items():
+        for st, weps in enumerate(stages, start=1):
+            stage_c = cond.squad_stage(sq, st)
+            for w in weps:
+                c = cond.squad_gate(sq) if w in GATED else stage_c
+                add(type.WEAPON_BUY_PERMISSION, c, w, True)
+                add(type.WEAPON_USAGE_PERMISSION, c, w, True)
+            # attachments for the weapon types of this stage (always the stage condition, the gated weapons are useless without it anyway)
+            for a in _weapon_attachment_ids(weps):
+                add(type.WEAPON_ATTACHEMENT_PERSMISSON, stage_c, a, True)
+
+    # --- cosmetics per squad and stage ---
+    CB = C.CLOTHING_COLOR_BLACK; CO = C.CLOTHING_COLOR_OLIVE_GREEN; CT = C.CLOTHING_COLOR_TAN
+    CBR = C.CLOTHING_COLOR_BROWN; CC = C.CLOTHING_COLOR_COYOTE_BROWN; CG = C.CLOTHING_COLOR_GREY
+    PACK = C.BACKPACK_FIXITS_PACK
+    COSMETICS = {
+        0: ([(S.BACKPACK, PACK), (S.BACKPACK_COLOR, CB), (S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_PAINT_A)],
+            [(S.PANTS, C.PANTS_GHOST_GHILLIE_PANTS), (S.PANTS_COLOR, CO), (S.TOP_COLOR, CBR)],
+            [(S.PANTS, C.PANTS_TREE_LEAVES_GHILLIE_PANTS), (S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_FINGER_PAINT_A), (S.BACKPACK_COLOR, CO)]),
+        1: ([(S.BACKPACK, PACK), (S.BACKPACK_COLOR, CT)],
+            [(S.PANTS, C.PANTS_FOREST_TACTICAL_PANTS), (S.TOP_COLOR, CO)],
+            [(S.BACKPACK_COLOR, CO), (S.PANTS, C.PANTS_ARMORED_FOREST_TACTICAL_PANTS), (S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_FINGER_PAINT_B)]),
+        2: ([(S.BACKPACK, PACK), (S.BACKPACK_COLOR, CG)],
+            [(S.TOP_COLOR, CC), (S.PANTS_COLOR, CBR)],
+            [(S.HEAD_PROTECTION, C.HEAD_PROTECTION_REBEL_BALLISTIC_MASK), (S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_PAINT_B)]),
+        3: ([(S.BACKPACK, PACK), (S.BACKPACK_COLOR, CB)],
+            [(S.FACIAL_PAINT, C.FACIAL_PAINT_BLACK_PAINT_A), (S.PANTS_COLOR, CB)],
+            [(S.PANTS, C.PANTS_FOREST_TACTICAL_PANTS), (S.PANTS_COLOR, CB), (S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_FINGER_PAINT_C)]),
+        4: ([(S.BACKPACK, PACK), (S.BACKPACK_COLOR, CBR)],
+            [(S.TOP_COLOR, CT), (S.PANTS_COLOR, CC)],
+            [(S.PANTS, C.PANTS_TREE_LEAVES_GHILLIE_PANTS), (S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_FINGER_PAINT_D)]),
+        5: ([(S.BACKPACK, PACK), (S.BACKPACK_COLOR, CO)],
+            [(S.BACKPACK_COLOR, CG), (S.TOP_COLOR, CO), (S.PANTS, C.PANTS_FOURTH_ECHELON_PANTS)],
+            [(S.PANTS, C.PANTS_GHOST_GHILLIE_PANTS), (S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_PAINT_C)]),
+    }
+    for sq, stages in COSMETICS.items():
+        for st, cos in enumerate(stages, start=1):
+            for slot, val in cos:
+                add(type.COSMETIC, cond.squad_stage(sq, st), slot, val)
+
+    # --- glasses linked to the night-vision key (eyes adapt to the dark); Night Harvest already has both ---
+    for sq in (0, 1, 2, 4, 5):
+        c = cond.squad_stage(sq, 2)
+        add(type.COSMETIC, c, S.GLASSES, C.GLASSES_BALLISTIC_GOGGLES)
+        add(type.SETTING, c, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED)
+    add(type.COSMETIC, cond.squad_stage(3, 3), S.GLASSES, C.GLASSES_GOGGLES_ACH_CROSS_COM)
+
+    # --- body adapts (all squads) ---
+    SS = setting_states
+    s1, s2, s3 = cond.SQUAD_ANY_STAGE_1, cond.SQUAD_ANY_STAGE_2, cond.SQUAD_ANY_STAGE_3
+    add(type.SETTING, s2, settings.SETTING_HEALTH_REGENERATION, SS.SETSTATE_PARTIAL)
+    add(type.SETTING, s3, settings.SETTING_HEALTH_REGENERATION, SS.SETSTATE_ORIGINAL)
+    add(type.SETTING, s2, settings.SETTING_BANDAGE_QUANTITY, SS.SETSTATE_SEVERAL)
+    add(type.SETTING, s3, settings.SETTING_BANDAGE_QUANTITY, SS.SETSTATE_MANY)
+    add(type.SETTING, s2, settings.SETTING_STAMINA_CONSUMPTION, SS.SETSTATE_REGULAR)
+    add(type.SETTING, s3, settings.SETTING_STAMINA_CONSUMPTION, SS.SETSTATE_REDUCED)
+    add(type.SETTING, s3, settings.SETTING_DARKEST_NIGHT, SS.SETSTATE_OFF)
+    add(type.SETTING, cond.squad_stage(3, 2), settings.SETTING_DARKEST_NIGHT, SS.SETSTATE_OFF)   # Night Harvest sees in the dark earlier
+    # stage II: the team members adapt to the look -> teammates menu
+    add(type.SETTING, s2, settings.SETTING_TEAMMATES_SYNC_SHOT_WEAPON_DISPLAY, SS.SETSTATE_ON)
+    add(type.SETTING, s2, settings.SETTING_KEY_CAN_MARK_SYNCSHOT, SS.SETSTATE_KEY_USER_SPECIFIED)
+    add(type.SETTING, s2, settings.SETTING_COOP_AND_SYNC_SHOT_MODULES, SS.SETSTATE_DYNAMIC)
+    # special abilities: TCH earned in the squad phase
+    add(type.SETTING, cond.SQUAD_SPECIAL_ABILITIES_UNLOCK, settings.SETTING_TEAMMATES_SPECIAL_ABILITIES, SS.SETSTATE_ON)
+    # stage III: the island stops going easy on them, and the rule says so
+    add(type.SETTING, s3, settings.SETTING_DIFFICULTY_ENEMIES, SS.SETSTATE_ADVANCED)
+    add(type.RULE_IN_TEXT, s3, 12, "[DIFFICULTY - ENEMIES] is now ADVANCED. Set it in the options and keep it that way")
+
+    # --- generated squads: small automatic scheme ---
+    add(type.COSMETIC, cond.SQUAD_GEN_STAGE_2, S.FACIAL_PAINT, C.FACIAL_PAINT_CAMO_PAINT_A)
+    add(type.COSMETIC, cond.SQUAD_GEN_STAGE_3, S.PANTS, C.PANTS_GHOST_GHILLIE_PANTS)
+    return rows
+
+
+def _weapon_attachment_ids(weps):
+    A = weapon_attachements
+    kinds = []
+    for w in weps:
+        name = [n for n in dir(weapons) if getattr(weapons, n) == w and n.isupper() and "_" in n][0]
+        k = name.split("_")[0]
+        if k not in kinds:
+            kinds.append(k)
+    ids = []
+    for k in kinds:
+        ids.append(getattr(A, f"MUZZLE_{k}_STANDARD_MUZZLE"))
+        if k != "LMG":   # there is no LMG suppressor
+            ids.append(getattr(A, f"MUZZLE_{k}_SUPPRESSOR"))
+        ids.append(getattr(A, f"MAGAZINE_{k}_STANDARD_MAGAZINE"))
+    ids += [A.SCOPES_FOLDING_IRONSIGHT, A.SCOPES_BUILT_IN_IRONSIGHT, A.SCOPES_COMPM4_SIGHT, A.SCOPES_SLX5_SIGHT]
+    return ids
+
+
+data += _squad_progression_rows()
+del _squad_progression_rows, _weapon_attachment_ids

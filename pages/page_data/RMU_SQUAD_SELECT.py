@@ -35,7 +35,8 @@ class DefInputHandler(InputHandler):
 def get_squads_str() -> str:
     out = ""
     joinable = functions.get_joinable_squad_ids()
-    for sid in localdata.squads_alive:
+    visible = functions.visible_squad_ids()
+    for sid in [x for x in localdata.squads_alive if x in visible]:
         i = sid*squads.R_LENGTH
         name = squads.data[i+squads.C_NAME].upper()
         met = sid in joinable

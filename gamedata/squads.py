@@ -30,6 +30,9 @@ SHADOW_CELL = 0
 GHOST_COURIERS = 1
 SILENT_ARCHIVE = 2
 NIGHT_HARVEST = 3
+SALT_WARDENS = 4      # exile squads (visible to exiled players; normal players may join too)
+DRIFTWOOD_CELL = 5
+NORMAL_ONLY_IDS = (SHADOW_CELL, GHOST_COURIERS, SILENT_ARCHIVE, NIGHT_HARVEST)   # secret to exiled players
 
 C_NAME = 0
 C_REQUIRED_SCORETYPES = 1
@@ -49,6 +52,10 @@ data = [
     "Keep the proof of Skell Tech's crimes hidden and safe, spread over many places.", teammates.VASILY,
     "night harvest", "AS,MLK", lambda AS,MLK: AS>=600 or MLK>=1000, "AS:600 OR MLK:1000",
     "Strike fast at night and vanish before the first alarm is raised.", teammates.FURY,
+    "salt wardens", "CL,MED", lambda CL,MED: CL>=200 and MED>=200, "CL:200,MED:200",
+    "Castaways of the outer islands. They survived the exile and guard the shores of those who follow.", teammates.VASILY,
+    "driftwood cell", "TCH,CNTR", lambda TCH,CNTR: TCH>=300 and CNTR>=300, "TCH:300,CNTR:300",
+    "Build and repair everything from wreckage. Nothing is ever thrown away on the islands.", teammates.FIXIT,
 ]
 
 BASE_ROWS = len(data) // R_LENGTH           # rows of the fixed squads; generated squads are appended behind them

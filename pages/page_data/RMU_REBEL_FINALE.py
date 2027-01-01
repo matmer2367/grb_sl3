@@ -24,14 +24,16 @@ def retire_and_return() -> str:
     operative_gone = not localdata.rebel_stash  # the operator died before: a new person follows
     old_unlockings = list(localdata.unlockings)
     functions.rebel_retire()
+    functions.ask_counters_again()   # the new / restored person must not count what the rebel did
     if operative_gone:
-        # a new person starts like after a death: kills/headshots are entered first, then the weapons
+        # a new person starts like after a death: the counters are entered first, then the weapons
         localdata.weapons_instruction_pending = True
         REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
         REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
         RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
     else:
-        RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+        functions.ask_counters_again()
+        RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
     return RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE")
 
 def story() -> list:
