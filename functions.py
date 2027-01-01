@@ -451,10 +451,28 @@ def unlock_condition_is_met(cond_id: int, unlock_index: int | None) -> bool:
         team_fullfilled = localdata.squad_phase and req_squad == localdata.current_squad_id
     if cond_id in unlocking_conditions.SQUAD_PHASE_ONLY:
         team_fullfilled = localdata.squad_phase
+    # squad progression: squad (or any / generated squads) AND enough survived reports with the current squad
+    stage_req = unlocking_conditions.SQUAD_STAGE_REQUIRED.get(cond_id)
+    if stage_req is not None:
+        st_squad, st_reports = stage_req
+        if st_squad is None:
+            squad_ok = True
+        elif st_squad == -1:
+            squad_ok = localdata.current_squad_id >= squads.BASE_ROWS
+        else:
+            squad_ok = localdata.current_squad_id == st_squad
+        team_fullfilled = localdata.squad_phase and squad_ok and localdata.squad_reports >= st_reports
     if cond_id in unlocking_conditions.REBEL_ONLY:
         team_fullfilled = localdata.rebel_active
     if cond_id in unlocking_conditions.REBEL_NETWORK_ONLY:
         team_fullfilled = localdata.rebel_active and localdata.rebel_act >= 2
+    no_team = localdata.current_team_id == teams.NO_TEAM
+    if cond_id in unlocking_conditions.EXILE_ONLY:
+        team_fullfilled = no_team and localdata.exiled
+    if cond_id in unlocking_conditions.NT_CLOTHING_CONDITIONS and localdata.exiled:
+        team_fullfilled = False   # the normal NoTeam clothing track never returns after the exile
+    if cond_id in unlocking_conditions.NOT_EXILED_ONLY:
+        team_fullfilled = no_team and not localdata.exiled
     # rewards earned with the last team stay active in the squad phase (as long as their score condition holds)
     if localdata.squad_phase and cond_id in localdata.inherited_conditions:
         team_fullfilled = True
@@ -545,6 +563,17 @@ def hdg_notice_needed() -> int:
     if check_score_values_price_buyable_rawstr(price):
         return -1
     return wid
+
+def ask_counters_again() -> None:
+    '''A saved person continues: the in-game counters (kills, CQC, headshots) also count what the other character did,
+    so the current values are entered again as the new baseline. Call before routing to REGISTER_KILLS_PIVOT.'''
+    localdata.kills_pivot_is_set = False
+    localdata.headshots_pivot_is_set = False
+    localdata.cqc_pivot_is_set = False
+    localdata.kills_surplus = 0
+    localdata.headshots_surplus = 0
+    localdata.cqc_surplus = 0
+    save_localdata_to_file()
 
 def pivots_done_next_page() -> str:
     '''Page that follows the last pivot entry: the weapon instruction after a death / lost save, else the menu.'''
@@ -1060,6 +1089,8 @@ def unlock_help_for_events(events: list) -> None:
 def found_new_firms() -> list:
     '''Called at each report: firms 2-4 that exist now but were not seen yet. The founding player gets FOUNDER_SHARE % of each.'''
     new = []
+    if localdata.rebel_active:
+        return new   # the rebel founded nothing and gets no gift shares: the firms were there before him
     for b in buyers.FOUNDING_ROUND:
         if firm_exists(b) and str(b) not in localdata.shares:
             localdata.shares[str(b)] = buyers.FOUNDER_SHARE
@@ -1647,17 +1678,23 @@ def squad_condition_is_met(squad_id: int) -> bool:
 def squad_name(squad_id: int) -> str:
     return squads.data[squad_id*squads.R_LENGTH+squads.C_NAME]
 
+def visible_squad_ids() -> list:
+    '''All squad ids the player may see. Exiled players do not know the normal base squads (generated and exile squads stay visible).'''
+    hidden = squads.NORMAL_ONLY_IDS if localdata.exiled else ()
+    return [i for i in range(squads.data.__len__() // squads.R_LENGTH) if i not in hidden]
+
 def get_joinable_squad_ids() -> list:
     '''Alive squads whose requirement is met. If none of the alive squads qualifies, all alive squads are open
     (otherwise a surviving player could get stuck after a death reset the per-life scores).'''
-    alive = list(localdata.squads_alive)
+    visible = visible_squad_ids()
+    alive = [sid for sid in localdata.squads_alive if sid in visible]
     met = [sid for sid in alive if squad_condition_is_met(sid)]
     return met if (met or not localdata.squad_phase) else alive
 
 def squad_phase_is_reachable() -> bool:
     '''High MLK or AS and at least one squad whose requirement is met.'''
     high = max(get_score_value("MLK") or 0, get_score_value("AS") or 0) >= squads.HIGH_SCORE_THRESHOLD
-    return high and any(squad_condition_is_met(i) for i in range(squads.data.__len__() // squads.R_LENGTH))
+    return high and any(squad_condition_is_met(i) for i in visible_squad_ids())
 
 def raid_can_be_delayed() -> bool:
     '''Delaying only makes sense before the raid happened.'''
@@ -1776,6 +1813,50 @@ def rebel_progress_hint() -> str:
     else:
         feel = "Nobody cares about you yet"
     return f"{feel} ({what})"
+
+def rebel_heat_hint() -> str:
+    '''Warning for the rebel: the heat only drops when time passes (timeskip in the bivouac). Empty while it is harmless.'''
+    if not localdata.rebel_active or localdata.rebel_heat <= rebel.DETECT_FREE_ACTIONS // 2:
+        return ""
+    if localdata.rebel_heat <= rebel.DETECT_FREE_ACTIONS:
+        return "SKELL TECH GETS RESTLESS. SKIP AT LEAST ONE DAY IN A BIVOUAC TO LAY LOW"
+    return "SKELL TECH IS ON YOUR TRAIL! SKIP AT LEAST ONE DAY IN A BIVOUAC NOW, THEN CONFIRM [LAY LOW]"
+
+def rebel_lay_low() -> None:
+    localdata.rebel_heat = 0
+    localdata.report_clearances = 0
+    save_localdata_to_file()
+
+def rebel_detection_chance(actions: int) -> float:
+    '''Chance that Skell Tech notices the rebel for a report with this many action points (kills + weighted clearances).'''
+    return min(rebel.DETECT_MAX, max(0, actions - rebel.DETECT_FREE_ACTIONS) * rebel.DETECT_STEP)
+
+def rebel_detection_roll() -> str | None:
+    '''Called once per report while the rebel is played. Returns None, "arrest" or "execution".
+    An arrest is applied here (resources taken, counted in captures); the execution is carried out by the page.'''
+    if not localdata.rebel_active:
+        localdata.report_clearances = 0
+        return None
+    actions = localdata.kills_surplus + localdata.report_clearances * rebel.DETECT_OUTPOST_WEIGHT
+    localdata.report_clearances = 0
+    warned = localdata.rebel_heat > rebel.DETECT_FREE_ACTIONS // 2   # was a warning visible in the menu before this report?
+    localdata.rebel_heat += actions
+    if not warned and localdata.rebel_heat > rebel.DETECT_FREE_ACTIONS:
+        # never strike without a warning: this report only raises the alarm, the next one can be risky
+        localdata.rebel_heat = rebel.DETECT_FREE_ACTIONS + 1
+        return None
+    if random.random() >= rebel_detection_chance(localdata.rebel_heat):
+        return None
+    localdata.rebel_heat = 0   # after an arrest the trail is cold; an execution ends this person anyway
+    if localdata.captures >= rebel.MAX_ARRESTS:
+        return "execution"
+    localdata.captures += 1
+    for t in ("CL", "CNTR", "TCH"):
+        set_score(t, int((get_score_value(t) or 0) * (1 - rebel.ARREST_LOSS_FRACTION)))
+    compute_scores()
+    unblock_unlockings()
+    update_rules_text()
+    return "arrest"
 
 def rebel_hunted_apply() -> None:
     '''Act 1: Skell Tech destroys part of the resources of the rebel. He survives.'''
@@ -1896,9 +1977,9 @@ PERSONA_KEYS = [
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
     "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus",
-    "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived",
-    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "squad_hint_seen",
-    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "rebel_lb", "spawn_region", "switch_previous", "loadout",
+    "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived", "squad_reports",
+    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "captures", "exiled", "squad_hint_seen",
+    "cover_reports", "teammate_setups", "inherited_conditions", "rebel_act", "rebel_lb", "report_clearances", "rebel_heat", "spawn_region", "switch_previous", "loadout",
     "shares", "own_firms", "firm_supplied", "firm_exclusive",   # personal stocks / own firms / deliveries / contracts (the firm world itself is shared)
 ]
 
@@ -1923,13 +2004,17 @@ def _fresh_persona() -> None:
     localdata.kills_surplus = localdata.headshots_surplus = 0
     localdata.cqc_current = localdata.cqc_pivot = 0
     localdata.reports_survived = 0
+    localdata.squad_reports = 0
     localdata.current_team_id = teams.NO_TEAM
     localdata.squad_phase = False
     localdata.teams_destroyed = False
     localdata.raid_round = -1000
     localdata.captures = 0
+    localdata.exiled = False
     localdata.rebel_act = 0
     localdata.rebel_lb = 0
+    localdata.report_clearances = 0
+    localdata.rebel_heat = 0
     localdata.cover_reports = 0
     localdata.squad_hint_seen = False
     localdata.current_squad_id = -1
@@ -1946,6 +2031,8 @@ def age_person_after_report() -> bool:
     '''Counts a survived report. The hair turns white once the person survived HAIR_WHITE_REPORTS reports AND reached the squad phase
     (the transition from pre-squad / rebel status). True exactly when the hair just turned white.'''
     localdata.reports_survived += 1
+    if localdata.squad_phase and localdata.current_squad_id >= 0:
+        localdata.squad_reports += 1
     if localdata.reports_survived < HAIR_WHITE_REPORTS or not localdata.squad_phase:
         return False
     t = localdata.unlocking_scoretable
@@ -1998,14 +2085,36 @@ def teleport_text() -> str:
         return f"You already stand in region {rname}: use a bivouac there."
     return f"Teleport to a bivouac in region {rname}."
 
+def _compute_pending_from_previous(old_unlockings: list) -> None:
+    '''The setup of the previous person counts as the acknowledged one (the game still shows it); the shared world parameters
+    and the weapon permissions (no update line in the menu) count as seen. Everything else that differs is pending and gets an
+    "old -> new" entry in switch_previous. Call after the new unlockings were computed.'''
+    from gamedata import settings
+    WP = range(settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE + 1)
+    R = localdata.UNLOCKINGS_R_LENGTH
+    C_T, C_S, C_V = localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_SLOT_ID, localdata.UNLOCKINGS_C_VALUE_ID
+    old_values = {(old_unlockings[i+C_T], old_unlockings[i+C_S]): old_unlockings[i+C_V] for i in range(0, len(old_unlockings), R)}
+    acked = dict(old_values)
+    for i in range(0, len(localdata.unlockings), R):
+        t, sl, v = localdata.unlockings[i+C_T], localdata.unlockings[i+C_S], localdata.unlockings[i+C_V]
+        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION, unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON) \
+                or (t == unlocking_types.SETTING and sl in WP):
+            acked[(t, sl)] = v
+    localdata.acked_unlockings = [x for k, v in acked.items() for x in (k[0], k[1], v)]
+    rebuild_changed_unlockings()
+    localdata.switch_previous = {}   # entries of earlier switches are stale
+    for i in range(0, len(localdata.changed_unlockings), R):
+        t, sl, v = localdata.changed_unlockings[i+C_T], localdata.changed_unlockings[i+C_S], localdata.changed_unlockings[i+C_V]
+        localdata.switch_previous[f"{t},{sl}"] = [old_values.get((t, sl), -1), v]
+
 def switch_character() -> bool:
     '''Swaps the played character (squad operative <-> rebel civilian). Returns True if a NEW person was created
     (the kill pivots must be entered), False if a saved character continues.
     Cosmetics/settings that differ from the left person show up as pending changes in the updates pages.'''
     import copy
     # the person we leave stays at a bivouac in the region the player is in right now
-    if localdata.current_region >= 0:
-        localdata.bivouac_region = localdata.current_region
+    unblock_unlockings()   # the left person's setup must be current (conditions may have changed since the last calculation)
+    localdata.bivouac_region = localdata.current_region if localdata.current_region >= 0 else -1
     old_stash = localdata.rebel_stash
     new_persona = bool(not old_stash)
     current = {k: copy.deepcopy(getattr(localdata, k)) for k in PERSONA_KEYS}
@@ -2014,18 +2123,13 @@ def switch_character() -> bool:
         # the rebel starts where the settlements of the people are
         localdata.spawn_region = random.choice(rebel.REBEL_SPAWN_REGIONS)
     else:
+        shared_raid_round = localdata.raid_round   # _fresh_persona resets it, but a restored person must not touch it
+        _fresh_persona()
+        localdata.raid_round = shared_raid_round
+        defaults = {k: copy.deepcopy(getattr(localdata, k)) for k in PERSONA_KEYS}   # empty state of a person
         for k in PERSONA_KEYS:
-            # stashes saved by older versions may lack newer keys -> keep the fresh default
-            if k in old_stash:
-                setattr(localdata, k, copy.deepcopy(old_stash[k]))
-            elif k == "switch_previous":
-                localdata.switch_previous = {}
-            elif k == "loadout":
-                localdata.loadout = {}
-            elif k in ("shares", "firm_supplied", "firm_exclusive"):
-                setattr(localdata, k, {})
-            elif k == "own_firms":
-                localdata.own_firms = []
+            # stashes saved by older versions may lack newer keys -> fresh default, never the left person's value
+            setattr(localdata, k, copy.deepcopy(old_stash[k]) if k in old_stash else defaults[k])
     localdata.rebel_stash = current
     localdata.rebel_active = not localdata.rebel_active
     if new_persona:
@@ -2050,23 +2154,7 @@ def switch_character() -> bool:
     for i in range(0, len(localdata.unlockings), Rr):
         if localdata.unlockings[i+localdata.UNLOCKINGS_C_TYPE] == unlocking_types.SETTING and localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID] in world:
             localdata.unlockings[i+localdata.UNLOCKINGS_C_VALUE_ID] = world[localdata.unlockings[i+localdata.UNLOCKINGS_C_SLOT_ID]]
-    # acknowledged state = the setup of the person we just left (the game still shows it); the shared world and the
-    # weapon permissions (no update line in the menu) count as seen. Everything else that differs is pending.
-    R = localdata.UNLOCKINGS_R_LENGTH
-    C_T, C_S, C_V = localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_SLOT_ID, localdata.UNLOCKINGS_C_VALUE_ID
-    old_u = current["unlockings"]
-    old_values = {(old_u[i+C_T], old_u[i+C_S]): old_u[i+C_V] for i in range(0, len(old_u), R)}
-    acked = dict(old_values)
-    for i in range(0, len(localdata.unlockings), R):
-        t, sl, v = localdata.unlockings[i+C_T], localdata.unlockings[i+C_S], localdata.unlockings[i+C_V]
-        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION, unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON) \
-                or (t == unlocking_types.SETTING and sl in WP):
-            acked[(t, sl)] = v
-    localdata.acked_unlockings = [x for k, v in acked.items() for x in (k[0], k[1], v)]
-    rebuild_changed_unlockings()
-    for i in range(0, len(localdata.changed_unlockings), R):
-        t, sl, v = localdata.changed_unlockings[i+C_T], localdata.changed_unlockings[i+C_S], localdata.changed_unlockings[i+C_V]
-        localdata.switch_previous[f"{t},{sl}"] = [old_values.get((t, sl), -1), v]
+    _compute_pending_from_previous(current["unlockings"])
     update_rules_text()
     save_localdata_to_file()
     return new_persona
@@ -2091,23 +2179,7 @@ def carry_previous_setup(old_unlockings: list) -> None:
     '''After a death with a new person (restart / revive without capture): the setup of the dead person counts as the
     acknowledged one, so the compare screens show "old -> new" for everything that differs (same as after a character switch).
     World parameters and weapon permissions count as seen. Call after the new unlockings were computed.'''
-    from gamedata import settings
-    WP = range(settings.SETTING_WORLDPARAMS_ENEMY_DRONES_ARE_PRESENT, settings.SETTING_WORLDPARAMS_RESISTANCE_IS_ACTIVE + 1)
-    R = localdata.UNLOCKINGS_R_LENGTH
-    C_T, C_S, C_V = localdata.UNLOCKINGS_C_TYPE, localdata.UNLOCKINGS_C_SLOT_ID, localdata.UNLOCKINGS_C_VALUE_ID
-    old_values = {(old_unlockings[i+C_T], old_unlockings[i+C_S]): old_unlockings[i+C_V] for i in range(0, len(old_unlockings), R)}
-    acked = dict(old_values)
-    for i in range(0, len(localdata.unlockings), R):
-        t, sl, v = localdata.unlockings[i+C_T], localdata.unlockings[i+C_S], localdata.unlockings[i+C_V]
-        if t in (unlocking_types.WEAPON_BUY_PERMISSION, unlocking_types.WEAPON_USAGE_PERMISSION, unlocking_types.WEAPON_ATTACHEMENT_PERSMISSON) \
-                or (t == unlocking_types.SETTING and sl in WP):
-            acked[(t, sl)] = v
-    localdata.acked_unlockings = [x for k, v in acked.items() for x in (k[0], k[1], v)]
-    rebuild_changed_unlockings()
-    localdata.switch_previous = {}
-    for i in range(0, len(localdata.changed_unlockings), R):
-        t, sl, v = localdata.changed_unlockings[i+C_T], localdata.changed_unlockings[i+C_S], localdata.changed_unlockings[i+C_V]
-        localdata.switch_previous[f"{t},{sl}"] = [old_values.get((t, sl), -1), v]
+    _compute_pending_from_previous(old_unlockings)
 
 def next_page_after_round(default: str, consume_cover: bool = True, after_report: bool = True) -> str:
     '''Page after a report / game start: the raid page if the raid happens, the squad contact if it is due, otherwise the default.'''
@@ -2131,6 +2203,22 @@ def next_page_after_round(default: str, consume_cover: bool = True, after_report
 
 def start_page_after_load() -> str:
     '''Page after the game start: squad choice if a squad is missing, else maybe the raid, else the menu.'''
+    if localdata.weapons_instruction_pending and not (localdata.kills_pivot_is_set and localdata.headshots_pivot_is_set and localdata.cqc_pivot_is_set):
+        # restart in the middle of the entries of a new person: the page chain lives in module globals, rebuild it
+        from pages.page_data import REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT, REGISTER_CQC_PIVOT
+        REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
+        REGISTER_HEADSHOTS_PIVOT.next_id = "REGISTER_CQC_PIVOT"
+        REGISTER_CQC_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
+        if not localdata.kills_pivot_is_set:
+            return "REGISTER_KILLS_PIVOT"
+        return "REGISTER_HEADSHOTS_PIVOT" if not localdata.headshots_pivot_is_set else "REGISTER_CQC_PIVOT"
+    if localdata.weapons_instruction_pending:
+        return "RMU_OPERATOR_DIED_WEAPONS"   # all entries done, only the weapons instruction is left
+    if localdata.switch_pending:
+        # restart between the last market sale and the region question: re-arm the switch step
+        from pages.page_data import RMU_REBEL_SWITCH
+        RMU_REBEL_SWITCH.prepare_region_ask()
+        return "RMU_REGION_ASK"
     if localdata.squad_phase and localdata.current_squad_id == -1:
         return "RMU_SQUAD_SELECT"
     return next_page_after_round("RMU_MENUE", consume_cover=False, after_report=False)
@@ -2243,7 +2331,7 @@ def start_squad_phase() -> None:
     localdata.squad_phase = True
     dissolve_firms()
     remember_team_rewards()
-    localdata.squads_alive = list(range(squads.data.__len__() // squads.R_LENGTH))
+    localdata.squads_alive = visible_squad_ids()
     localdata.current_squad_id = -1
     localdata.current_team_id = teams.NO_TEAM
     localdata.current_teammates.clear()
@@ -2254,6 +2342,7 @@ def start_squad_phase() -> None:
 
 def join_squad(squad_id: int) -> None:
     localdata.current_squad_id = squad_id
+    localdata.squad_reports = 0
     if squad_id >= squads.BASE_ROWS and localdata.rebel_inherited_look:
         inherit_rebel_look()  # the founder of this squad: the player recognizes the rebel he played before
     # permafriend: stays with the player (not removed after a round)
@@ -2268,6 +2357,7 @@ def squad_destroyed() -> None:
     if localdata.current_squad_id in localdata.squads_alive:
         localdata.squads_alive.remove(localdata.current_squad_id)
     localdata.current_squad_id = -1
+    localdata.squad_reports = 0
     localdata.current_teammates.clear()
 
 SAVE_FILE = _os.path.join(app_dir(), "save_data.yml")
@@ -2279,10 +2369,10 @@ SAVE_KEYS = [
     "team_offerings", "current_team_id", "current_rules_text", "spawn_region", "market_cart",
     "weapons_confiscation_cart", "weapons_storage", "job_offerings", "job_offerings_notification",
     "current_teammates", "registered_outposts", "bivouac_region", "kills_pivot_is_set", "headshots_pivot_is_set",
-    "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived",
+    "kills_pivot", "headshots_pivot", "kills_current", "headshots_current", "kills_surplus", "headshots_surplus", "cqc_current", "cqc_pivot", "cqc_pivot_is_set", "reports_survived", "squad_reports",
     "cosmetic_id_version", "round_number", "market_saturation", "buyer_growth", "buyer_growth_hist", "firms_founded", "firms_dissolved", "shares", "firm_penalty", "firms_taken", "firms_raided", "newgen_firms", "newgen_target", "newgen_start", "firms_declined", "firm_crisis", "firm_supplied", "firms_replace", "firm_embargo", "firm_exclusive", "help_unlocked", "own_firms",
-    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
-    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "rebel_lb", "switch_previous", "current_region", "loadout", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
+    "squad_phase", "squads_alive", "current_squad_id", "teams_destroyed", "raid_round", "captures", "exiled", "squad_hint_seen", "cover_reports", "teammate_setups", "inherited_conditions",
+    "generated_squads", "rebel_inherited_look", "rebel_retired", "rebel_cooldown", "rebel_unlocked", "rebel_active", "rebel_stash", "rebel_act", "rebel_lb", "report_clearances", "rebel_heat", "switch_previous", "current_region", "loadout", "switch_pending", "weapons_instruction_pending", "held_world_conds", "dev_mode", "not_owned_weapons", "not_owned_cosmetics", "locked_conditions"
 ]
 
 _save_executor = None
@@ -2547,7 +2637,7 @@ def own_input_type(f: dict) -> str:
 
 def own_external_firms(f: dict) -> list:
     '''Good firms (not taken by Skell) you hold shares in: their dividends pay part of the BR the own firm eats.'''
-    return [b for b in get_active_buyers() if b >= 2 and str(b) not in localdata.firms_taken and get_shares(b) > 0]
+    return [b for b in get_active_buyers() if b >= 2 and str(b) not in localdata.firms_taken and (localdata.rebel_active or get_shares(b) > 0)]   # the rebel got no gift shares: every good firm feeds him
 
 def own_found_cost(kind: str, offshore: bool) -> tuple:
     m = tf.KINDS[kind][3]
@@ -2604,8 +2694,22 @@ def own_shutdown(i: int) -> str:
         add_score_surplus("BR", back, "FIRM SHUT DOWN")
     return f"{f['name']} SHUT DOWN, REMAINING CAPITAL {back} BR CREDITED WITH THE NEXT REPORT"
 
+def own_other_person_demand() -> None:
+    '''The firms of the person who is NOT played keep asking for input: their feeders (good firms that person holds shares in) grow too.
+    The firms themselves do not tick in the background (no eating, growing or producing).'''
+    stash = localdata.rebel_stash or {}
+    firms, shares = stash.get("own_firms") or [], stash.get("shares") or {}
+    if not firms:
+        return
+    other_is_rebel = not localdata.rebel_active   # the stash holds the person who is not played
+    feeders = [b for b in get_active_buyers() if b >= 2 and str(b) not in localdata.firms_taken and (other_is_rebel or int(shares.get(str(b), 0)) > 0)]
+    for f in firms:
+        for b in feeders:
+            grow_buyer(b, tf.EXTERNAL_SHARE * own_need(f) * tf.FEEDER_GROW)
+
 def own_tick() -> None:
     '''Once per report: the firms eat their input, grow or shrink and produce.'''
+    own_other_person_demand()
     for f in localdata.own_firms:
         need = own_need(f)
         feeders = own_external_firms(f)

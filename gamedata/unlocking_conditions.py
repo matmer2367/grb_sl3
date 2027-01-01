@@ -121,12 +121,59 @@ REBEL_CLOSE_COMBAT_UNLOCK = 63     # active while playing the rebel civilian
 REBEL_GRAB_ENEMIES_UNLOCK = 64     # active while playing the rebel civilian
 REBEL_DRONE_UNLOCK = 65            # rebel story act 2 (network): drone
 REBEL_NIGHTVISION_UNLOCK = 66      # rebel story act 2 (network): night vision
-# NoTeam weapon tiers (ids 67-70): usage permission of found weapons, CL based. Appended at the END.
-NT_WEAPON_T1 = 67
-NT_WEAPON_T2 = 68
-NT_WEAPON_T3 = 69
-NT_WEAPON_T4 = 70
-NT_WEAPON_CL_MIN = [250, 600, 1200, 2000]   # PLACEHOLDER: CL thresholds per tier, tune here
+# NoTeam exile (ids 67-68): permanent flag localdata.exiled, set by the one-time pre-raid exile. Appended at the END.
+# Both are NoTeam only; the flag itself is checked in functions.unlock_condition_is_met.
+NT_EXILED = 67        # NoTeam AND exiled before (also after leaving the exile)
+NT_NOT_EXILED = 68    # NoTeam AND never exiled
+# Exile clothing stages 1-4: CL counted from the CL reset to 0 at the exile (NoTeam AND exiled)
+NT_EXILE_CL_1 = 69
+NT_EXILE_CL_2 = 70
+NT_EXILE_CL_3 = 71
+NT_EXILE_CL_4 = 72
+NT_EXILE_CLOTHING_STAGES = [NT_EXILE_CL_1, NT_EXILE_CL_2, NT_EXILE_CL_3, NT_EXILE_CL_4]
+# Squad progression (ids 73-105, appended at the END): the longer a squad stays on the island (localdata.squad_reports =
+# survived reports in the squad phase, reset when the squad dies / a new one is joined) the more it adapts to it.
+# Stages I / II / III = SQUAD_STAGE_REPORTS. Orders 101-103 beat the squad base rows (100).
+SQUAD_SALT_WARDENS = 73
+SQUAD_DRIFTWOOD_CELL = 74
+REQUIRED_SQUAD[SQUAD_SALT_WARDENS] = 4
+REQUIRED_SQUAD[SQUAD_DRIFTWOOD_CELL] = 5
+SQUAD_STAGE_REPORTS = [10, 20, 35]
+SQUAD_ANY_STAGE_1 = 75          # any squad (fixed or generated), stage I
+SQUAD_ANY_STAGE_2 = 76
+SQUAD_ANY_STAGE_3 = 77
+SQUAD_STAGE_FIRST = 78          # 78 + squad_id*3 + (stage-1) for the 6 fixed squads (ids 78-95)
+SQUAD_GATE_FIRST = 96           # 96 + squad_id: stage III AND CNTR/CL/TCH score gate for the strongest weapons (ids 96-101)
+SQUAD_GATE_CNTR = 20000
+SQUAD_GATE_CL = 5000
+SQUAD_GATE_TCH = 14000
+SQUAD_SPECIAL_ABILITIES_UNLOCK = 102   # squad phase, TCH >= 14000
+SQUAD_GEN_STAGE_1 = 103         # generated squads (id >= squads.BASE_ROWS), stage I-III (ids 103-105)
+SQUAD_GEN_STAGE_2 = 104
+SQUAD_GEN_STAGE_3 = 105
+SQUAD_PHASE_ONLY.append(SQUAD_SPECIAL_ABILITIES_UNLOCK)
+# condition id -> (squad id, None = any squad, -1 = generated squads only ; min survived reports), see functions.unlock_condition_is_met
+SQUAD_STAGE_REQUIRED = {
+    SQUAD_ANY_STAGE_1: (None, SQUAD_STAGE_REPORTS[0]), SQUAD_ANY_STAGE_2: (None, SQUAD_STAGE_REPORTS[1]), SQUAD_ANY_STAGE_3: (None, SQUAD_STAGE_REPORTS[2]),
+    SQUAD_GEN_STAGE_1: (-1, SQUAD_STAGE_REPORTS[0]), SQUAD_GEN_STAGE_2: (-1, SQUAD_STAGE_REPORTS[1]), SQUAD_GEN_STAGE_3: (-1, SQUAD_STAGE_REPORTS[2]),
+}
+for _sq in range(6):
+    for _st in range(3):
+        SQUAD_STAGE_REQUIRED[SQUAD_STAGE_FIRST + _sq*3 + _st] = (_sq, SQUAD_STAGE_REPORTS[_st])
+    SQUAD_STAGE_REQUIRED[SQUAD_GATE_FIRST + _sq] = (_sq, SQUAD_STAGE_REPORTS[2])
+
+def squad_stage(squad_id: int, stage: int) -> int:
+    '''Condition id of stage 1-3 of a fixed squad.'''
+    return SQUAD_STAGE_FIRST + squad_id*3 + (stage-1)
+
+def squad_gate(squad_id: int) -> int:
+    '''Condition id: stage III of that squad AND the CNTR/CL/TCH score gate.'''
+    return SQUAD_GATE_FIRST + squad_id
+
+# the normal NoTeam clothing progression ends for good with the exile
+NT_CLOTHING_CONDITIONS = [NT_CL_T1, NT_CL_T2, NT_CL_V1, NT_CL_P1]
+EXILE_ONLY = [NT_EXILED] + NT_EXILE_CLOTHING_STAGES
+NOT_EXILED_ONLY = [NT_NOT_EXILED]
 REBEL_ONLY = [REBEL_CLOSE_COMBAT_UNLOCK, REBEL_GRAB_ENEMIES_UNLOCK]
 REBEL_NETWORK_ONLY = [REBEL_DRONE_UNLOCK, REBEL_NIGHTVISION_UNLOCK]   # rebel with act 2 done
 
@@ -320,28 +367,57 @@ data = [
     None, None, None, 7,   # rebel network: drone
     None, None, None, 7,   # rebel network: night vision
 
-    # NT WEAPON TIERS (CL, no team required; thresholds in NT_WEAPON_CL_MIN)
-    "CL", lambda CL: CL>=NT_WEAPON_CL_MIN[0], None, 31,
-    "CL", lambda CL: CL>=NT_WEAPON_CL_MIN[1], None, 32,
-    "CL", lambda CL: CL>=NT_WEAPON_CL_MIN[2], None, 33,
-    "CL", lambda CL: CL>=NT_WEAPON_CL_MIN[3], None, 34,
+    # NT EXILE FLAG (state in localdata.exiled, evaluated in functions.unlock_condition_is_met)
+    None, None, None, 31,   # exiled
+    None, None, None, 31,   # not exiled
+    "CL", lambda CL: CL>=100, None, 32,   # exile clothing stage 1
+    "CL", lambda CL: CL>=300, None, 33,   # exile clothing stage 2
+    "CL", lambda CL: CL>=600, None, 34,   # exile clothing stage 3
+    "CL", lambda CL: CL>=1000, None, 35,  # exile clothing stage 4 (final)
 ]
 
 WORLD_HOLD_CONDITIONS = {c: _world_condition(c, WORLD_HOLD_FACTOR) for c in WORLD_LEVEL_TABLE}
 
-assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 25, "MLK condition ids do not match their position in data"
-assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 21, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
-assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 20, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
-assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 19, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
-assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 18, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
-assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 17, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
-assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 16, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
-assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 15, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"
-assert SQUAD_NIGHT_HARVEST == data.__len__() // R_LENGTH - 11, "SQUAD condition ids do not match their position in data"
-assert SQUAD_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 10, "SQUAD_CLOSE_COMBAT_UNLOCK id does not match its position in data"
-assert SQUAD_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 9, "SQUAD_GRAB_ENEMIES_UNLOCK id does not match its position in data"
-assert REBEL_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 8, "REBEL_CLOSE_COMBAT_UNLOCK id does not match its position in data"
-assert REBEL_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 7, "REBEL_GRAB_ENEMIES_UNLOCK id does not match its position in data"
-assert REBEL_DRONE_UNLOCK == data.__len__() // R_LENGTH - 6, "REBEL_DRONE_UNLOCK id does not match its position in data"
-assert REBEL_NIGHTVISION_UNLOCK == data.__len__() // R_LENGTH - 5, "REBEL_NIGHTVISION_UNLOCK id does not match its position in data"
-assert NT_WEAPON_T4 == data.__len__() // R_LENGTH - 1, "NT_WEAPON_T4 id does not match its position in data"
+assert MLK_WORLD_LVL_1 == data.__len__() // R_LENGTH - 27, "MLK condition ids do not match their position in data"
+assert MUZZLE_SWITCH_UNLOCK == data.__len__() // R_LENGTH - 23, "MUZZLE_SWITCH_UNLOCK id does not match its position in data"
+assert TECH_ENGINEERS_CLOUD_UNLOCK == data.__len__() // R_LENGTH - 22, "TECH_ENGINEERS_CLOUD_UNLOCK id does not match its position in data"
+assert AMMO_LOSS_OFF_UNLOCK == data.__len__() // R_LENGTH - 21, "AMMO_LOSS_OFF_UNLOCK id does not match its position in data"
+assert POLICE_SYRINGE_HEAL_UNLOCK == data.__len__() // R_LENGTH - 20, "POLICE_SYRINGE_HEAL_UNLOCK id does not match its position in data"
+assert TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 19, "TEAM_ECHELON_ORIGINAL_REGEN_UNLOCK id does not match its position in data"
+assert COUNTERMEASURE_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 18, "COUNTERMEASURE_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert REBELLION_PARTIAL_REGEN_UNLOCK == data.__len__() // R_LENGTH - 17, "REBELLION_PARTIAL_REGEN_UNLOCK id does not match its position in data"
+assert SQUAD_NIGHT_HARVEST == data.__len__() // R_LENGTH - 13, "SQUAD condition ids do not match their position in data"
+assert SQUAD_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 12, "SQUAD_CLOSE_COMBAT_UNLOCK id does not match its position in data"
+assert SQUAD_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 11, "SQUAD_GRAB_ENEMIES_UNLOCK id does not match its position in data"
+assert REBEL_CLOSE_COMBAT_UNLOCK == data.__len__() // R_LENGTH - 10, "REBEL_CLOSE_COMBAT_UNLOCK id does not match its position in data"
+assert REBEL_GRAB_ENEMIES_UNLOCK == data.__len__() // R_LENGTH - 9, "REBEL_GRAB_ENEMIES_UNLOCK id does not match its position in data"
+assert REBEL_DRONE_UNLOCK == data.__len__() // R_LENGTH - 8, "REBEL_DRONE_UNLOCK id does not match its position in data"
+assert REBEL_NIGHTVISION_UNLOCK == data.__len__() // R_LENGTH - 7, "REBEL_NIGHTVISION_UNLOCK id does not match its position in data"
+assert NT_EXILED == data.__len__() // R_LENGTH - 6, "NT_EXILED id does not match its position in data"
+assert NT_NOT_EXILED == data.__len__() // R_LENGTH - 5, "NT_NOT_EXILED id does not match its position in data"
+
+# squad progression rows (ids 73-105), appended after the older asserts so those stay untouched
+_SQUAD_STAGE_ROWS = [
+    None, None, None, 100,   # 73 Salt Wardens
+    None, None, None, 100,   # 74 Driftwood Cell
+    None, None, None, 101,   # 75-77 any squad: stage I-III
+    None, None, None, 102,
+    None, None, None, 103,
+]
+for _sq in range(6):
+    _SQUAD_STAGE_ROWS += [None, None, None, 101,  None, None, None, 102,  None, None, None, 103]   # 78-95
+for _sq in range(6):
+    _SQUAD_STAGE_ROWS += ["CNTR,CL,TCH", lambda CNTR,CL,TCH: CNTR>=SQUAD_GATE_CNTR and CL>=SQUAD_GATE_CL and TCH>=SQUAD_GATE_TCH, None, 103]   # 96-101
+_SQUAD_STAGE_ROWS += [
+    "TCH", lambda TCH: TCH>=14000, None, 101,   # 102 special abilities
+    None, None, None, 101,   # 103-105 generated squads: stage I-III
+    None, None, None, 102,
+    None, None, None, 103,
+]
+data += _SQUAD_STAGE_ROWS
+del _SQUAD_STAGE_ROWS
+
+assert SQUAD_DRIFTWOOD_CELL == data.__len__() // R_LENGTH - 32, "SQUAD_DRIFTWOOD_CELL id does not match its position in data"
+assert SQUAD_ANY_STAGE_1 == data.__len__() // R_LENGTH - 31, "SQUAD_ANY_STAGE_1 id does not match its position in data"
+assert SQUAD_GATE_FIRST == data.__len__() // R_LENGTH - 10, "SQUAD_GATE_FIRST id does not match its position in data"
+assert SQUAD_GEN_STAGE_3 == data.__len__() // R_LENGTH - 1, "SQUAD_GEN_STAGE_3 id does not match its position in data"

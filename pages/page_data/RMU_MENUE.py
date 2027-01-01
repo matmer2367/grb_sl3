@@ -76,6 +76,8 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_OWNED"
         if result.result == 18:
             self.next_prompt_id = "RMU_OWN_FIRMS"
+        if result.result == 19:
+            self.next_prompt_id = "RMU_REBEL_LAY_LOW"
     
     def handleStringInput(self, result: UserInputResult):
         pass
@@ -134,8 +136,8 @@ def get_updates():
     
     return str
 
-ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]", "[OWNED ITEMS]", "[MY FIRMS]"]
-MENU_ORDER = [0, 1, 18, 2, 3, 4, 16, 17, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15]   # entry ids in display order (16 sits below the cosmetics); 13 (TIPPS) now lives under SEE RULES
+ALL_LABELS = ["[BUY]", "[STOCK MARKET]", "[CONFISCATION]", "[ARMORY INVENTORY]", "[COSMETIC & EQUIPMENT]", "[SEE SETTINGS]", "[REPORT CLEARANCE]", "[OUTPOSTS]", "[JOBS OFFERINGS]", "[TEAMMATE: NONE]", "[SEE RULES]", "[MY OPERATOR DIED]", "[STATISTICS]", "[TIPPS]", "[RESET SAVE DATA]", "[EXIT GAME]", "[REGISTER WEAPONS IN USE]", "[OWNED ITEMS]", "[MY FIRMS]", "[LAY LOW]"]
+MENU_ORDER = [0, 1, 18, 2, 3, 4, 16, 17, 5, 6, 7, 19, 8, 9, 10, 11, 12, 14, 15]   # entry ids in display order (16 sits below the cosmetics); 13 (TIPPS) now lives under SEE RULES
 VISIBLE_ENTRIES = list(MENU_ORDER)   # fixed ids of the entries that are shown now (menu number -> entry id)
 JOBS_OPTION_INDEX = 8
 TEAMMATE_OPTION_INDEX = 9
@@ -155,6 +157,8 @@ def update_jobs_option_label() -> str:
         hidden = set()
         if not localdata.current_teammates:
             hidden.add(TEAMMATE_OPTION_INDEX)   # nobody to look at
+        if not localdata.rebel_active:
+            hidden.add(19)                      # only a hunted rebel lays low
         if localdata.rebel_active:
             hidden.add(JOBS_OPTION_INDEX)       # a civilian has no jobs
         VISIBLE_ENTRIES[:] = [i for i in MENU_ORDER if i not in hidden]
@@ -173,6 +177,9 @@ def get_character_line() -> str:
     hint = functions.rebel_progress_hint()
     if hint:
         line += f"REPUTATION: {hint.upper()}\n"
+    warn = functions.rebel_heat_hint()
+    if warn:
+        line += f"!!! {warn} !!!\n"
     return line
 
 SWITCH_KEY = console_prompt.PromptKeyOption(30, "W", "SWITCH CHARACTER")

@@ -90,10 +90,11 @@ class DefInputHandler(InputHandler):
         had_teammates = localdata.current_teammates.__len__() > 0 and not localdata.squad_phase
         if not localdata.squad_phase:
             localdata.current_teammates.clear()
+        # count the report first so squad stages / the white hair apply right away
+        RMU_SELL_SUMMARY.hair_turned_white = functions.age_person_after_report()
         functions.unblock_unlockings()
 
         localdata.round_number += 1
-        RMU_SELL_SUMMARY.hair_turned_white = functions.age_person_after_report()
         functions.recover_market_saturation()
         functions.snapshot_buyer_growth()
 
@@ -105,7 +106,7 @@ class DefInputHandler(InputHandler):
         else:
             RMU_SELL_SUMMARY.next_id = "RMU_MENUE"
         new_firms = functions.found_new_firms()
-        if new_firms:
+        if new_firms and not localdata.rebel_active:
             from pages.page_data import RMU_FIRM_FOUNDED
             RMU_FIRM_FOUNDED.firms = new_firms
             RMU_FIRM_FOUNDED.next_id = RMU_SELL_SUMMARY.next_id
@@ -116,7 +117,7 @@ class DefInputHandler(InputHandler):
         appeared = functions.found_replacement_firms()
         functions.unlock_help_for_events(takeovers)
         if takeovers:
-            offers = [b for b, kind in takeovers if kind == "offer"]
+            offers = [b for b, kind in takeovers if kind == "offer" and not localdata.rebel_active]   # the rebel owns no shares to sell
             takeovers = [e for e in takeovers if e[1] != "offer"]
             if offers:
                 from pages.page_data import RMU_FIRM_OFFER
@@ -135,6 +136,11 @@ class DefInputHandler(InputHandler):
             RMU_FIRM_NEWS.firms = appeared
             RMU_FIRM_NEWS.next_id = RMU_SELL_SUMMARY.next_id
             RMU_SELL_SUMMARY.next_id = "RMU_FIRM_NEWS"
+        detection = functions.rebel_detection_roll()
+        if detection:
+            from pages.page_data import RMU_REBEL_DETECTED
+            RMU_REBEL_DETECTED.start(detection, RMU_SELL_SUMMARY.next_id)
+            RMU_SELL_SUMMARY.next_id = "RMU_REBEL_DETECTED"
         self.next_prompt_id = "RMU_SELL_SUMMARY"
 
         functions.save_localdata_to_file()

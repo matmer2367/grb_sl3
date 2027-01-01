@@ -17,6 +17,8 @@ class DefInputHandler(InputHandler):
 
         value = d[result.result*drlen+base_types.C_SCORE_VALUE] if result.result*drlen+base_types.C_SCORE_VALUE < d.__len__() else 0
         functions.add_score_surplus("LB", value, "OUTPOST CLEARED")
+        if localdata.rebel_active:
+            localdata.report_clearances += 1
         lb_now = (functions.get_score_value("LB") or 0) + functions.get_score_surplus_value("LB")
 
         # no new teammates while the teams are wiped out
@@ -25,6 +27,11 @@ class DefInputHandler(InputHandler):
             self.next_prompt_id = "RMU_NEW_TEAMMATE_NOTIFY"
         else:
             self.next_prompt_id = "RMU_MENUE"
+        # show a confirmation first, then continue to the page chosen above
+        from pages.page_data import RMU_OUTPOST_CLEAR_RESULT
+        idx = result.result * drlen + base_types.C_NAME
+        RMU_OUTPOST_CLEAR_RESULT.cleared = (d[idx] if idx < d.__len__() else "", value, self.next_prompt_id)
+        self.next_prompt_id = "RMU_OUTPOST_CLEAR_RESULT"
         functions.save_localdata_to_file()
     
     def handleStringInput(self, result: UserInputResult):

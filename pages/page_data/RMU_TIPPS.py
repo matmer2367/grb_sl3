@@ -29,6 +29,7 @@ PLAY_TIPPS = [
     "Good equipment, good job: circle through the map, loot chests at outposts or clear them, do missions (story, sidequests, any kind).",
     "CQC kills give 10 MLK each. Headshots and CQC kills raise PK, so more of your BR gain becomes MLK.",
     "Press U to see which scores unlock keys, items, cosmetics and team perks.",
+    "Report without selling: open the market [BUY], leave the cart empty and press C. Then enter kills, CQC kills and headshots as usual.",
 ]
 
 def market_tipps() -> list:

@@ -35,3 +35,13 @@ FINALE_CHANCE_MAX = 0.5
 # the rebel starts in one of the two regions with the settlements of the people (region ids: INFINITY, NEW_STIRLING)
 from gamedata import region as _region
 REBEL_SPAWN_REGIONS = [_region.INFINITY, _region.NEW_STIRLING]
+
+# DETECTION (rebel only): too many kills / outpost clearances in ONE report make Skell Tech notice him.
+# action points = kills of the report + DETECT_OUTPOST_WEIGHT * cleared outposts
+# 1st detection = arrest (he survives, loses part of his resources), 2nd detection = execution (his death is final)
+DETECT_FREE_ACTIONS = 20        # points per report without any risk
+DETECT_STEP = 0.02              # chance per point above that
+DETECT_MAX = 0.8                # cap of the chance
+DETECT_OUTPOST_WEIGHT = 5       # one cleared outpost counts like this many kills
+ARREST_LOSS_FRACTION = 0.5      # share of CL/CNTR/TCH taken away on arrest
+MAX_ARRESTS = 1                 # arrests survived, the next detection is the execution

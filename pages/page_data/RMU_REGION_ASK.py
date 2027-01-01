@@ -9,7 +9,10 @@ cancellable = True   # False: the step is mandatory (finale, respawn), [r] does 
 
 class DefInputHandler(InputHandler):
     def handleCharInput(self, result: UserInputResult):
+        global on_done
         if result.result == "r" and cancellable:
+            localdata.switch_pending = False   # a cancelled switch must not hijack the next report
+            on_done = lambda: "RMU_MENUE"      # no stale callback (e.g. do_switch) for the next caller
             self.next_prompt_id = "RMU_MENUE"
 
     def handleOptionInput(self, result: UserInputResult):

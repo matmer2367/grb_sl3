@@ -8,15 +8,19 @@ from . import REGISTER_KILLS_PIVOT, REGISTER_HEADSHOTS_PIVOT, RMU_REGION_ASK, RM
 def do_switch() -> str:
     localdata.switch_pending = False
     old_unlockings = list(localdata.unlockings)
+    # the report right before the switch just asked for the in-game counters: they are the new person's baseline
+    counters = (localdata.kills_current, localdata.headshots_current, localdata.cqc_current)
     new_person = functions.switch_character()
+    localdata.kills_pivot = localdata.kills_current = counters[0]
+    localdata.headshots_pivot = localdata.headshots_current = counters[1]
+    localdata.cqc_pivot = localdata.cqc_current = counters[2]
+    localdata.kills_pivot_is_set = localdata.headshots_pivot_is_set = localdata.cqc_pivot_is_set = True
+    localdata.kills_surplus = localdata.headshots_surplus = localdata.cqc_surplus = 0
     if new_person:
-        # a new person starts like after a death: kills/headshots are entered first, then the weapons
+        # a new person starts like after a death: the weapons are explained next
         localdata.weapons_instruction_pending = True
-        REGISTER_KILLS_PIVOT.next_id = "REGISTER_HEADSHOTS_PIVOT"
-        REGISTER_HEADSHOTS_PIVOT.next_id = "RMU_OPERATOR_DIED_WEAPONS"
-        RMU_TELEPORT_NOTICE.next_id = "REGISTER_KILLS_PIVOT"
-    else:
-        RMU_TELEPORT_NOTICE.next_id = "RMU_MENUE"
+    RMU_TELEPORT_NOTICE.next_id = functions.pivots_done_next_page()
+    functions.save_localdata_to_file()
     from . import RMU_WORLD_CHANGE_NOTICE
     return RMU_WORLD_CHANGE_NOTICE.route(old_unlockings, "RMU_TELEPORT_NOTICE") if new_person else "RMU_TELEPORT_NOTICE"
 
