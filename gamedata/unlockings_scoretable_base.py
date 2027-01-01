@@ -733,10 +733,12 @@ data = [
 
     # Player Nightvision unlock
     type.COSMETIC, cond.NT_NIGHTVISION_UNLOCK, cosmetic_slots.GLASSES, cosmetics.GLASSES_BALLISTIC_GOGGLES,
+    type.SETTING, cond.NT_NIGHTVISION_UNLOCK, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.NT_NIGHTVISION_UNLOCK, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED,
 
     # Player Minimap Unlock
     type.COSMETIC, cond.NT_MINIMAP_UNLOCK, cosmetic_slots.GLASSES, cosmetics.GLASSES_BALLISTIC_GOGGLES,
+    type.SETTING, cond.NT_MINIMAP_UNLOCK, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC,
     type.SETTING, cond.NT_MINIMAP_UNLOCK, settings.SETTING_MINIMAP, setting_states.SETSTATE_DYNAMIC,
 
     # Player Detection Warning Unlock
@@ -1062,6 +1064,7 @@ data = [
     type.COSMETIC, cond.SQUAD_NIGHT_HARVEST, cosmetic_slots.TOP_COLOR, cosmetics.CLOTHING_COLOR_BLACK,
     type.COSMETIC, cond.SQUAD_NIGHT_HARVEST, cosmetic_slots.TOP, cosmetics.TOP_GORKA_4_JACKET,
     type.COSMETIC, cond.SQUAD_NIGHT_HARVEST, cosmetic_slots.GLASSES, cosmetics.GLASSES_BALLISTIC_GOGGLES,
+    type.SETTING, cond.SQUAD_NIGHT_HARVEST, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC,
     type.CLASS_TO_USE, cond.SQUAD_NIGHT_HARVEST, None, classes.ECHELON,
     type.WEAPON_USAGE_PERMISSION, cond.SQUAD_NIGHT_HARVEST, weapons.HDG_P227_SURVIVAL, False,
     type.WEAPON_BUY_PERMISSION, cond.SQUAD_NIGHT_HARVEST, weapons.HDG_C_SFP, True,
@@ -1200,8 +1203,10 @@ def _squad_progression_rows():
     for sq in (0, 1, 2, 4, 5):
         c = cond.squad_stage(sq, 2)
         add(type.COSMETIC, c, S.GLASSES, C.GLASSES_BALLISTIC_GOGGLES)
+        add(type.SETTING, c, settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC)
         add(type.SETTING, c, settings.SETTING_KEY_CAN_USE_NIGHTVISION, setting_states.SETSTATE_KEY_USER_SPECIFIED)
     add(type.COSMETIC, cond.squad_stage(3, 3), S.GLASSES, C.GLASSES_GOGGLES_ACH_CROSS_COM)
+    add(type.SETTING, cond.squad_stage(3, 3), settings.SETTING_REMINDER, setting_states.SETSTATE_DYNAMIC)
 
     # --- body adapts (all squads) ---
     SS = setting_states
